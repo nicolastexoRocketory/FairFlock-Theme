@@ -5002,29 +5002,28 @@ a.ff-cart-line__title:hover {
 	opacity: 1;
 }
 
-	.ff-product-modal {
+.ff-product-modal {
 	position: absolute;
-	top: 50%;
-	left: 50%;
-	translate: -50% -50%;
+	top: 0;
+	right: 0;
 	display: flex;
 	flex-direction: column;
-	width: min(920px, calc(100% - 2em));
-	height: 90vh;
-	max-height: 90vh;
+	width: min(90vw, 1320px);
+	height: 100dvh;
+	max-height: 100dvh;
 	overflow: hidden;
 	background: var(--ff-surface, #fff);
-	border-radius: var(--wp--custom--radius--md, 16px);
-	box-shadow: 0 24px 64px rgba(14, 17, 20, 0.28);
+	border-radius: 0;
+	box-shadow: -20px 0 64px rgba(14, 17, 20, 0.24);
 	color: var(--wp--preset--color--contrast, #0e1114);
 	opacity: 0;
-	transform: translateY(12px);
+	transform: translateX(100%);
 	transition: opacity 0.3s var(--ff-ease), transform 0.3s var(--ff-ease);
 }
 
 .ff-product-layer.is-open .ff-product-modal {
 	opacity: 1;
-	transform: translateY(0);
+	transform: translateX(0);
 }
 
 /*
@@ -5034,8 +5033,8 @@ a.ff-cart-line__title:hover {
  */
 .ff-product-layer > .ff-product-modal__close {
 	position: absolute;
-	top: calc(50% - min(45vh, 45dvh) + 6px);
-	right: max(calc(1em + 6px), calc(50% - min(460px, calc(50% - 1em)) + 6px));
+	top: 14px;
+	right: 14px;
 	z-index: 6;
 	display: grid;
 	place-items: center;
@@ -5096,6 +5095,12 @@ a.ff-cart-line__title:hover {
 	min-height: 0;
 	padding: 0;
 	overflow: hidden;
+}
+
+@media (max-width: 960px) {
+	.ff-product-modal {
+		width: 100vw;
+	}
 }
 
 /* —— Shared loading spinner —— */

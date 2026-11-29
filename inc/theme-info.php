@@ -20,6 +20,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.600',
+			'items'   => array(
+				__( 'Produkt-Popup als 90%-Panel von rechts ohne „Zur Seite“-Button; Warenkorb-Icon auf Thumbnails versucht direkte Warenkorb-Aktion und fällt nur bei nötiger Auswahl aufs Popup zurück.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.599',
 			'items'   => array(
 				__( 'Produktkarten/Pop-up: Warenkorb-Icon direkt auf dem Thumbnail; einfache Produkte direkt in den Warenkorb, Varianten/Personalisierung ins Produkt-Popup.', 'fairflock' ),

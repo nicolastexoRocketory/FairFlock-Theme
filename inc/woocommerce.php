@@ -1781,16 +1781,10 @@ function fairflock_render_product_card_thumb_cart( $content, $block, $instance =
 		return $content;
 	}
 
-	$mode = 'modal';
-	if (
-		$product->is_type( 'simple' )
-		&& $product->is_purchasable()
-		&& $product->is_in_stock()
-		&& ( ! function_exists( 'fairflock_product_has_logo_upload' ) || ! fairflock_product_has_logo_upload( $product ) )
-		&& ( ! function_exists( 'fairflock_product_has_personal_text' ) || ! fairflock_product_has_personal_text( $product ) )
-	) {
-		$mode = 'add';
-	}
+	$has_personalization = ( function_exists( 'fairflock_product_has_logo_upload' ) && fairflock_product_has_logo_upload( $product ) )
+		|| ( function_exists( 'fairflock_product_has_personal_text' ) && fairflock_product_has_personal_text( $product ) );
+
+	$mode = ( $product->is_purchasable() && $product->is_in_stock() && ! $has_personalization ) ? 'add' : 'modal';
 
 	$product_url = get_permalink( $product->get_id() );
 	if ( ! is_string( $product_url ) || $product_url === '' ) {
@@ -1810,7 +1804,10 @@ function fairflock_render_product_card_thumb_cart( $content, $block, $instance =
 	$button = '<button type="button" class="ff-prod-card__thumb-cart"'
 		. ' data-ff-thumb-cart="' . esc_attr( $mode ) . '"'
 		. ' data-ff-product-url="' . esc_url( $product_url ) . '"';
-	if ( 'add' === $mode ) {
+	if ( $has_personalization ) {
+		$button .= ' data-ff-personalized="1"';
+	}
+	if ( 'add' === $mode && $product->is_type( 'simple' ) ) {
 		$button .= ' data-ff-add-id="' . esc_attr( (string) $product->get_id() ) . '"';
 	}
 	$button .= ' aria-label="' . $label . '">' . $icon . '</button>';

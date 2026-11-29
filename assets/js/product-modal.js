@@ -935,9 +935,6 @@
 					  (personalization.enabled ? ' data-ff-personalized="1"' : "") +
 					  ">Hinzufügen</button>"
 					: "") +
-				'<a class="ff-product-modal__full" href="' +
-				escapeHtml(p.permalink || "#") +
-				'">Zum Produkt</a>' +
 				"</div>" +
 				'<p class="ff-product-modal__status" id="ffProductStatus" hidden></p>' +
 				"</div></div>" +
@@ -1007,6 +1004,32 @@
 				.catch(function () {
 					if (seq !== requestSeq) return;
 					renderError("Produkt konnte nicht geladen werden.");
+				});
+		}
+
+		function fetchProductBySlug(slug) {
+			if (!slug) {
+				return Promise.reject(new Error("missing slug"));
+			}
+			var url =
+				productsApi +
+				(productsApi.indexOf("?") === -1 ? "?" : "&") +
+				"slug=" +
+				encodeURIComponent(slug);
+			return fetch(url, {
+				credentials: "same-origin",
+				headers: { Accept: "application/json" }
+			})
+				.then(function (res) {
+					if (!res.ok) throw new Error("load failed");
+					return res.json();
+				})
+				.then(function (data) {
+					var list = Array.isArray(data) ? data : data ? [data] : [];
+					if (!list.length) {
+						throw new Error("not found");
+					}
+					return list[0];
 				});
 		}
 
@@ -1152,6 +1175,30 @@
 			return "Bitte " + names.join(" und ") + " wählen.";
 		}
 
+		function primeQuickAddOptions(p) {
+			selectedOptions = {};
+			var attrs = variationAttrs(p);
+			attrs.forEach(function (attr) {
+				if (!attr || !Array.isArray(attr.terms) || !attr.terms.length) {
+					return;
+				}
+				var terms = attr.terms.filter(function (term) {
+					return termIsOffered(p, attr, term);
+				});
+				if (!terms.length) {
+					return;
+				}
+				var preferred =
+					terms.find(function (term) {
+						return !!term.default;
+					}) || terms[0];
+				var value = preferred.slug || preferred.name || "";
+				if (value) {
+					selectedOptions[attr.name] = value;
+				}
+			});
+		}
+
 		function addToCart(productId, btn) {
 			setStatus("");
 			var cartId = Number(productId);
@@ -1217,6 +1264,46 @@
 				});
 		}
 
+		function quickAddFromThumb(btn) {
+			if (!btn) return;
+			var directId = btn.getAttribute("data-ff-add-id");
+			if (directId) {
+				currentProduct = null;
+				selectedOptions = {};
+				addToCart(directId, btn);
+				return;
+			}
+
+			var productHref =
+				btn.getAttribute("data-ff-product-url") ||
+				(btn.closest(".ff-prod-card__media") &&
+				btn.closest(".ff-prod-card__media").querySelector("a[href]")
+					? btn.closest(".ff-prod-card__media").querySelector("a[href]").href
+					: "");
+			var slug = productSlugFromUrl(productHref);
+			if (!slug) {
+				return;
+			}
+
+			fetchProductBySlug(slug)
+				.then(function (product) {
+					currentProduct = product;
+					primeQuickAddOptions(product);
+					if (btn.getAttribute("data-ff-personalized") === "1") {
+						loadProduct(slug);
+						return;
+					}
+					if (variationAttrs(product).length && !selectedVariationId(product)) {
+						loadProduct(slug);
+						return;
+					}
+					addToCart(String(product.id || ""), btn);
+				})
+				.catch(function () {
+					loadProduct(slug);
+				});
+		}
+
 		document.addEventListener("change", function (e) {
 			var sizeSelect = e.target.closest && e.target.closest("select[data-ff-size-attr]");
 			if (!sizeSelect || !layer.contains(sizeSelect)) return;
@@ -1273,21 +1360,7 @@
 				if (thumbCartBtn) {
 					e.preventDefault();
 					e.stopPropagation();
-					var mode = thumbCartBtn.getAttribute("data-ff-thumb-cart") || "modal";
-					if (mode === "add" && thumbCartBtn.getAttribute("data-ff-add-id")) {
-						addToCart(thumbCartBtn.getAttribute("data-ff-add-id"), thumbCartBtn);
-						return;
-					}
-					var productHref =
-						thumbCartBtn.getAttribute("data-ff-product-url") ||
-						(thumbCartBtn.closest(".ff-prod-card__media") &&
-						thumbCartBtn.closest(".ff-prod-card__media").querySelector("a[href]")
-							? thumbCartBtn.closest(".ff-prod-card__media").querySelector("a[href]").href
-							: "");
-					var productSlug = productSlugFromUrl(productHref);
-					if (productSlug) {
-						loadProduct(productSlug);
-					}
+					quickAddFromThumb(thumbCartBtn);
 					return;
 				}
 

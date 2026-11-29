@@ -20,6 +20,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.597',
+			'items'   => array(
+				__( 'Shop-Filter: Strukturbaum im Kategorien-Filter klappt ohne unnötigen Lade-Spinner auf und zu.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.596',
+			'items'   => array(
+				__( 'Shop- und Kategorie-Archive respektieren wieder die WooCommerce-Einstellung für Kategorien, Unterkategorien oder Produkte.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.595',
+			'items'   => array(
+				__( 'Shop-Filter: Kategorien als Strukturbaum mit Checkboxen (Hierarchie, Einrücken, Auf-/Zuklappen).', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.594',
 			'items'   => array(
 				__( 'Mega-Menü: Blockabstände aus dem Site-Editor greifen (kein Überschreiben durch Theme-CSS); Desktop öffnet standardmäßig die erste Kategorie.', 'fairflock' ),

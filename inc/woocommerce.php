@@ -1073,6 +1073,387 @@ function fairflock_shop_filter_accordion( $content, $block ) {
 add_filter( 'render_block', 'fairflock_shop_filter_accordion', 16, 2 );
 
 /**
+ * Markup for the hierarchical category checkbox filter.
+ *
+ * @since 0.9.595
+ *
+ * @return string
+ */
+function fairflock_get_shop_category_tree_filter_markup() {
+	return '				<!-- wp:woocommerce/product-filter-taxonomy {"taxonomy":"product_cat","displayStyle":"woocommerce/product-filter-checkbox-list","sortOrder":"menu_order-asc","showCounts":false,"className":"ff-shop__filter-group ff-shop__filter-cats"} -->
+				<div class="wp-block-woocommerce-product-filter-taxonomy ff-shop__filter-group ff-shop__filter-cats">
+					<!-- wp:heading {"level":3,"style":{"spacing":{"margin":{"top":"0","bottom":"0.625rem"}}}} -->
+					<h3 class="wp-block-heading" style="margin-top:0;margin-bottom:0.625rem">Kategorie</h3>
+					<!-- /wp:heading -->
+
+					<!-- wp:woocommerce/product-filter-checkbox-list {"lock":{"remove":true}} -->
+					<div class="wp-block-woocommerce-product-filter-checkbox-list wc-block-product-filter-checkbox-list"></div>
+					<!-- /wp:woocommerce/product-filter-checkbox-list -->
+				</div>
+				<!-- /wp:woocommerce/product-filter-taxonomy -->
+';
+}
+
+/**
+ * One-time: switch customized shop templates from category chips to checkbox tree.
+ *
+ * @since 0.9.595
+ *
+ * @return void
+ */
+function fairflock_maybe_migrate_shop_category_tree_filter() {
+	if ( get_option( 'fairflock_shop_category_tree' ) === '1' ) {
+		return;
+	}
+
+	if ( get_stylesheet() !== 'fairflock' ) {
+		return;
+	}
+
+	$templates = get_posts(
+		array(
+			'post_type'      => 'wp_template',
+			'post_status'    => array( 'publish', 'draft', 'auto-draft' ),
+			'posts_per_page' => 40,
+			'no_found_rows'  => true,
+		)
+	);
+
+	$replacement = fairflock_get_shop_category_tree_filter_markup();
+
+	foreach ( $templates as $template ) {
+		if ( ! $template instanceof WP_Post || ! is_string( $template->post_content ) ) {
+			continue;
+		}
+
+		if ( ! str_contains( $template->post_content, 'ff-shop__filters' ) ) {
+			continue;
+		}
+
+		if ( str_contains( $template->post_content, 'ff-shop__filter-cats' ) ) {
+			continue;
+		}
+
+		if ( ! str_contains( $template->post_content, 'product-filter-taxonomy' ) ) {
+			continue;
+		}
+
+		$updated = preg_replace(
+			'/<!--\s*wp:woocommerce\/product-filter-taxonomy\b[^>]*"taxonomy"\s*:\s*"product_cat"[^>]*>.*?<!--\s*\/wp:woocommerce\/product-filter-taxonomy\s*-->/s',
+			$replacement,
+			$template->post_content,
+			1
+		);
+
+		if ( ! is_string( $updated ) || $updated === $template->post_content ) {
+			continue;
+		}
+
+		wp_update_post(
+			array(
+				'ID'           => (int) $template->ID,
+				'post_content' => $updated,
+			),
+			true
+		);
+	}
+
+	update_option( 'fairflock_shop_category_tree', '1' );
+}
+add_action( 'init', 'fairflock_maybe_migrate_shop_category_tree_filter', 37 );
+
+/**
+ * Ensure product_cat taxonomy filters carry the category-tree class.
+ *
+ * @since 0.9.595
+ *
+ * @param string $content Rendered HTML.
+ * @param array  $block   Block data.
+ * @return string
+ */
+function fairflock_shop_category_tree_taxonomy_class( $content, $block ) {
+	$name = $block['blockName'] ?? '';
+	if ( 'woocommerce/product-filter-taxonomy' !== $name ) {
+		return $content;
+	}
+	$attrs = is_array( $block['attrs'] ?? null ) ? $block['attrs'] : array();
+	if ( ( $attrs['taxonomy'] ?? '' ) !== 'product_cat' ) {
+		return $content;
+	}
+	if ( ! is_string( $content ) || '' === $content || str_contains( $content, 'ff-shop__filter-cats' ) ) {
+		return $content;
+	}
+
+	$processor = new WP_HTML_Tag_Processor( $content );
+	if ( $processor->next_tag() ) {
+		$processor->add_class( 'ff-shop__filter-cats' );
+		$processor->add_class( 'ff-shop__filter-group' );
+		return $processor->get_updated_html();
+	}
+
+	return $content;
+}
+add_filter( 'render_block', 'fairflock_shop_category_tree_taxonomy_class', 15, 2 );
+
+/**
+ * Mark product_cat checkbox lists as category trees and show all terms.
+ *
+ * WooCommerce already supplies depth/parent on hierarchical items; the frontend
+ * list omits depth classes and caps at 15 items — we fix both here.
+ *
+ * @since 0.9.595
+ *
+ * @param string $content Rendered HTML.
+ * @param array  $block   Block data.
+ * @return string
+ */
+function fairflock_shop_category_tree_checkbox_list( $content, $block ) {
+	$name = $block['blockName'] ?? '';
+	if ( 'woocommerce/product-filter-checkbox-list' !== $name ) {
+		return $content;
+	}
+	if ( ! is_string( $content ) || '' === $content ) {
+		return $content;
+	}
+
+	$has_hierarchy = str_contains( $content, '"depth"' ) || str_contains( $content, '"parent"' ) || str_contains( $content, '"termId"' );
+	$is_cat_filter = str_contains( $content, 'taxonomy/product_cat' ) || str_contains( $content, 'taxonomy\\/product_cat' );
+	if ( ! $has_hierarchy && ! $is_cat_filter ) {
+		return $content;
+	}
+
+	$processor = new WP_HTML_Tag_Processor( $content );
+	$list_marked = false;
+
+	while ( $processor->next_tag() ) {
+		$class = (string) $processor->get_attribute( 'class' );
+
+		if ( ! $list_marked && str_contains( $class, 'wc-block-product-filter-checkbox-list' ) && ! str_contains( $class, '__' ) ) {
+			$processor->add_class( 'ff-shop__cat-tree' );
+			$ctx_raw = $processor->get_attribute( 'data-wp-context' );
+			if ( is_string( $ctx_raw ) && '' !== $ctx_raw ) {
+				$ctx = json_decode( html_entity_decode( $ctx_raw, ENT_QUOTES | ENT_HTML5 ), true );
+				if ( is_array( $ctx ) ) {
+					$ctx['displayLimit'] = 999;
+					$ctx['isExpanded']   = true;
+					$processor->set_attribute(
+						'data-wp-context',
+						wp_json_encode( $ctx, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE )
+					);
+				}
+			}
+			$list_marked = true;
+			continue;
+		}
+
+		if ( ! str_contains( $class, 'wc-block-product-filter-checkbox-list__item' ) ) {
+			continue;
+		}
+
+		$ctx_raw = $processor->get_attribute( 'data-wp-context' );
+		if ( ! is_string( $ctx_raw ) || '' === $ctx_raw ) {
+			continue;
+		}
+
+		$ctx = json_decode( html_entity_decode( $ctx_raw, ENT_QUOTES | ENT_HTML5 ), true );
+		if ( ! is_array( $ctx ) || empty( $ctx['item'] ) || ! is_array( $ctx['item'] ) ) {
+			continue;
+		}
+
+		$item  = $ctx['item'];
+		$depth = isset( $item['depth'] ) ? max( 0, (int) $item['depth'] ) : 0;
+		$processor->add_class( 'ff-shop__cat-tree-item' );
+		if ( $depth > 0 ) {
+			$processor->add_class( 'has-depth-' . min( $depth, 8 ) );
+		}
+		$processor->set_attribute( 'data-ff-depth', (string) $depth );
+		if ( ! empty( $item['termId'] ) ) {
+			$processor->set_attribute( 'data-ff-term-id', (string) (int) $item['termId'] );
+		}
+		if ( ! empty( $item['parent'] ) ) {
+			$processor->set_attribute( 'data-ff-parent', (string) (int) $item['parent'] );
+		}
+	}
+
+	$content = $processor->get_updated_html();
+
+	/* Hide WC “Show more” — tree shows the full hierarchy. */
+	$content = preg_replace(
+		'/<button\b[^>]*class="[^"]*wc-block-product-filter-checkbox-list__show-more[^"]*"[^>]*>.*?<\/button>/is',
+		'',
+		$content
+	);
+
+	return is_string( $content ) ? $content : '';
+}
+add_filter( 'render_block', 'fairflock_shop_category_tree_checkbox_list', 20, 2 );
+
+/**
+ * Current catalog display mode for Woo shop/category archives.
+ *
+ * Mirrors WooCommerce customizer settings:
+ * - products
+ * - subcategories
+ * - both
+ *
+ * @since 0.9.596
+ *
+ * @return string
+ */
+function fairflock_catalog_archive_display_mode() {
+	if ( ! class_exists( 'WooCommerce' ) ) {
+		return 'products';
+	}
+
+	if ( function_exists( 'is_product_category' ) && is_product_category() ) {
+		$mode = (string) get_option( 'woocommerce_category_archive_display', 'products' );
+		return in_array( $mode, array( 'subcategories', 'both', 'products' ), true ) ? $mode : 'products';
+	}
+
+	if ( function_exists( 'is_shop' ) && is_shop() ) {
+		$mode = (string) get_option( 'woocommerce_shop_page_display', 'products' );
+		return in_array( $mode, array( 'subcategories', 'both', 'products' ), true ) ? $mode : 'products';
+	}
+
+	return 'products';
+}
+
+/**
+ * Category terms for the current shop/category archive, based on Woo settings.
+ *
+ * Shop archive: top-level categories.
+ * Category archive: direct children of the current category.
+ *
+ * @since 0.9.596
+ *
+ * @return array<int, WP_Term>
+ */
+function fairflock_get_catalog_archive_terms() {
+	if ( ! taxonomy_exists( 'product_cat' ) ) {
+		return array();
+	}
+
+	$mode = fairflock_catalog_archive_display_mode();
+	if ( ! in_array( $mode, array( 'subcategories', 'both' ), true ) ) {
+		return array();
+	}
+
+	$default = (int) get_option( 'default_product_cat', 0 );
+	$exclude = $default > 0 ? array( $default ) : array();
+
+	if ( function_exists( 'is_shop' ) && is_shop() ) {
+		if ( function_exists( 'fairflock_get_category_overview_terms' ) ) {
+			return fairflock_get_category_overview_terms( $exclude, true );
+		}
+		return array();
+	}
+
+	if ( ! ( function_exists( 'is_product_category' ) && is_product_category() ) ) {
+		return array();
+	}
+
+	$current = get_queried_object();
+	if ( ! ( $current instanceof WP_Term ) || $current->taxonomy !== 'product_cat' ) {
+		return array();
+	}
+
+	$terms = get_terms(
+		array(
+			'taxonomy'   => 'product_cat',
+			'hide_empty' => false,
+			'orderby'    => 'menu_order',
+			'order'      => 'ASC',
+			'parent'     => (int) $current->term_id,
+			'exclude'    => $exclude,
+		)
+	);
+
+	if ( ! is_array( $terms ) ) {
+		return array();
+	}
+
+	return array_values(
+		array_filter(
+			$terms,
+			static function ( $term ) {
+				return $term instanceof WP_Term && $term->slug !== 'uncategorized';
+			}
+		)
+	);
+}
+
+/**
+ * Archive category cards markup for shop/category pages.
+ *
+ * @since 0.9.596
+ *
+ * @param array<int, WP_Term> $terms Terms to render.
+ * @return string
+ */
+function fairflock_get_catalog_archive_cards_markup( array $terms ) {
+	if ( empty( $terms ) || ! function_exists( 'fairflock_get_category_overview_card_markup' ) ) {
+		return '';
+	}
+
+	$cards = '';
+	foreach ( array_values( $terms ) as $index => $term ) {
+		if ( ! $term instanceof WP_Term ) {
+			continue;
+		}
+		$cards .= fairflock_get_category_overview_card_markup( $term, (int) $index, __( 'Zur Kategorie →', 'fairflock' ) ) . "\n";
+	}
+
+	if ( $cards === '' ) {
+		return '';
+	}
+
+	return '<div class="ff-shop__archive-cats"><div class="wp-block-group ff-collections-grid">' . do_blocks( $cards ) . '</div></div>';
+}
+
+/**
+ * Respect Woo catalog display settings on shop/category archives.
+ *
+ * The theme archive template contains a product collection block by default,
+ * which would otherwise always show products even when Woo is set to show
+ * categories or subcategories.
+ *
+ * @since 0.9.596
+ *
+ * @param string $content Rendered block HTML.
+ * @param array  $block   Parsed block data.
+ * @return string
+ */
+function fairflock_shop_archive_respect_catalog_display( $content, $block ) {
+	$name = $block['blockName'] ?? '';
+	if ( 'woocommerce/product-collection' !== $name ) {
+		return $content;
+	}
+
+	if ( is_admin() || wp_doing_ajax() || ! class_exists( 'WooCommerce' ) ) {
+		return $content;
+	}
+
+	if ( ! ( ( function_exists( 'is_shop' ) && is_shop() ) || ( function_exists( 'is_product_category' ) && is_product_category() ) ) ) {
+		return $content;
+	}
+
+	$mode       = fairflock_catalog_archive_display_mode();
+	$terms      = fairflock_get_catalog_archive_terms();
+	$cards_html = fairflock_get_catalog_archive_cards_markup( $terms );
+
+	if ( $mode === 'subcategories' ) {
+		return $cards_html !== '' ? $cards_html : $content;
+	}
+
+	if ( $mode === 'both' && $cards_html !== '' ) {
+		return $cards_html . $content;
+	}
+
+	return $content;
+}
+add_filter( 'render_block', 'fairflock_shop_archive_respect_catalog_display', 18, 2 );
+
+/**
  * Force modern German labels on shop pagination controls.
  *
  * @since 0.9.338

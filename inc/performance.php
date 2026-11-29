@@ -267,6 +267,26 @@ function fairflock_enqueue_frontend_assets() {
 		)
 	);
 
+	$needs_shop_filters = ( function_exists( 'is_shop' ) && is_shop() )
+		|| ( function_exists( 'is_product_taxonomy' ) && is_product_taxonomy() )
+		|| ( function_exists( 'is_product_category' ) && is_product_category() )
+		|| ( function_exists( 'is_product_tag' ) && is_product_tag() )
+		|| is_search()
+		|| fairflock_content_contains_marker( 'ff-shop__filters' )
+		|| fairflock_content_contains_marker( 'ff-shop__filter-cats' );
+	if ( $needs_shop_filters ) {
+		wp_enqueue_script(
+			'fairflock-shop-category-tree',
+			FAIRFLOCK_URI . '/assets/js/shop-category-tree.js',
+			array(),
+			FAIRFLOCK_VERSION,
+			array(
+				'strategy'  => 'defer',
+				'in_footer' => true,
+			)
+		);
+	}
+
 	wp_enqueue_script(
 		'fairflock-account-popup',
 		FAIRFLOCK_URI . '/assets/js/account-popup.js',

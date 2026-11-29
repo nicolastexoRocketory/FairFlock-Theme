@@ -238,6 +238,8 @@
 	function isFilterAccordionChrome(el) {
 		if (!el || !el.closest) return false;
 		if (el.closest(".ff-shop__filter-acc__summary")) return true;
+		/* Kategorie-Strukturbaum nur lokal auf/zu, nie Produkt-Reload. */
+		if (el.closest(".ff-shop__cat-tree-toggle")) return true;
 		var details = el.closest("details.ff-shop__filter-acc");
 		if (!details) return false;
 		var summary = details.querySelector(":scope > summary");

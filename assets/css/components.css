@@ -13923,6 +13923,55 @@ body.is-cols-5 { --ff-shop-cols: 5; }
 	border-radius: inherit;
 }
 
+.ff-shop__collection .ff-prod-card__thumb-cart,
+.ff-pattern-products--woo .ff-prod-slider__track .ff-prod-card__thumb-cart {
+	position: absolute;
+	top: 0.75rem;
+	right: 0.75rem;
+	z-index: 6;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	padding: 0;
+	border: 1px solid color-mix(in srgb, var(--wp--preset--color--contrast, #0e1114) 14%, transparent);
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--ff-surface, #fff) 86%, transparent);
+	color: var(--wp--preset--color--contrast, #0e1114);
+	box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
+	backdrop-filter: blur(10px);
+	cursor: pointer;
+	transition:
+		transform 0.2s var(--ff-ease, cubic-bezier(0.16, 1, 0.3, 1)),
+		background-color 0.2s var(--ff-ease, cubic-bezier(0.16, 1, 0.3, 1)),
+		color 0.2s var(--ff-ease, cubic-bezier(0.16, 1, 0.3, 1)),
+		border-color 0.2s var(--ff-ease, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.ff-shop__collection .ff-prod-card__thumb-cart svg,
+.ff-pattern-products--woo .ff-prod-slider__track .ff-prod-card__thumb-cart svg {
+	width: 1.1rem;
+	height: 1.1rem;
+}
+
+.ff-shop__collection .ff-prod-card__thumb-cart:hover,
+.ff-shop__collection .ff-prod-card__thumb-cart:focus-visible,
+.ff-pattern-products--woo .ff-prod-slider__track .ff-prod-card__thumb-cart:hover,
+.ff-pattern-products--woo .ff-prod-slider__track .ff-prod-card__thumb-cart:focus-visible {
+	transform: translateY(-1px);
+	border-color: color-mix(in srgb, var(--wp--preset--color--brand, #377530) 35%, transparent);
+	background: var(--wp--preset--color--brand, #377530);
+	color: var(--wp--preset--color--white, #fff);
+	outline: none;
+}
+
+.ff-shop__collection .ff-prod-card__thumb-cart[aria-busy="true"],
+.ff-pattern-products--woo .ff-prod-slider__track .ff-prod-card__thumb-cart[aria-busy="true"] {
+	opacity: 0.72;
+	cursor: wait;
+}
+
 .ff-shop__collection .wc-block-components-product-image img,
 .ff-shop__collection .ff-prod-card__media img {
 	position: absolute;

@@ -1269,6 +1269,28 @@
 					return;
 				}
 
+				var thumbCartBtn = e.target.closest && e.target.closest("[data-ff-thumb-cart]");
+				if (thumbCartBtn) {
+					e.preventDefault();
+					e.stopPropagation();
+					var mode = thumbCartBtn.getAttribute("data-ff-thumb-cart") || "modal";
+					if (mode === "add" && thumbCartBtn.getAttribute("data-ff-add-id")) {
+						addToCart(thumbCartBtn.getAttribute("data-ff-add-id"), thumbCartBtn);
+						return;
+					}
+					var productHref =
+						thumbCartBtn.getAttribute("data-ff-product-url") ||
+						(thumbCartBtn.closest(".ff-prod-card__media") &&
+						thumbCartBtn.closest(".ff-prod-card__media").querySelector("a[href]")
+							? thumbCartBtn.closest(".ff-prod-card__media").querySelector("a[href]").href
+							: "");
+					var productSlug = productSlugFromUrl(productHref);
+					if (productSlug) {
+						loadProduct(productSlug);
+					}
+					return;
+				}
+
 				var a = e.target.closest && e.target.closest("a");
 				if (!isProductLink(a)) return;
 				if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

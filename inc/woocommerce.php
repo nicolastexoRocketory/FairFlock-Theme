@@ -1407,7 +1407,16 @@ function fairflock_get_catalog_archive_cards_markup( array $terms ) {
 		return '';
 	}
 
-	return '<div class="ff-shop__archive-cats"><div class="wp-block-group ff-collections-grid">' . do_blocks( $cards ) . '</div></div>';
+	$expand_more = esc_html__( 'Mehr anzeigen', 'fairflock' );
+	$expand_less = esc_html__( 'Weniger anzeigen', 'fairflock' );
+
+	return '<div class="ff-shop__archive-cats ff-pattern-collections ff-pattern-collections--archive">'
+		. '<div class="wp-block-group ff-collections-grid">' . do_blocks( $cards ) . '</div>'
+		. '<div class="wp-block-buttons ff-collections-expand">'
+		. '<div class="wp-block-button ff-collections-expand__btn ff-collections-expand__btn--more is-style-outline"><a class="wp-block-button__link wp-element-button" href="#ff-collections-more">' . $expand_more . '</a></div>'
+		. '<div class="wp-block-button ff-collections-expand__btn ff-collections-expand__btn--less is-style-outline"><a class="wp-block-button__link wp-element-button" href="#ff-collections-less">' . $expand_less . '</a></div>'
+		. '</div>'
+		. '</div>';
 }
 
 /**
@@ -1730,6 +1739,90 @@ function fairflock_render_product_card_hover_image( $content, $block, $instance 
 	return $content;
 }
 add_filter( 'render_block', 'fairflock_render_product_card_hover_image', 12, 3 );
+
+/**
+ * Adds a cart/quick-add icon on product-card thumbnails.
+ *
+ * Simple products are added straight to cart. Variable/personalized products
+ * open the product popup so required options can be chosen there.
+ *
+ * @since 0.9.599
+ *
+ * @param string        $content  Rendered block.
+ * @param array         $block    Block data.
+ * @param WP_Block|null $instance Block instance.
+ * @return string
+ */
+function fairflock_render_product_card_thumb_cart( $content, $block, $instance = null ) {
+	if ( ( $block['blockName'] ?? '' ) !== 'woocommerce/product-image' ) {
+		return $content;
+	}
+	if ( ! is_string( $content ) || $content === '' || false !== strpos( $content, 'ff-prod-card__thumb-cart' ) ) {
+		return $content;
+	}
+	if ( ! function_exists( 'wc_get_product' ) ) {
+		return $content;
+	}
+
+	$attrs   = isset( $block['attrs'] ) && is_array( $block['attrs'] ) ? $block['attrs'] : array();
+	$class   = isset( $attrs['className'] ) ? (string) $attrs['className'] : '';
+	$is_card = ! empty( $attrs['isDescendentOfQueryLoop'] ) || false !== strpos( $class, 'ff-prod-card__media' );
+	if ( ! $is_card ) {
+		return $content;
+	}
+
+	$post_id = 0;
+	if ( $instance instanceof WP_Block && isset( $instance->context['postId'] ) ) {
+		$post_id = (int) $instance->context['postId'];
+	}
+
+	$product = $post_id > 0 ? wc_get_product( $post_id ) : wc_get_product();
+	if ( ! $product instanceof WC_Product ) {
+		return $content;
+	}
+
+	$mode = 'modal';
+	if (
+		$product->is_type( 'simple' )
+		&& $product->is_purchasable()
+		&& $product->is_in_stock()
+		&& ( ! function_exists( 'fairflock_product_has_logo_upload' ) || ! fairflock_product_has_logo_upload( $product ) )
+		&& ( ! function_exists( 'fairflock_product_has_personal_text' ) || ! fairflock_product_has_personal_text( $product ) )
+	) {
+		$mode = 'add';
+	}
+
+	$product_url = get_permalink( $product->get_id() );
+	if ( ! is_string( $product_url ) || $product_url === '' ) {
+		$product_url = home_url( '/' );
+	}
+
+	$label = ( 'add' === $mode )
+		? esc_attr__( 'Direkt in den Warenkorb', 'fairflock' )
+		: esc_attr__( 'Produkt auswählen', 'fairflock' );
+
+	$icon = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none">'
+		. '<path d="M4 6h2l1.4 8.2a1 1 0 0 0 1 .8H18a1 1 0 0 0 1-.8L20.6 8H7.2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>'
+		. '<circle cx="10" cy="19" r="1.35" fill="currentColor"/>'
+		. '<circle cx="17" cy="19" r="1.35" fill="currentColor"/>'
+		. '</svg>';
+
+	$button = '<button type="button" class="ff-prod-card__thumb-cart"'
+		. ' data-ff-thumb-cart="' . esc_attr( $mode ) . '"'
+		. ' data-ff-product-url="' . esc_url( $product_url ) . '"';
+	if ( 'add' === $mode ) {
+		$button .= ' data-ff-add-id="' . esc_attr( (string) $product->get_id() ) . '"';
+	}
+	$button .= ' aria-label="' . $label . '">' . $icon . '</button>';
+
+	$close = strrpos( $content, '</div>' );
+	if ( false === $close ) {
+		return $content . $button;
+	}
+
+	return substr( $content, 0, $close ) . $button . substr( $content, $close );
+}
+add_filter( 'render_block', 'fairflock_render_product_card_thumb_cart', 13, 3 );
 
 /**
  * Appends a real „Ansehen“ link after the product-card body (sibling inside the card).

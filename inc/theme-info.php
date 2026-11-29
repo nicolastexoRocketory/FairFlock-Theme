@@ -20,6 +20,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.599',
+			'items'   => array(
+				__( 'Produktkarten/Pop-up: Warenkorb-Icon direkt auf dem Thumbnail; einfache Produkte direkt in den Warenkorb, Varianten/Personalisierung ins Produkt-Popup.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.598',
+			'items'   => array(
+				__( 'Shop-/Kategorie-Archive: Kategorien/Subkategorien nutzen jetzt dieselbe ein-/ausklappbare Collections-Ansicht wie die Übersicht; Shop-Seite kann damit wieder eingeklappt werden.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.597',
 			'items'   => array(
 				__( 'Shop-Filter: Strukturbaum im Kategorien-Filter klappt ohne unnötigen Lade-Spinner auf und zu.', 'fairflock' ),

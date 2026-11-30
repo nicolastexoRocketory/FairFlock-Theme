@@ -11,6 +11,87 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Preferred slug ranks when WooCommerce menu_order ties (all 0).
+ *
+ * Roots: Kollektionen → Heim WM → Dritte Halbzeit → Kabine → Bekleidung → Basics.
+ * Gender / types stay consistent under every parent.
+ *
+ * @since 0.9.615
+ *
+ * @return array<string, int>
+ */
+function fairflock_preferred_category_slug_ranks() {
+	return array(
+		'kollektionen'       => 10,
+		'heim-wm'            => 20,
+		'dritte-halbzeit'    => 30,
+		'kabine'             => 40,
+		'bekleidung'         => 50,
+		'basics'             => 60,
+		'herren'             => 100,
+		'heim-wm-herren'     => 100,
+		'girls'              => 110,
+		'damen'              => 110,
+		'heim-wm-damen'      => 110,
+		'hoodies'            => 200,
+		'damen-hoodies'      => 200,
+		'heim-wm-hoodies'    => 200,
+		't-shirts'           => 210,
+		'damen-t-shirts'     => 210,
+		'heim-wm-t-shirts'   => 210,
+		'kopfbedeckungen'    => 220,
+		'beanies'            => 230,
+		'cap'                => 240,
+		'neuzugaenge-babys'  => 900,
+		'handtuecher'        => 200,
+		'island-merchandise' => 20,
+		'isl'                => 20,
+		'island-muetzen'     => 200,
+		'island-handtuecher' => 210,
+		'kabine-island-handtuecher' => 210,
+		'trikots'            => 220,
+	);
+}
+
+/**
+ * Sort category terms: menu_order first, then preferred slug ranks, then name.
+ *
+ * @since 0.9.615
+ *
+ * @param array<int, WP_Term> $terms Terms.
+ * @return array<int, WP_Term>
+ */
+function fairflock_sort_category_terms( array $terms ) {
+	if ( count( $terms ) < 2 ) {
+		return $terms;
+	}
+
+	$ranks = fairflock_preferred_category_slug_ranks();
+
+	usort(
+		$terms,
+		static function ( $a, $b ) use ( $ranks ) {
+			if ( ! $a instanceof WP_Term || ! $b instanceof WP_Term ) {
+				return 0;
+			}
+			$ma = (int) $a->menu_order;
+			$mb = (int) $b->menu_order;
+			if ( $ma !== $mb ) {
+				return $ma <=> $mb;
+			}
+			$ra = $ranks[ $a->slug ] ?? 1000;
+			$rb = $ranks[ $b->slug ] ?? 1000;
+			if ( $ra !== $rb ) {
+				return $ra <=> $rb;
+			}
+			return strcasecmp( $a->name, $b->name );
+		}
+	);
+
+	return array_values( $terms );
+}
+
+/**
  * Product categories for the overview (skips Uncategorized / shop default).
  *
  * @since 0.9.99
@@ -76,7 +157,7 @@ function fairflock_get_category_overview_terms( $extra_exclude = array(), $paren
 		$out[] = $term;
 	}
 
-	return $out;
+	return fairflock_sort_category_terms( $out );
 }
 
 /**

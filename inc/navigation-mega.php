@@ -238,6 +238,12 @@ function fairflock_mega_list_terms_by_parent() {
 		$by_parent[ $parent ][] = $term;
 	}
 
+	if ( function_exists( 'fairflock_sort_category_terms' ) ) {
+		foreach ( $by_parent as $parent_id => $group ) {
+			$by_parent[ $parent_id ] = fairflock_sort_category_terms( $group );
+		}
+	}
+
 	return $by_parent;
 }
 

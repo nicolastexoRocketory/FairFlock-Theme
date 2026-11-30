@@ -2277,7 +2277,15 @@ a.ff-mega-cover-link:not(:has(.wp-block-cover__image-background)):not(:has(.wp-b
 		overscroll-behavior: contain;
 	}
 
-	/* Spalte 3: Unter-Unterkategorien (relativ zur Spalte-2-Liste) */
+	/* Spalte 3 offen: mittleres Overflow nicht clippen */
+	.ff-mega-panel-slot .ff-mega-list--categories .ff-mega-list__tree > .ff-mega-list__branch > .ff-mega-list__kids:has(> .ff-mega-list__branch.is-ff-open) {
+		overflow: visible;
+	}
+
+	/*
+	 * Spalte 3: Unter-Unterkategorien — am Tree verankert (nicht an Spalte 2),
+	 * sonst clippt overflow der mittleren Spalte die dritte Ebene.
+	 */
 	.ff-mega-panel-slot .ff-mega-list--categories .ff-mega-list__tree > .ff-mega-list__branch > .ff-mega-list__kids > .ff-mega-list__branch > .ff-mega-list__kids {
 		position: absolute;
 		top: 0;
@@ -2290,6 +2298,8 @@ a.ff-mega-cover-link:not(:has(.wp-block-cover__image-background)):not(:has(.wp-b
 		overflow-x: hidden;
 		overflow-y: auto;
 		overscroll-behavior: contain;
+		z-index: 2;
+		background: var(--ff-submenu-bg, var(--ff-surface, var(--wp--custom--surface, #fff)));
 	}
 
 	/* „Alles in …“ / Zurück sind desktop ausgeblendet — erster sichtbarer Unterpunkt ohne Linie. */

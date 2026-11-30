@@ -20,6 +20,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.615',
+			'items'   => array(
+				__( 'Mega-Menü Desktop: dritte Kategorie-Ebene sichtbar (Overflow-Clip behoben); Kategorie-Reihenfolge Kollektionen→Heim WM→Dritte Halbzeit→Kabine→Bekleidung→Basics.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.614',
 			'items'   => array(
 				__( 'Mega-Menü mobil: zweites Untermenü als Seite darüber; „Zurück“ statt „Zurück zu allen Kategorien“; mehr Abstand darunter.', 'fairflock' ),

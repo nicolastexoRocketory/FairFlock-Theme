@@ -329,6 +329,9 @@
 				button.setAttribute("aria-expanded", "false");
 			});
 			Array.prototype.forEach.call(root.querySelectorAll(".ff-mega-list__kids"), clearCategoryKidsPanel);
+			Array.prototype.forEach.call(root.querySelectorAll(".ff-mega-list__tree"), function (tree) {
+				tree.style.minHeight = "";
+			});
 		});
 		syncMegaDrillClass();
 	}
@@ -349,6 +352,57 @@
 			clearCategoryKidsPanel(kids);
 		}
 		syncMegaDrillClass();
+		if (isDesktop()) {
+			var tree = item.closest(".ff-mega-list__tree");
+			if (tree) {
+				syncCategoryTreeHeight(tree);
+			}
+		}
+	}
+
+	/**
+	 * Absolute flyout columns don't grow the tree — pin min-height to the
+	 * tallest open column so every category stays visible.
+	 */
+	function syncCategoryTreeHeight(list) {
+		if (!list || !isDesktop()) {
+			return;
+		}
+		list.style.minHeight = "";
+		var col1 = 0;
+		Array.prototype.forEach.call(list.children, function (li) {
+			if (li && li.nodeType === 1) {
+				col1 += li.offsetHeight;
+			}
+		});
+		var tallest = col1;
+		Array.prototype.forEach.call(
+			list.querySelectorAll(":scope > .ff-mega-list__branch.is-ff-open > .ff-mega-list__kids"),
+			function (kids) {
+				var nestedOpen = kids.querySelector(":scope > .ff-mega-list__branch.is-ff-open > .ff-mega-list__kids");
+				var h = kids.scrollHeight;
+				if (nestedOpen) {
+					h = Math.max(h, nestedOpen.scrollHeight);
+				}
+				if (h > tallest) {
+					tallest = h;
+				}
+			}
+		);
+		if (tallest > 0) {
+			list.style.minHeight = Math.ceil(tallest) + "px";
+		}
+	}
+
+	function closeSiblingBranches(list, keep) {
+		if (!list) {
+			return;
+		}
+		Array.prototype.forEach.call(list.children, function (sibling) {
+			if (sibling !== keep && sibling.classList && sibling.classList.contains("ff-mega-list__branch")) {
+				setBranchOpen(sibling, false);
+			}
+		});
 	}
 
 	/** Desktop: first parent category flyout open by default when mega opens. */
@@ -359,12 +413,18 @@
 		var roots = document.querySelectorAll(".ff-mega-list--parents .ff-mega-list__tree");
 		Array.prototype.forEach.call(roots, function (list) {
 			if (list.querySelector(":scope > .ff-mega-list__branch.is-ff-open")) {
+				syncCategoryTreeHeight(list);
 				return;
 			}
 			var first = list.querySelector(":scope > .ff-mega-list__branch");
 			if (first) {
 				setBranchOpen(first, true);
+				var firstNested = first.querySelector(":scope > .ff-mega-list__kids > .ff-mega-list__branch");
+				if (firstNested) {
+					setBranchOpen(firstNested, true);
+				}
 			}
+			syncCategoryTreeHeight(list);
 		});
 	}
 
@@ -383,22 +443,34 @@
 		}
 		if (item.classList.contains("ff-mega-list__branch")) {
 			if (item.classList.contains("is-ff-open")) {
+				syncCategoryTreeHeight(list);
 				return;
 			}
-			Array.prototype.forEach.call(list.children, function (sibling) {
-				if (sibling !== item && sibling.classList && sibling.classList.contains("ff-mega-list__branch")) {
-					setBranchOpen(sibling, false);
-				}
-			});
+			closeSiblingBranches(list, item);
 			setBranchOpen(item, true);
+			var firstNested = item.querySelector(":scope > .ff-mega-list__kids > .ff-mega-list__branch");
+			if (firstNested && !item.querySelector(":scope > .ff-mega-list__kids > .ff-mega-list__branch.is-ff-open")) {
+				setBranchOpen(firstNested, true);
+			}
 			return;
 		}
 		if (item.classList.contains("ff-mega-list__leaf")) {
-			Array.prototype.forEach.call(list.children, function (sibling) {
-				if (sibling.classList && sibling.classList.contains("ff-mega-list__branch")) {
-					setBranchOpen(sibling, false);
-				}
-			});
+			closeSiblingBranches(list, null);
+			syncCategoryTreeHeight(list);
+		}
+	}
+
+	/** Desktop: nested branch in column 2 opens column 3. */
+	function stickNestedFlyout(topBranch, nestedBranch) {
+		if (!isDesktop() || !topBranch || !nestedBranch) {
+			return;
+		}
+		var kidsList = nestedBranch.parentElement;
+		closeSiblingBranches(kidsList, nestedBranch);
+		if (!nestedBranch.classList.contains("is-ff-open")) {
+			setBranchOpen(nestedBranch, true);
+		} else {
+			syncCategoryTreeHeight(topBranch.closest(".ff-mega-list__tree"));
 		}
 	}
 
@@ -428,17 +500,11 @@
 			}
 			event.preventDefault();
 			var list = item.parentElement;
-			if (list) {
-				Array.prototype.forEach.call(list.children, function (sibling) {
-					if (sibling !== item && sibling.classList && sibling.classList.contains("ff-mega-list__branch")) {
-						setBranchOpen(sibling, false);
-					}
-				});
-			}
+			closeSiblingBranches(list, item);
 			setBranchOpen(item, true);
 		});
 
-		document.addEventListener("mouseover", function (event) {
+		function onDesktopCategoryAim(event) {
 			if (!isDesktop()) {
 				return;
 			}
@@ -446,19 +512,29 @@
 			if (!list) {
 				return;
 			}
-			stickCategoryFlyout(list, categoryTopItem(list, event.target));
-		});
+			var top = categoryTopItem(list, event.target);
+			if (!top) {
+				return;
+			}
+			stickCategoryFlyout(list, top);
 
-		document.addEventListener("focusin", function (event) {
-			if (!isDesktop()) {
+			var nestedBranch = event.target.closest(".ff-mega-list__kids .ff-mega-list__branch");
+			if (nestedBranch && top.contains(nestedBranch)) {
+				stickNestedFlyout(top, nestedBranch);
 				return;
 			}
-			var list = event.target.closest(".ff-mega-list--categories .ff-mega-list__tree");
-			if (!list) {
-				return;
+
+			/* Leaf in column 2 without own children: clear column 3. */
+			var kidsRoot = top.querySelector(":scope > .ff-mega-list__kids");
+			var leaf = event.target.closest(".ff-mega-list__leaf");
+			if (kidsRoot && leaf && leaf.parentElement === kidsRoot) {
+				closeSiblingBranches(kidsRoot, null);
+				syncCategoryTreeHeight(list);
 			}
-			stickCategoryFlyout(list, categoryTopItem(list, event.target));
-		});
+		}
+
+		document.addEventListener("mouseover", onDesktopCategoryAim);
+		document.addEventListener("focusin", onDesktopCategoryAim);
 	}
 
 	function closeMega() {

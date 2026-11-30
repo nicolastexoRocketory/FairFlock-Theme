@@ -20,6 +20,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.608',
+			'items'   => array(
+				__( 'Mega-Menü: 3 Spalten mit Unter-Untermenüs; Höhe passt sich an alle sichtbaren Kategorien an.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.607',
+			'items'   => array(
+				__( 'Kasse: Titelband hinter dem Header entfernt.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.606',
 			'items'   => array(
 				__( 'Kategorie-Archive: nur direkte Unterkategorien (Geschlecht zuerst bei Bekleidung).', 'fairflock' ),

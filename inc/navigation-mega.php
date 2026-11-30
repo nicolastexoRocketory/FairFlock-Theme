@@ -242,23 +242,25 @@ function fairflock_mega_list_terms_by_parent() {
 }
 
 /**
- * Nested category list. Desktop shows children in the column to the right.
+ * Nested category list. Desktop: col1 roots → col2 children → col3 grandchildren.
  * The parent link opens that category in the shop.
  *
  * @since 0.9.567
  * @since 0.9.577 Hover expands children; the parent link opens the category.
  * @since 0.9.578 Mobile: children open on tap, with “Alles in {Kategorie} anzeigen” above them.
  * @since 0.9.583 Desktop: children sit in the next column.
- * @since 0.9.584 Descendants below the first level are plain subcategory links.
+ * @since 0.9.608 Desktop: three columns; depth-1 terms with children open a third column.
  * @since 0.9.589 Mobile: children slide in from the right with a back control.
  *
  * @param array<int, WP_Term>             $terms     Categories at this level.
  * @param array<int, array<int, WP_Term>> $by_parent Children keyed by parent id.
- * @param bool                            $flat      True inside a parent: no further submenu.
+ * @param int                             $depth     0 = roots, 1 = subcats, 2+ = leaves only.
  * @return string
  */
-function fairflock_mega_list_parent_items_markup( array $terms, array $by_parent, $flat = false ) {
+function fairflock_mega_list_parent_items_markup( array $terms, array $by_parent, $depth = 0 ) {
 	$html         = '';
+	$depth        = max( 0, (int) $depth );
+	$max_branch   = 1; // Roots + one nested level can open a flyout column.
 	$chevron      = function_exists( 'fairflock_chevron_svg' )
 		? fairflock_chevron_svg( array( 'dir' => 'down', 'size' => 16 ) )
 		: '';
@@ -275,16 +277,20 @@ function fairflock_mega_list_parent_items_markup( array $terms, array $by_parent
 		if ( is_wp_error( $link ) ) {
 			continue;
 		}
-		$label    = esc_html( $term->name );
-		$children = isset( $by_parent[ (int) $term->term_id ] ) ? $by_parent[ (int) $term->term_id ] : array();
-		if ( $flat || ! $children ) {
+		$label      = esc_html( $term->name );
+		$children   = isset( $by_parent[ (int) $term->term_id ] ) ? $by_parent[ (int) $term->term_id ] : array();
+		$can_branch = $depth <= $max_branch && ! empty( $children );
+
+		if ( ! $can_branch ) {
 			$html .= '<li class="ff-mega-list__leaf"><a href="' . esc_url( (string) $link ) . '">' . $label . '</a></li>';
+			/* Deeper than two flyout columns: keep descendants visible as plain links. */
 			if ( $children ) {
-				$html .= fairflock_mega_list_parent_items_markup( $children, $by_parent, true );
+				$html .= fairflock_mega_list_parent_items_markup( $children, $by_parent, $depth + 1 );
 			}
 			continue;
 		}
-		$kids         = fairflock_mega_list_parent_items_markup( $children, $by_parent, true );
+
+		$kids         = fairflock_mega_list_parent_items_markup( $children, $by_parent, $depth + 1 );
 		$toggle_label = esc_attr(
 			sprintf(
 				/* translators: %s: category name. */
@@ -292,7 +298,7 @@ function fairflock_mega_list_parent_items_markup( array $terms, array $by_parent
 				$term->name
 			)
 		);
-		$all_label    = sprintf(
+		$all_label = sprintf(
 			/* translators: %s: parent category name. */
 			esc_html__( 'Alles in %s anzeigen', 'fairflock' ),
 			$label

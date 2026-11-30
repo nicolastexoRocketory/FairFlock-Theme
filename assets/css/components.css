@@ -2223,7 +2223,7 @@ a.ff-mega-cover-link:not(:has(.wp-block-cover__image-background)):not(:has(.wp-b
 	opacity: 0.7;
 }
 
-/* Desktop: Unterkategorien in der rechten Spalte. Nur .is-ff-open — kein Hover-Layoutsprung. */
+/* Desktop: 3 Spalten — Roots | Unterkats | Unter-Unterkats. Nur .is-ff-open. */
 @media (min-width: 961px) {
 	.ff-mega-list__all,
 	.ff-mega-list__back {
@@ -2233,7 +2233,7 @@ a.ff-mega-cover-link:not(:has(.wp-block-cover__image-background)):not(:has(.wp-b
 	.ff-mega-panel-slot .ff-mega-list--categories .ff-mega-list__tree {
 		position: relative;
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		align-content: start;
 		align-items: start;
 		column-gap: 0;
@@ -2249,11 +2249,23 @@ a.ff-mega-cover-link:not(:has(.wp-block-cover__image-background)):not(:has(.wp-b
 		box-sizing: border-box;
 	}
 
+	/* Spalte 2: direkte Unterkategorien */
 	.ff-mega-panel-slot .ff-mega-list--categories .ff-mega-list__tree > .ff-mega-list__branch > .ff-mega-list__kids {
 		position: absolute;
 		top: 0;
-		left: 50%;
-		width: 50%;
+		left: 33.333%;
+		width: 33.333%;
+		margin: 0;
+		padding: 0 1.25rem;
+		box-sizing: border-box;
+	}
+
+	/* Spalte 3: Unter-Unterkategorien (relativ zur Spalte-2-Liste) */
+	.ff-mega-panel-slot .ff-mega-list--categories .ff-mega-list__tree > .ff-mega-list__branch > .ff-mega-list__kids > .ff-mega-list__branch > .ff-mega-list__kids {
+		position: absolute;
+		top: 0;
+		left: 100%;
+		width: 100%;
 		margin: 0;
 		padding: 0 0 0 1.25rem;
 		box-sizing: border-box;
@@ -2266,25 +2278,25 @@ a.ff-mega-cover-link:not(:has(.wp-block-cover__image-background)):not(:has(.wp-b
 	}
 
 	/* Hover darf Desktop-Unterpunkte nicht kurz einblenden — sonst springt das Layout. */
-	.ff-mega-panel-slot .ff-mega-list--categories .ff-mega-list__tree > .ff-mega-list__branch:hover > .ff-mega-list__kids,
-	.ff-mega-panel-slot .ff-mega-list--categories .ff-mega-list__tree > .ff-mega-list__branch:focus-within > .ff-mega-list__kids {
+	.ff-mega-panel-slot .ff-mega-list--categories .ff-mega-list__tree .ff-mega-list__branch:hover > .ff-mega-list__kids,
+	.ff-mega-panel-slot .ff-mega-list--categories .ff-mega-list__tree .ff-mega-list__branch:focus-within > .ff-mega-list__kids {
 		display: none;
 	}
 
-	.ff-mega-panel-slot .ff-mega-list--categories .ff-mega-list__tree > .ff-mega-list__branch.is-ff-open > .ff-mega-list__kids {
+	.ff-mega-panel-slot .ff-mega-list--categories .ff-mega-list__tree .ff-mega-list__branch.is-ff-open > .ff-mega-list__kids {
 		display: block;
 	}
 
-	.ff-mega-panel-slot .ff-mega-list--categories .ff-mega-list__tree > .ff-mega-list__branch > .ff-mega-list__row .ff-chevron,
-	.ff-mega-panel-slot .ff-mega-list--categories .ff-mega-list__tree > .ff-mega-list__branch.is-ff-open > .ff-mega-list__row .ff-chevron {
+	.ff-mega-panel-slot .ff-mega-list--categories .ff-mega-list__tree .ff-mega-list__branch > .ff-mega-list__row .ff-chevron,
+	.ff-mega-panel-slot .ff-mega-list--categories .ff-mega-list__tree .ff-mega-list__branch.is-ff-open > .ff-mega-list__row .ff-chevron {
 		transform: rotate(-90deg);
 	}
 
-	.ff-mega-panel-slot .ff-mega-list--categories .ff-mega-list__tree > .ff-mega-list__branch.is-ff-open > .ff-mega-list__row {
+	.ff-mega-panel-slot .ff-mega-list--categories .ff-mega-list__tree .ff-mega-list__branch.is-ff-open > .ff-mega-list__row {
 		opacity: 1;
 	}
 
-	.ff-mega-panel-slot .ff-mega-list--categories .ff-mega-list__tree > .ff-mega-list__branch.is-ff-open > .ff-mega-list__row .ff-mega-list__toggle {
+	.ff-mega-panel-slot .ff-mega-list--categories .ff-mega-list__tree .ff-mega-list__branch.is-ff-open > .ff-mega-list__row .ff-mega-list__toggle {
 		opacity: 1;
 	}
 }

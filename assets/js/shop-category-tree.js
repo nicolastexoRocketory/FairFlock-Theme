@@ -67,8 +67,10 @@
 
 	function setBranchCollapsed(root, termId, collapsed) {
 		childItems(root, termId).forEach(function (child) {
-			child.hidden = collapsed;
+			/* Prefer class over [hidden]: WC Interactivity binds hidden, and
+			 * our flex display would ignore the UA [hidden] rule anyway. */
 			child.classList.toggle("is-ff-cat-collapsed", collapsed);
+			child.setAttribute("aria-hidden", collapsed ? "true" : "false");
 			var childId = Number(child.getAttribute("data-ff-term-id") || 0);
 			if (!childId) {
 				return;

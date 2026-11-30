@@ -775,9 +775,10 @@ function fairflock_expose_just_added_flag() {
 add_action( 'wp_enqueue_scripts', 'fairflock_expose_just_added_flag', 25 );
 
 /**
- * Products per row chosen in the shop toolbar (2–5).
+ * Products per row chosen in the shop toolbar (1–5; mobile uses 1–2).
  *
  * @since 0.9.269
+ * @since 0.9.605 Mobile allows 1–2 columns.
  *
  * @return int
  */
@@ -785,7 +786,7 @@ function fairflock_shop_columns_count() {
 	$n = 2;
 	if ( isset( $_COOKIE['ff_shop_cols'] ) ) {
 		$raw = absint( wp_unslash( $_COOKIE['ff_shop_cols'] ) );
-		if ( $raw >= 2 && $raw <= 5 ) {
+		if ( $raw >= 1 && $raw <= 5 ) {
 			$n = $raw;
 		}
 	}
@@ -837,11 +838,28 @@ function fairflock_shop_columns_control( $content, $block ) {
 
 	$current = fairflock_shop_columns_count();
 	$options = '';
-	foreach ( array( 2, 3, 4, 5 ) as $cols ) {
+	/*
+	 * 1 = mobile only, 2 = both, 3–5 = desktop only.
+	 * Visibility is toggled in CSS at max-width 900px.
+	 */
+	foreach ( array( 1, 2, 3, 4, 5 ) as $cols ) {
+		$mod = '';
+		if ( 1 === $cols ) {
+			$mod = ' ff-shop-cols__option--mobile';
+		} elseif ( $cols >= 3 ) {
+			$mod = ' ff-shop-cols__option--desktop';
+		}
+		$label = sprintf(
+			/* translators: %d: number of product columns */
+			_n( '%d Spalte', '%d Spalten', $cols, 'fairflock' ),
+			$cols
+		);
 		$options .= sprintf(
-			'<button type="button" class="ff-shop-cols__option" role="menuitemradio" data-cols="%1$d" aria-checked="%2$s">%1$d Spalten</button>',
+			'<button type="button" class="ff-shop-cols__option%1$s" role="menuitemradio" data-cols="%2$d" aria-checked="%3$s">%4$s</button>',
+			esc_attr( $mod ),
 			$cols,
-			$cols === $current ? 'true' : 'false'
+			$cols === $current ? 'true' : 'false',
+			esc_html( $label )
 		);
 	}
 
@@ -920,9 +938,21 @@ function fairflock_shop_columns_script() {
 
 		var roots = document.querySelectorAll(".ff-shop-cols");
 		if (!roots.length) return;
-		var classes = ["is-cols-2", "is-cols-3", "is-cols-4", "is-cols-5"];
+		var classes = ["is-cols-1", "is-cols-2", "is-cols-3", "is-cols-4", "is-cols-5"];
+		var mobileMq = window.matchMedia("(max-width: 900px)");
+
+		function clampCols(n) {
+			n = parseInt(n, 10) || 0;
+			if (mobileMq.matches) {
+				if (n < 1 || n > 2) return 2;
+				return n;
+			}
+			if (n < 2 || n > 5) return 4;
+			return n;
+		}
 
 		function apply(n) {
+			n = clampCols(n);
 			var i;
 			for (i = 0; i < classes.length; i++) {
 				document.body.classList.remove(classes[i]);
@@ -981,9 +1011,15 @@ function fairflock_shop_columns_script() {
 			if (event.key === "Escape") closeAll();
 		});
 
-		var saved = document.cookie.match(/(?:^|; )ff_shop_cols=([2-5])/);
-		var mobile = window.matchMedia("(max-width: 900px)").matches;
-		apply(saved ? saved[1] : (mobile ? "2" : "4"));
+		var saved = document.cookie.match(/(?:^|; )ff_shop_cols=([1-5])/);
+		apply(saved ? saved[1] : (mobileMq.matches ? "2" : "4"));
+
+		if (typeof mobileMq.addEventListener === "function") {
+			mobileMq.addEventListener("change", function () {
+				var again = document.cookie.match(/(?:^|; )ff_shop_cols=([1-5])/);
+				apply(again ? again[1] : (mobileMq.matches ? "2" : "4"));
+			});
+		}
 	})();
 	</script>
 	<?php
@@ -1357,7 +1393,7 @@ function fairflock_get_catalog_archive_terms() {
 		return array();
 	}
 
-	$terms = get_terms(
+	$direct = get_terms(
 		array(
 			'taxonomy'   => 'product_cat',
 			'hide_empty' => false,
@@ -1368,18 +1404,58 @@ function fairflock_get_catalog_archive_terms() {
 		)
 	);
 
-	if ( ! is_array( $terms ) ) {
+	if ( ! is_array( $direct ) ) {
 		return array();
 	}
 
-	return array_values(
-		array_filter(
-			$terms,
-			static function ( $term ) {
-				return $term instanceof WP_Term && $term->slug !== 'uncategorized';
+	/*
+	 * One-level flatten: if a direct child itself has children (e.g. Kabine →
+	 * Handtücher → Island/Gallier/…), show those grandchildren too. Otherwise
+	 * mobile/desktop archives only exposed the intermediate parent.
+	 */
+	$out  = array();
+	$seen = array();
+
+	foreach ( $direct as $term ) {
+		if ( ! ( $term instanceof WP_Term ) || $term->slug === 'uncategorized' ) {
+			continue;
+		}
+
+		$term_id = (int) $term->term_id;
+		if ( ! isset( $seen[ $term_id ] ) ) {
+			$out[]             = $term;
+			$seen[ $term_id ] = true;
+		}
+
+		$children = get_terms(
+			array(
+				'taxonomy'   => 'product_cat',
+				'hide_empty' => false,
+				'orderby'    => 'menu_order',
+				'order'      => 'ASC',
+				'parent'     => $term_id,
+				'exclude'    => $exclude,
+			)
+		);
+
+		if ( ! is_array( $children ) || empty( $children ) ) {
+			continue;
+		}
+
+		foreach ( $children as $child ) {
+			if ( ! ( $child instanceof WP_Term ) || $child->slug === 'uncategorized' ) {
+				continue;
 			}
-		)
-	);
+			$child_id = (int) $child->term_id;
+			if ( isset( $seen[ $child_id ] ) ) {
+				continue;
+			}
+			$out[]              = $child;
+			$seen[ $child_id ] = true;
+		}
+	}
+
+	return array_values( $out );
 }
 
 /**

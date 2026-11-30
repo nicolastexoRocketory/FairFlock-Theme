@@ -20,6 +20,36 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.605',
+			'items'   => array(
+				__( 'Shop mobil: Spaltenauswahl im Filter nur noch 1 oder 2 Spalten.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.604',
+			'items'   => array(
+				__( 'Shop-Filter Hover: nur Text-Underline — keine CI-Farbe, kein Border-/Background-/Font-Weight-Hover.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.603',
+			'items'   => array(
+				__( 'Shop-Filter: Kategoriebaum-Pfeil klappt Unterkategorien wieder ein/aus (display:flex hatte [hidden] überschrieben).', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.602',
+			'items'   => array(
+				__( 'Kategorie-Archive: Unterkategorien eine Ebene tiefer mit anzeigen (z. B. Kabine → Handtücher + Island/Gallier/…); mobil alle Kategoriekarten im Grid sichtbar.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.601',
+			'items'   => array(
+				__( 'Mobil: Filter als Panel von links; Kategoriebaum schiebt Filter darunter nach unten; Shop-/Kategorie-Archive zeigen Kategorien als Grid statt Peek-Slider.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.600',
 			'items'   => array(
 				__( 'Produkt-Popup als 90%-Panel von rechts ohne „Zur Seite“-Button; Warenkorb-Icon auf Thumbnails versucht direkte Warenkorb-Aktion und fällt nur bei nötiger Auswahl aufs Popup zurück.', 'fairflock' ),

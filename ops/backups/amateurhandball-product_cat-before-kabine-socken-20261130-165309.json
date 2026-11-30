@@ -1,0 +1,362 @@
+[
+  {
+    "id": 235,
+    "count": 17,
+    "name": "Basics",
+    "slug": "basics",
+    "parent": 0,
+    "menu_order": 6
+  },
+  {
+    "id": 256,
+    "count": 0,
+    "name": "Beanies",
+    "slug": "heim-wm-herren-beanies",
+    "parent": 255,
+    "menu_order": 1
+  },
+  {
+    "id": 251,
+    "count": 0,
+    "name": "Beanies",
+    "slug": "heim-wm-damen-beanies",
+    "parent": 250,
+    "menu_order": 1
+  },
+  {
+    "id": 246,
+    "count": 21,
+    "name": "Beanies",
+    "slug": "damen-beanies",
+    "parent": 245,
+    "menu_order": 1
+  },
+  {
+    "id": 193,
+    "count": 21,
+    "name": "Beanies",
+    "slug": "beanies",
+    "parent": 232,
+    "menu_order": 1
+  },
+  {
+    "id": 233,
+    "count": 116,
+    "name": "Bekleidung",
+    "slug": "bekleidung",
+    "parent": 0,
+    "menu_order": 5
+  },
+  {
+    "id": 203,
+    "count": 5,
+    "name": "Bier-/Schnapsmeter",
+    "slug": "bier-schnapsmeter",
+    "parent": 229,
+    "menu_order": 21
+  },
+  {
+    "id": 257,
+    "count": 0,
+    "name": "Cap",
+    "slug": "heim-wm-herren-cap",
+    "parent": 255,
+    "menu_order": 2
+  },
+  {
+    "id": 252,
+    "count": 0,
+    "name": "Cap",
+    "slug": "heim-wm-damen-cap",
+    "parent": 250,
+    "menu_order": 2
+  },
+  {
+    "id": 247,
+    "count": 4,
+    "name": "Cap",
+    "slug": "damen-cap",
+    "parent": 245,
+    "menu_order": 2
+  },
+  {
+    "id": 40,
+    "count": 4,
+    "name": "Cap",
+    "slug": "cap",
+    "parent": 232,
+    "menu_order": 2
+  },
+  {
+    "id": 238,
+    "count": 16,
+    "name": "Damen",
+    "slug": "heim-wm-damen",
+    "parent": 228,
+    "menu_order": 1
+  },
+  {
+    "id": 71,
+    "count": 43,
+    "name": "Damen",
+    "slug": "girls",
+    "parent": 233,
+    "menu_order": 2
+  },
+  {
+    "id": 229,
+    "count": 17,
+    "name": "Dritte Halbzeit",
+    "slug": "dritte-halbzeit",
+    "parent": 0,
+    "menu_order": 3
+  },
+  {
+    "id": 105,
+    "count": 10,
+    "name": "Gallier Handt\u00fccher",
+    "slug": "gallier-handtuecher",
+    "parent": 87,
+    "menu_order": 27
+  },
+  {
+    "id": 20,
+    "count": 2,
+    "name": "Handball Kult",
+    "slug": "handball-kult",
+    "parent": 234,
+    "menu_order": 29
+  },
+  {
+    "id": 87,
+    "count": 55,
+    "name": "Handt\u00fccher",
+    "slug": "handtuecher",
+    "parent": 230,
+    "menu_order": 24
+  },
+  {
+    "id": 228,
+    "count": 48,
+    "name": "Heim WM",
+    "slug": "heim-wm",
+    "parent": 0,
+    "menu_order": 2
+  },
+  {
+    "id": 240,
+    "count": 93,
+    "name": "Herren",
+    "slug": "herren",
+    "parent": 233,
+    "menu_order": 1
+  },
+  {
+    "id": 244,
+    "count": 32,
+    "name": "Herren",
+    "slug": "heim-wm-herren",
+    "parent": 228,
+    "menu_order": 2
+  },
+  {
+    "id": 253,
+    "count": 16,
+    "name": "Hoodies",
+    "slug": "heim-wm-herren-hoodies",
+    "parent": 244,
+    "menu_order": 1
+  },
+  {
+    "id": 241,
+    "count": 8,
+    "name": "Hoodies",
+    "slug": "damen-hoodies",
+    "parent": 71,
+    "menu_order": 1
+  },
+  {
+    "id": 248,
+    "count": 8,
+    "name": "Hoodies",
+    "slug": "heim-wm-damen-hoodies",
+    "parent": 238,
+    "menu_order": 1
+  },
+  {
+    "id": 49,
+    "count": 30,
+    "name": "Hoodies",
+    "slug": "hoodies",
+    "parent": 240,
+    "menu_order": 1
+  },
+  {
+    "id": 243,
+    "count": 37,
+    "name": "Island Handt\u00fccher",
+    "slug": "kabine-island-handtuecher",
+    "parent": 87,
+    "menu_order": 25
+  },
+  {
+    "id": 119,
+    "count": 37,
+    "name": "Island Handt\u00fccher",
+    "slug": "island-handtuecher",
+    "parent": 117,
+    "menu_order": 32
+  },
+  {
+    "id": 117,
+    "count": 84,
+    "name": "Island Merchandise",
+    "slug": "isl",
+    "parent": 234,
+    "menu_order": 30
+  },
+  {
+    "id": 239,
+    "count": 21,
+    "name": "Island M\u00fctzen",
+    "slug": "island-muetzen",
+    "parent": 117,
+    "menu_order": 31
+  },
+  {
+    "id": 158,
+    "count": 26,
+    "name": "Island Trikots",
+    "slug": "trikots",
+    "parent": 117,
+    "menu_order": 33
+  },
+  {
+    "id": 230,
+    "count": 55,
+    "name": "Kabine",
+    "slug": "kabine",
+    "parent": 0,
+    "menu_order": 4
+  },
+  {
+    "id": 234,
+    "count": 106,
+    "name": "Kollektionen",
+    "slug": "kollektionen",
+    "parent": 0,
+    "menu_order": 1
+  },
+  {
+    "id": 232,
+    "count": 25,
+    "name": "Kopfbedeckungen",
+    "slug": "kopfbedeckungen",
+    "parent": 240,
+    "menu_order": 3
+  },
+  {
+    "id": 255,
+    "count": 0,
+    "name": "Kopfbedeckungen",
+    "slug": "heim-wm-herren-kopfbedeckungen",
+    "parent": 244,
+    "menu_order": 3
+  },
+  {
+    "id": 250,
+    "count": 0,
+    "name": "Kopfbedeckungen",
+    "slug": "heim-wm-damen-kopfbedeckungen",
+    "parent": 238,
+    "menu_order": 3
+  },
+  {
+    "id": 245,
+    "count": 25,
+    "name": "Kopfbedeckungen",
+    "slug": "damen-kopfbedeckungen",
+    "parent": 71,
+    "menu_order": 3
+  },
+  {
+    "id": 44,
+    "count": 7,
+    "name": "Neuzug\u00e4nge - Babys",
+    "slug": "neuzugaenge-babys",
+    "parent": 233,
+    "menu_order": 19
+  },
+  {
+    "id": 88,
+    "count": 8,
+    "name": "Positions-Handt\u00fccher",
+    "slug": "positions-handtuecher",
+    "parent": 87,
+    "menu_order": 26
+  },
+  {
+    "id": 76,
+    "count": 17,
+    "name": "Positions-Kollektion",
+    "slug": "positions-kollektion",
+    "parent": 234,
+    "menu_order": 34
+  },
+  {
+    "id": 249,
+    "count": 8,
+    "name": "T-Shirts",
+    "slug": "heim-wm-damen-t-shirts",
+    "parent": 238,
+    "menu_order": 2
+  },
+  {
+    "id": 242,
+    "count": 8,
+    "name": "T-Shirts",
+    "slug": "damen-t-shirts",
+    "parent": 71,
+    "menu_order": 2
+  },
+  {
+    "id": 68,
+    "count": 38,
+    "name": "T-Shirts",
+    "slug": "t-shirts",
+    "parent": 240,
+    "menu_order": 2
+  },
+  {
+    "id": 254,
+    "count": 16,
+    "name": "T-Shirts",
+    "slug": "heim-wm-herren-t-shirts",
+    "parent": 244,
+    "menu_order": 2
+  },
+  {
+    "id": 26,
+    "count": 11,
+    "name": "Tassen",
+    "slug": "tassen",
+    "parent": 229,
+    "menu_order": 22
+  },
+  {
+    "id": 15,
+    "count": 0,
+    "name": "Unkategorisiert",
+    "slug": "unkategorisiert",
+    "parent": 0,
+    "menu_order": 5
+  },
+  {
+    "id": 101,
+    "count": 3,
+    "name": "Warum Zweite",
+    "slug": "warum-zweite",
+    "parent": 234,
+    "menu_order": 35
+  }
+]

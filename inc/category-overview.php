@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Preferred slug ranks when WooCommerce menu_order ties (all 0).
  *
- * Roots: Kollektionen → Heim WM → Dritte Halbzeit → Kabine → Bekleidung → Basics.
+ * Roots: Heim WM → Dritte Halbzeit → Kabine → Kollektionen → Bekleidung → Basics.
  * Gender / types stay consistent under every parent.
  *
  * @since 0.9.615
@@ -22,10 +22,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 function fairflock_preferred_category_slug_ranks() {
 	return array(
-		'kollektionen'       => 10,
-		'heim-wm'            => 20,
-		'dritte-halbzeit'    => 30,
-		'kabine'             => 40,
+		'heim-wm'            => 10,
+		'dritte-halbzeit'    => 20,
+		'kabine'             => 30,
+		'kollektionen'       => 40,
 		'bekleidung'         => 50,
 		'basics'             => 60,
 		'herren'             => 100,
@@ -33,15 +33,29 @@ function fairflock_preferred_category_slug_ranks() {
 		'girls'              => 110,
 		'damen'              => 110,
 		'heim-wm-damen'      => 110,
-		'hoodies'            => 200,
-		'damen-hoodies'      => 200,
-		'heim-wm-hoodies'    => 200,
-		't-shirts'           => 210,
-		'damen-t-shirts'     => 210,
-		'heim-wm-t-shirts'   => 210,
-		'kopfbedeckungen'    => 220,
-		'beanies'            => 230,
-		'cap'                => 240,
+		/* Product types: Hoodies → T-Shirts → Beanies → Caps */
+		'hoodies'            => 10,
+		'damen-hoodies'      => 10,
+		'heim-wm-hoodies'    => 10,
+		'heim-wm-damen-hoodies' => 10,
+		'heim-wm-herren-hoodies' => 10,
+		't-shirts'           => 20,
+		'damen-t-shirts'     => 20,
+		'heim-wm-t-shirts'   => 20,
+		'heim-wm-damen-t-shirts' => 20,
+		'heim-wm-herren-t-shirts' => 20,
+		'beanies'            => 30,
+		'damen-beanies'      => 30,
+		'heim-wm-beanies'    => 30,
+		'heim-wm-damen-beanies' => 30,
+		'heim-wm-herren-beanies' => 30,
+		'cap'                => 40,
+		'caps'               => 40,
+		'damen-cap'          => 40,
+		'heim-wm-cap'        => 40,
+		'heim-wm-caps'       => 40,
+		'heim-wm-damen-cap'  => 40,
+		'heim-wm-herren-cap' => 40,
 		'neuzugaenge-babys'  => 900,
 		'handtuecher'        => 200,
 		'island-merchandise' => 20,
@@ -50,13 +64,37 @@ function fairflock_preferred_category_slug_ranks() {
 		'island-handtuecher' => 210,
 		'kabine-island-handtuecher' => 210,
 		'trikots'            => 220,
+		'positions-kollektion' => 30,
+		'positions-t-shirts' => 200,
+		'positions-kollektion-handtuecher' => 210,
+		'positions-handtuecher' => 210,
 	);
 }
 
 /**
- * Sort category terms: menu_order first, then preferred slug ranks, then name.
+ * WooCommerce category menu order (term meta `order`), else WP_Term->menu_order.
+ *
+ * @since 0.9.619
+ *
+ * @param WP_Term $term Term.
+ * @return int
+ */
+function fairflock_category_term_menu_order( WP_Term $term ) {
+	$meta = get_term_meta( (int) $term->term_id, 'order', true );
+	if ( $meta !== '' && $meta !== false && is_numeric( $meta ) ) {
+		return (int) $meta;
+	}
+	if ( isset( $term->menu_order ) && is_numeric( $term->menu_order ) ) {
+		return (int) $term->menu_order;
+	}
+	return 0;
+}
+
+/**
+ * Sort category terms: WC menu order first, then preferred slug ranks, then name.
  *
  * @since 0.9.615
+ * @since 0.9.619 Reads WooCommerce `order` term meta (WP_Term->menu_order is often unset).
  *
  * @param array<int, WP_Term> $terms Terms.
  * @return array<int, WP_Term>
@@ -74,8 +112,8 @@ function fairflock_sort_category_terms( array $terms ) {
 			if ( ! $a instanceof WP_Term || ! $b instanceof WP_Term ) {
 				return 0;
 			}
-			$ma = (int) $a->menu_order;
-			$mb = (int) $b->menu_order;
+			$ma = fairflock_category_term_menu_order( $a );
+			$mb = fairflock_category_term_menu_order( $b );
 			if ( $ma !== $mb ) {
 				return $ma <=> $mb;
 			}

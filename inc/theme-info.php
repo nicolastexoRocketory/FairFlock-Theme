@@ -20,6 +20,36 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.620',
+			'items'   => array(
+				__( 'Kategorie-Reihenfolge Roots: Heim WM → Dritte Halbzeit → Kabine → Kollektionen → Bekleidung → Basics.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.619',
+			'items'   => array(
+				__( 'Kategorie-Sortierung: WooCommerce-Order-Meta + feste Typ-Reihenfolge Hoodies→T-Shirts→Beanies→Caps.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.618',
+			'items'   => array(
+				__( 'Kategorie-Reihenfolge: Beanies/Caps direkt unter Gender (ohne Zwischenkategorie Kopfbedeckungen).', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.617',
+			'items'   => array(
+				__( 'Kategorie-Reihenfolge: Positions-Kollektion-Untertypen (T-Shirts/Handtücher) in der Fallback-Liste.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.616',
+			'items'   => array(
+				__( 'Mega-Menü: dritte Spalte ohne eigenen Hintergrund; Heim-WM-Typ-Slugs (Hoodies/T-Shirts/Beanies/Caps) in der Reihenfolge-Fallback-Liste.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.615',
 			'items'   => array(
 				__( 'Mega-Menü Desktop: dritte Kategorie-Ebene sichtbar (Overflow-Clip behoben); Kategorie-Reihenfolge Kollektionen→Heim WM→Dritte Halbzeit→Kabine→Bekleidung→Basics.', 'fairflock' ),

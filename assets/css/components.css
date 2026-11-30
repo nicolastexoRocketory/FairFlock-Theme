@@ -2299,7 +2299,8 @@ a.ff-mega-cover-link:not(:has(.wp-block-cover__image-background)):not(:has(.wp-b
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		z-index: 2;
-		background: var(--ff-submenu-bg, var(--ff-surface, var(--wp--custom--surface, #fff)));
+		/* Same plane as col1/col2 — no solid fill that reads as a grey box. */
+		background: transparent;
 	}
 
 	/* „Alles in …“ / Zurück sind desktop ausgeblendet — erster sichtbarer Unterpunkt ohne Linie. */

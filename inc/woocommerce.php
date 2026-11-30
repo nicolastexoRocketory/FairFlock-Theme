@@ -1453,6 +1453,10 @@ function fairflock_get_catalog_archive_terms() {
 		$out[] = $term;
 	}
 
+	if ( function_exists( 'fairflock_sort_category_terms' ) ) {
+		$out = fairflock_sort_category_terms( $out );
+	}
+
 	return array_values( $out );
 }
 

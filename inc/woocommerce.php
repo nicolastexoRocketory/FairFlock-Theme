@@ -1409,50 +1409,16 @@ function fairflock_get_catalog_archive_terms() {
 	}
 
 	/*
-	 * One-level flatten: if a direct child itself has children (e.g. Kabine →
-	 * Handtücher → Island/Gallier/…), show those grandchildren too. Otherwise
-	 * mobile/desktop archives only exposed the intermediate parent.
+	 * Direct children only. Gender-first (Bekleidung → Herren/Damen → Hoodies)
+	 * and collection drills (Island Merch → Mützen/Handtücher/Trikots) need the
+	 * immediate next level — not flattened grandchildren mixed in.
 	 */
-	$out  = array();
-	$seen = array();
-
+	$out = array();
 	foreach ( $direct as $term ) {
 		if ( ! ( $term instanceof WP_Term ) || $term->slug === 'uncategorized' ) {
 			continue;
 		}
-
-		$term_id = (int) $term->term_id;
-		if ( ! isset( $seen[ $term_id ] ) ) {
-			$out[]             = $term;
-			$seen[ $term_id ] = true;
-		}
-
-		$children = get_terms(
-			array(
-				'taxonomy'   => 'product_cat',
-				'hide_empty' => false,
-				'orderby'    => 'menu_order',
-				'order'      => 'ASC',
-				'parent'     => $term_id,
-				'exclude'    => $exclude,
-			)
-		);
-
-		if ( ! is_array( $children ) || empty( $children ) ) {
-			continue;
-		}
-
-		foreach ( $children as $child ) {
-			if ( ! ( $child instanceof WP_Term ) || $child->slug === 'uncategorized' ) {
-				continue;
-			}
-			$child_id = (int) $child->term_id;
-			if ( isset( $seen[ $child_id ] ) ) {
-				continue;
-			}
-			$out[]              = $child;
-			$seen[ $child_id ] = true;
-		}
+		$out[] = $term;
 	}
 
 	return array_values( $out );

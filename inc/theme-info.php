@@ -20,6 +20,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.606',
+			'items'   => array(
+				__( 'Kategorie-Archive: nur direkte Unterkategorien (Geschlecht zuerst bei Bekleidung).', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.605',
 			'items'   => array(
 				__( 'Shop mobil: Spaltenauswahl im Filter nur noch 1 oder 2 Spalten.', 'fairflock' ),

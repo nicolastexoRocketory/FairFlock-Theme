@@ -267,7 +267,7 @@ function fairflock_mega_list_parent_items_markup( array $terms, array $by_parent
 	$chevron_left = function_exists( 'fairflock_chevron_svg' )
 		? fairflock_chevron_svg( array( 'dir' => 'left', 'size' => 16 ) )
 		: '';
-	$back_label   = esc_html__( 'Zurück zu allen Kategorien', 'fairflock' );
+	$back_label   = esc_html__( 'Zurück', 'fairflock' );
 
 	foreach ( $terms as $term ) {
 		if ( ! $term instanceof WP_Term ) {

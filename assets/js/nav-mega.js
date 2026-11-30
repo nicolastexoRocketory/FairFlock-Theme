@@ -118,6 +118,7 @@
 		/* -1px overlap kills hairline gaps under the bar */
 		var top = Math.max(0, Math.round(rect.bottom) - 1);
 		slot.style.setProperty("top", top + "px", "important");
+		slot.style.setProperty("--ff-mega-top", top + "px");
 
 		/* Burger / compact desktop: full-bleed panel like ≤960px */
 		var fullBleed =
@@ -141,10 +142,25 @@
 			slot.style.removeProperty("right");
 			slot.style.removeProperty("width");
 			slot.style.removeProperty("max-width");
-			slot.style.removeProperty("max-height");
+			/* Cap desktop mega so left category column can scroll inside the viewport */
+			slot.style.setProperty(
+				"max-height",
+				"calc(100dvh - " + top + "px)",
+				"important"
+			);
+			slot.style.setProperty("overflow-x", "hidden");
+			slot.style.setProperty("overflow-y", "auto");
 			slot.style.backgroundColor = "";
 		}
 		/* transform is owned by CSS animation — do not clear while open */
+		if (isDesktop()) {
+			Array.prototype.forEach.call(
+				document.querySelectorAll(".ff-mega-list--parents .ff-mega-list__tree"),
+				function (tree) {
+					syncCategoryTreeHeight(tree);
+				}
+			);
+		}
 	}
 
 	function isMegaOpen() {
@@ -239,6 +255,8 @@
 			"height",
 			"right",
 			"bottom",
+			"zIndex",
+			"overflow",
 		].forEach(function (prop) {
 			kids.style[prop] = "";
 		});
@@ -279,6 +297,19 @@
 		);
 	}
 
+	/** Nesting depth of a kids panel (0 = first drill page over roots). */
+	function kidsDrillDepth(kids) {
+		var depth = 0;
+		var node = kids ? kids.parentElement : null;
+		while (node && !node.classList.contains("ff-mega-list__tree")) {
+			if (node.classList && node.classList.contains("ff-mega-list__kids")) {
+				depth += 1;
+			}
+			node = node.parentElement;
+		}
+		return depth;
+	}
+
 	function paintCategoryKidsPanel(kids) {
 		if (!kids) {
 			return;
@@ -297,14 +328,35 @@
 		kids.style.paddingBottom = styles.paddingBottom;
 		kids.style.paddingLeft = "";
 		kids.style.paddingRight = "";
-		/*
-		 * Pin to the current scrollport of the slot. Categories can sit far
-		 * down the panel — anchoring to panel top:0 would open “empty”.
-		 */
-		kids.style.top = Math.round(slot.scrollTop) + "px";
-		kids.style.left = "0px";
-		kids.style.width = Math.round(slot.clientWidth) + "px";
-		kids.style.height = Math.round(slot.clientHeight) + "px";
+
+		var depth = kidsDrillDepth(kids);
+		kids.style.zIndex = String(90 + depth);
+
+		if (depth === 0) {
+			/*
+			 * First drill page: pin to the slot scrollport. Categories can sit
+			 * far down the panel — anchoring to panel top:0 would open “empty”.
+			 */
+			kids.style.top = Math.round(slot.scrollTop) + "px";
+			kids.style.left = "0px";
+			kids.style.width = Math.round(slot.clientWidth) + "px";
+			kids.style.height = Math.round(slot.clientHeight) + "px";
+		} else {
+			/*
+			 * Nested drill page: fill the parent kids panel so it reads as the
+			 * next page on top — not an accordion under the previous list.
+			 */
+			kids.style.top = "0px";
+			kids.style.left = "0px";
+			kids.style.width = "100%";
+			kids.style.height = "100%";
+			var parentKids = kids.parentElement && kids.parentElement.closest
+				? kids.parentElement.closest(".ff-mega-list__kids")
+				: null;
+			if (parentKids) {
+				parentKids.style.overflow = "hidden";
+			}
+		}
 		kids.scrollTop = 0;
 		bindKidsOverscrollLock(kids);
 	}
@@ -313,10 +365,10 @@
 		if (isDesktop()) {
 			return;
 		}
-		var open = document.querySelector(".ff-mega-list--parents .ff-mega-list__branch.is-ff-open > .ff-mega-list__kids");
-		if (open) {
-			paintCategoryKidsPanel(open);
-		}
+		var opens = document.querySelectorAll(
+			".ff-mega-list--parents .ff-mega-list__branch.is-ff-open > .ff-mega-list__kids"
+		);
+		Array.prototype.forEach.call(opens, paintCategoryKidsPanel);
 	}
 
 	function resetMegaCategoryBranches() {
@@ -331,6 +383,13 @@
 			Array.prototype.forEach.call(root.querySelectorAll(".ff-mega-list__kids"), clearCategoryKidsPanel);
 			Array.prototype.forEach.call(root.querySelectorAll(".ff-mega-list__tree"), function (tree) {
 				tree.style.minHeight = "";
+				tree.style.maxHeight = "";
+				Array.prototype.forEach.call(
+					tree.querySelectorAll(":scope > .ff-mega-list__branch > .ff-mega-list__kids"),
+					function (kids) {
+						kids.style.top = "";
+					}
+				);
 			});
 		});
 		syncMegaDrillClass();
@@ -360,15 +419,59 @@
 		}
 	}
 
+	function availableMegaTreeHeight() {
+		var slot = panelSlot();
+		var top = 96;
+		if (slot) {
+			var raw = slot.style.getPropertyValue("--ff-mega-top") || slot.style.top || "";
+			var parsed = parseInt(raw, 10);
+			if (!isNaN(parsed)) {
+				top = parsed;
+			}
+		}
+		return Math.max(180, Math.round(window.innerHeight - top - 48));
+	}
+
+	/** Keep flyout columns pinned to the visible top while the left list scrolls. */
+	function pinOpenKidsToScroll(list) {
+		if (!list) {
+			return;
+		}
+		var y = Math.round(list.scrollTop || 0);
+		Array.prototype.forEach.call(
+			list.querySelectorAll(":scope > .ff-mega-list__branch.is-ff-open > .ff-mega-list__kids"),
+			function (kids) {
+				kids.style.top = y + "px";
+			}
+		);
+	}
+
+	function bindTreeScrollPin(list) {
+		if (!list || list.getAttribute("data-ff-tree-scroll-bound") === "1") {
+			return;
+		}
+		list.setAttribute("data-ff-tree-scroll-bound", "1");
+		list.addEventListener(
+			"scroll",
+			function () {
+				pinOpenKidsToScroll(list);
+			},
+			{ passive: true }
+		);
+	}
+
 	/**
-	 * Absolute flyout columns don't grow the tree — pin min-height to the
-	 * tallest open column so every category stays visible.
+	 * Cap the tree to the viewport and allow the left column to scroll.
+	 * Flyout columns stay pinned to the visible top via scroll sync.
 	 */
 	function syncCategoryTreeHeight(list) {
 		if (!list || !isDesktop()) {
 			return;
 		}
+		var available = availableMegaTreeHeight();
+		list.style.maxHeight = available + "px";
 		list.style.minHeight = "";
+
 		var col1 = 0;
 		Array.prototype.forEach.call(list.children, function (li) {
 			if (li && li.nodeType === 1) {
@@ -390,8 +493,10 @@
 			}
 		);
 		if (tallest > 0) {
-			list.style.minHeight = Math.ceil(tallest) + "px";
+			list.style.minHeight = Math.ceil(Math.min(tallest, available)) + "px";
 		}
+		bindTreeScrollPin(list);
+		pinOpenKidsToScroll(list);
 	}
 
 	function closeSiblingBranches(list, keep) {
@@ -481,7 +586,19 @@
 				event.preventDefault();
 				var backItem = back.closest(".ff-mega-list__branch");
 				if (backItem) {
+					/* Close nested open pages inside this panel first. */
+					Array.prototype.forEach.call(
+						backItem.querySelectorAll(".ff-mega-list__branch.is-ff-open"),
+						function (nested) {
+							setBranchOpen(nested, false);
+						}
+					);
 					setBranchOpen(backItem, false);
+					var parentKids = backItem.parentElement;
+					if (parentKids && parentKids.classList.contains("ff-mega-list__kids")) {
+						parentKids.style.overflow = "";
+						paintCategoryKidsPanel(parentKids);
+					}
 				}
 				return;
 			}

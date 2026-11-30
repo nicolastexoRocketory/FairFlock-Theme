@@ -901,6 +901,33 @@ function fairflock_shop_columns_script() {
 			filters.insertBefore(toolbar, filters.firstChild);
 		});
 
+		/* Breadcrumbs: hero → left sidebar (covers customized templates). */
+		document.querySelectorAll(".ff-shop").forEach(function (shop) {
+			var layout = shop.querySelector(".ff-shop__layout");
+			var filters = layout && layout.querySelector(".ff-shop__filters");
+			if (!layout || !filters) return;
+
+			var crumbs = shop.querySelector(
+				".ff-shop__sidebar .ff-shop__crumbs, .ff-shop__sidebar .wp-block-woocommerce-breadcrumbs, .ff-shop__sidebar .wc-block-breadcrumbs, .ff-shop__sidebar .woocommerce-breadcrumb"
+			);
+			if (crumbs) return;
+
+			crumbs = shop.querySelector(
+				".ff-shop__hero .wp-block-woocommerce-breadcrumbs, .ff-shop__hero .wc-block-breadcrumbs, .ff-shop__hero .woocommerce-breadcrumb, .ff-shop > .wp-block-woocommerce-breadcrumbs"
+			);
+			if (!crumbs) return;
+
+			var sidebar = layout.querySelector(".ff-shop__sidebar");
+			if (!sidebar) {
+				sidebar = document.createElement("div");
+				sidebar.className = "ff-shop__sidebar wp-block-group";
+				layout.insertBefore(sidebar, filters);
+				sidebar.appendChild(filters);
+			}
+			crumbs.classList.add("ff-shop__crumbs");
+			sidebar.insertBefore(crumbs, sidebar.firstChild);
+		});
+
 		/*
 		 * „Schließen“ im Filter-PopUp. No MutationObserver / body-portal:
 		 * observing WC Interactivity subtree + moving the root caused an
@@ -1270,8 +1297,14 @@ function fairflock_shop_category_tree_checkbox_list( $content, $block ) {
 			if ( is_string( $ctx_raw ) && '' !== $ctx_raw ) {
 				$ctx = json_decode( html_entity_decode( $ctx_raw, ENT_QUOTES | ENT_HTML5 ), true );
 				if ( is_array( $ctx ) ) {
+					/*
+					 * Keep isExpanded false so the “Show more” control stays
+					 * actionable. shop-category-tree.js clicks it after
+					 * Interactivity hydrates — starting expanded can leave the
+					 * SSR 15-item cap in place with no way to reveal the rest.
+					 */
 					$ctx['displayLimit'] = 999;
-					$ctx['isExpanded']   = true;
+					$ctx['isExpanded']   = false;
 					$processor->set_attribute(
 						'data-wp-context',
 						wp_json_encode( $ctx, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE )
@@ -1313,12 +1346,11 @@ function fairflock_shop_category_tree_checkbox_list( $content, $block ) {
 
 	$content = $processor->get_updated_html();
 
-	/* Hide WC “Show more” — tree shows the full hierarchy. */
-	$content = preg_replace(
-		'/<button\b[^>]*class="[^"]*wc-block-product-filter-checkbox-list__show-more[^"]*"[^>]*>.*?<\/button>/is',
-		'',
-		$content
-	);
+	/*
+	 * Keep the WC “Show more” control in the DOM so shop-category-tree.js can
+	 * click it after Interactivity hydrates (SSR only paints the first 15 items).
+	 * CSS + JS hide it once the full list is expanded.
+	 */
 
 	return is_string( $content ) ? $content : '';
 }

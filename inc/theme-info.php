@@ -20,6 +20,42 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.614',
+			'items'   => array(
+				__( 'Mega-Menü mobil: zweites Untermenü als Seite darüber; „Zurück“ statt „Zurück zu allen Kategorien“; mehr Abstand darunter.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.613',
+			'items'   => array(
+				__( 'Shop: Breadcrumbs in der linken Sidebar statt oben im Hero.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.612',
+			'items'   => array(
+				__( 'Shop-Sortierung: Schriftgewicht normal statt fett.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.611',
+			'items'   => array(
+				__( 'Shop-Filter Kategorie: alle Kategorien immer sichtbar (WC „Show more“-Limit aufgehoben, Baum ausgeklappt).', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.610',
+			'items'   => array(
+				__( 'Shop-Pagination: Textlinks statt Buttons; aktuelle Seite fett, ohne Farbe.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.609',
+			'items'   => array(
+				__( 'Mega-Menü: linke Kategoriespalte scrollbar, Höhe auf Viewport begrenzt.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.608',
 			'items'   => array(
 				__( 'Mega-Menü: 3 Spalten mit Unter-Untermenüs; Höhe passt sich an alle sichtbaren Kategorien an.', 'fairflock' ),

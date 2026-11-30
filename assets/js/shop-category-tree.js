@@ -1,5 +1,8 @@
 /**
  * Shop category filter: hierarchical tree (indent + collapse) on WC checkbox lists.
+ *
+ * WooCommerce SSR-renders only the first 15 options and hides the rest behind
+ * “Show more”. We expand that list and keep every branch open by default.
  */
 (function () {
 	var ROOT = ".ff-shop__cat-tree, .ff-shop__filter-cats .wc-block-product-filter-checkbox-list";
@@ -13,6 +16,82 @@
 			return JSON.parse(raw);
 		} catch (e) {
 			return null;
+		}
+	}
+
+	/**
+	 * Reveal every checkbox item (WC caps SSR at 15 until showAll / isExpanded).
+	 */
+	function forceShowAllItems(root) {
+		if (!root) {
+			return;
+		}
+
+		var ctx = parseContext(root);
+		if (ctx && !(Number(ctx.displayLimit) >= 999)) {
+			ctx.displayLimit = 999;
+			try {
+				root.setAttribute("data-wp-context", JSON.stringify(ctx));
+			} catch (e) {
+				/* ignore */
+			}
+		}
+
+		/*
+		 * WC SSR-paints only 15 items. Clicking “Show more” runs actions.showAll
+		 * (isExpanded=true) so the each-template adds the rest. Do not pre-set
+		 * isExpanded in markup — that hides the button without painting overflow.
+		 */
+		var btn = root.querySelector(
+			".wc-block-product-filter-checkbox-list__show-more-button, button.wc-block-product-filter-checkbox-list__show-more"
+		);
+		var btnNeedsClick =
+			btn &&
+			!btn.hidden &&
+			btn.getAttribute("hidden") === null &&
+			btn.getAttribute("aria-hidden") !== "true";
+		if (btnNeedsClick) {
+			try {
+				btn.click();
+			} catch (e) {
+				/* Interactivity may not be ready yet; scan() retries. */
+			}
+		}
+
+		Array.prototype.forEach.call(
+			root.querySelectorAll(".wc-block-product-filter-checkbox-list__item[hidden]"),
+			function (el) {
+				el.hidden = false;
+				el.removeAttribute("hidden");
+				if (el.classList) {
+					el.classList.remove("is-ff-cat-collapsed");
+				}
+				el.setAttribute("aria-hidden", "false");
+			}
+		);
+
+		btn = root.querySelector(
+			".wc-block-product-filter-checkbox-list__show-more-button, button.wc-block-product-filter-checkbox-list__show-more"
+		);
+		var itemCount = root.querySelectorAll(
+			".wc-block-product-filter-checkbox-list__items > .wc-block-product-filter-checkbox-list__item"
+		).length;
+		var expanded =
+			(!btn ||
+				btn.hidden ||
+				btn.getAttribute("hidden") !== null ||
+				btn.getAttribute("aria-hidden") === "true") &&
+			itemCount > 15;
+		if (!btn && itemCount > 0) {
+			/* No overflow control — list was already complete. */
+			expanded = true;
+		}
+		if (expanded) {
+			root.setAttribute("data-ff-cats-expanded", "1");
+			var more = root.querySelector(".wc-block-product-filter-checkbox-list__show-more");
+			if (more) {
+				more.hidden = true;
+			}
 		}
 	}
 
@@ -120,6 +199,11 @@
 				el.classList.toggle("is-ff-cat-branch-closed", open);
 				setBranchCollapsed(root, termId, open);
 			});
+		} else if (btn.getAttribute("aria-expanded") !== "false") {
+			/* Keep branches open when the list re-hydrates. */
+			btn.setAttribute("aria-expanded", "true");
+			el.classList.remove("is-ff-cat-branch-closed");
+			setBranchCollapsed(root, termId, false);
 		}
 	}
 
@@ -131,16 +215,13 @@
 			root.setAttribute("data-ff-cat-tree", "1");
 		}
 
+		forceShowAllItems(root);
+
 		var items = root.querySelectorAll(".wc-block-product-filter-checkbox-list__item");
 		Array.prototype.forEach.call(items, paintItem);
 		Array.prototype.forEach.call(root.querySelectorAll(".ff-shop__cat-tree-item"), function (el) {
 			ensureToggle(root, el);
 		});
-
-		var more = root.querySelector(".wc-block-product-filter-checkbox-list__show-more");
-		if (more) {
-			more.hidden = true;
-		}
 	}
 
 	function scan(scope) {
@@ -158,6 +239,16 @@
 
 	ready(function () {
 		scan();
+		/* WC Interactivity hydrates after DOMContentLoaded — retry briefly. */
+		var tries = 0;
+		var timer = window.setInterval(function () {
+			tries += 1;
+			scan();
+			if (tries >= 20) {
+				window.clearInterval(timer);
+			}
+		}, 150);
+
 		var observer = new MutationObserver(function (mutations) {
 			var needs = false;
 			mutations.forEach(function (m) {

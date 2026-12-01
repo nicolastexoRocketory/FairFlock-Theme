@@ -1,115 +1,175 @@
 {
-  "savedAt": "2026-09-17T07:28:17.329Z",
+  "savedAt": "2026-12-01T13:45:11.873Z",
   "verdict": "allow",
   "headline": "Risikoarm — keine Freigabe nötig",
-  "command": "bash ops/scripts/sync-to-playground.sh && grep -E '^Version:' style.css",
+  "command": "wc -l assets/css/account.css; rg -n \"^(/\\*|@media|\\.ff-account|body\\.woocommerce-account|\\.woocommerce-MyAccount)\" assets/css/account.css | head -80",
   "gates": [],
   "notes": [
     {
-      "id": "n1",
+      "id": "n2",
       "tokenIds": [
         "t0"
       ],
       "start": 0,
-      "end": 4,
+      "end": 2,
       "line": 1,
-      "code": "bash",
-      "title": "Befehl „bash“",
-      "summary": "Befehl „bash“ wird als ausführbares Programm gestartet.",
-      "detail": "Das ist der Einstiegspunkt. Alle folgenden Wörter sind Unterbefehle, Optionen oder Argumente von Befehl „bash“.",
-      "category": "structure",
-      "risk": "none"
-    },
-    {
-      "id": "n2",
-      "tokenIds": [
-        "t2"
-      ],
-      "start": 5,
-      "end": 38,
-      "line": 1,
-      "code": "ops/scripts/sync-to-playground.sh",
-      "title": "Pfad",
-      "summary": "Bezieht sich auf ops/scripts/sync-to-playground.sh im Dateisystem.",
-      "detail": "Lokaler oder absoluter Pfad. Die Wirkung hängt vom Befehl links davon ab.",
-      "category": "structure",
-      "risk": "low"
-    },
-    {
-      "id": "sep-t4",
-      "tokenIds": [
-        "t4"
-      ],
-      "start": 39,
-      "end": 41,
-      "line": 1,
-      "code": "&&",
-      "title": "Nur bei Erfolg weiter",
-      "summary": "Der rechte Befehl läuft nur, wenn der linke mit Exit 0 endet.",
-      "detail": "Verkettet zwei Aktionen. Der zweite Teil kann der eigentlich gefährliche sein.",
+      "code": "wc",
+      "title": "Befehl „wc“",
+      "summary": "Befehl „wc“ wird als ausführbares Programm gestartet.",
+      "detail": "Das ist der Einstiegspunkt. Alle folgenden Wörter sind Unterbefehle, Optionen oder Argumente von Befehl „wc“.",
       "category": "structure",
       "risk": "none"
     },
     {
       "id": "n3",
       "tokenIds": [
-        "t6"
+        "t2"
       ],
-      "start": 42,
-      "end": 46,
+      "start": 3,
+      "end": 5,
       "line": 1,
-      "code": "grep",
-      "title": "grep",
-      "summary": "grep wird als ausführbares Programm gestartet.",
-      "detail": "Das ist der Einstiegspunkt. Alle folgenden Wörter sind Unterbefehle, Optionen oder Argumente von grep.",
+      "code": "-l",
+      "title": "Option -l",
+      "summary": "Schaltet die Option -l ein.",
+      "detail": "Eine Befehlsoption. Sie verändert, wie wc arbeitet.",
       "category": "structure",
-      "risk": "none"
+      "risk": "low"
     },
     {
       "id": "n4",
       "tokenIds": [
-        "t8"
+        "t4"
       ],
-      "start": 47,
-      "end": 49,
+      "start": 6,
+      "end": 28,
       "line": 1,
-      "code": "-E",
-      "title": "Option -E",
-      "summary": "Schaltet die Option -E ein.",
-      "detail": "Eine Befehlsoption. Sie verändert, wie grep arbeitet.",
+      "code": "assets/css/account.css",
+      "title": "Pfad",
+      "summary": "Bezieht sich auf assets/css/account.css im Dateisystem.",
+      "detail": "Lokaler oder absoluter Pfad. Die Wirkung hängt vom Befehl links davon ab.",
+      "category": "structure",
+      "risk": "low"
+    },
+    {
+      "id": "sep-t5",
+      "tokenIds": [
+        "t5"
+      ],
+      "start": 28,
+      "end": 29,
+      "line": 1,
+      "code": ";",
+      "title": "Nacheinander",
+      "summary": "Beide Befehle laufen, unabhängig vom Erfolg des ersten.",
+      "detail": "Der zweite Teil wird auch nach einem Fehler ausgeführt.",
       "category": "structure",
       "risk": "low"
     },
     {
       "id": "n5",
       "tokenIds": [
-        "t10"
+        "t7"
       ],
-      "start": 50,
-      "end": 61,
+      "start": 30,
+      "end": 32,
       "line": 1,
-      "code": "'^Version:'",
-      "title": "Argument",
-      "summary": "Übergibt „^Version:“ an grep.",
-      "detail": "Ein Positionsargument. Bedeutung ergibt sich aus dem Befehl links.",
+      "code": "rg",
+      "title": "ripgrep",
+      "summary": "ripgrep wird als ausführbares Programm gestartet.",
+      "detail": "Das ist der Einstiegspunkt. Alle folgenden Wörter sind Unterbefehle, Optionen oder Argumente von ripgrep.",
       "category": "structure",
-      "risk": "low"
+      "risk": "none"
     },
     {
       "id": "n6",
       "tokenIds": [
-        "t12"
+        "t9"
       ],
-      "start": 62,
-      "end": 71,
+      "start": 33,
+      "end": 35,
       "line": 1,
-      "code": "style.css",
+      "code": "-n",
+      "title": "Option -n",
+      "summary": "Schaltet die Option -n ein.",
+      "detail": "Eine Befehlsoption. Sie verändert, wie rg arbeitet.",
+      "category": "structure",
+      "risk": "low"
+    },
+    {
+      "id": "n7",
+      "tokenIds": [
+        "t11"
+      ],
+      "start": 36,
+      "end": 114,
+      "line": 1,
+      "code": "\"^(/\\*|@media|\\.ff-account|body\\.woocommerce-account|\\.woocommerce-MyAccount)\"",
+      "title": "Pfad",
+      "summary": "Bezieht sich auf ^(/\\*|@media|\\.ff-account|body\\.woocommerce-account|\\.woocommerce-MyAccount) im Dateisystem.",
+      "detail": "Lokaler oder absoluter Pfad. Die Wirkung hängt vom Befehl links davon ab.",
+      "category": "structure",
+      "risk": "low"
+    },
+    {
+      "id": "n8",
+      "tokenIds": [
+        "t13"
+      ],
+      "start": 115,
+      "end": 137,
+      "line": 1,
+      "code": "assets/css/account.css",
+      "title": "Pfad",
+      "summary": "Bezieht sich auf assets/css/account.css im Dateisystem.",
+      "detail": "Lokaler oder absoluter Pfad. Die Wirkung hängt vom Befehl links davon ab.",
+      "category": "structure",
+      "risk": "low"
+    },
+    {
+      "id": "sep-t15",
+      "tokenIds": [
+        "t15"
+      ],
+      "start": 138,
+      "end": 139,
+      "line": 1,
+      "code": "|",
+      "title": "Pipe",
+      "summary": "Die Ausgabe links wird zur Eingabe rechts.",
+      "detail": "Besonders gefährlich, wenn rechts eine Shell steht (sh, bash). Dann wird heruntergeladener Text ausgeführt.",
+      "category": "structure",
+      "risk": "medium"
+    },
+    {
+      "id": "n9",
+      "tokenIds": [
+        "t17"
+      ],
+      "start": 140,
+      "end": 144,
+      "line": 1,
+      "code": "head",
+      "title": "Befehl „head“",
+      "summary": "Befehl „head“ wird als ausführbares Programm gestartet.",
+      "detail": "Das ist der Einstiegspunkt. Alle folgenden Wörter sind Unterbefehle, Optionen oder Argumente von Befehl „head“.",
+      "category": "structure",
+      "risk": "none"
+    },
+    {
+      "id": "n10",
+      "tokenIds": [
+        "t19"
+      ],
+      "start": 145,
+      "end": 148,
+      "line": 1,
+      "code": "-80",
       "title": "Argument",
-      "summary": "Übergibt „style.css“ an grep.",
+      "summary": "Übergibt „-80“ an head.",
       "detail": "Ein Positionsargument. Bedeutung ergibt sich aus dem Befehl links.",
       "category": "structure",
       "risk": "low"
     }
   ],
-  "userMessage": "Ohne Rückfrage\n\nbash ops/scripts/sync-to-playground.sh && grep -E '^Version:' style.css\n\nWas die Teile tun:\n  1. ops/scripts/sync-to-playground.sh — Bezieht sich auf ops/scripts/sync-to-playground.sh im Dateisystem. [Niedrig]\n  2. -E — Schaltet die Option -E ein. [Niedrig]\n  3. '^Version:' — Übergibt „^Version:“ an grep. [Niedrig]\n  4. style.css — Übergibt „style.css“ an grep. [Niedrig]"
+  "userMessage": "Ohne Rückfrage\n\nwc -l assets/css/account.css; rg -n \"^(/\\*|@media|\\.ff-account|body\\.woocommerce-account|\\.woocommerce-MyAccount)\" assets/css/account.css | head -80\n\nWas die Teile tun:\n  1. -l — Schaltet die Option -l ein. [Niedrig]\n  2. assets/css/account.css — Bezieht sich auf assets/css/account.css im Dateisystem. [Niedrig]\n  3. ; — Beide Befehle laufen, unabhängig vom Erfolg des ersten. [Niedrig]\n  4. -n — Schaltet die Option -n ein. [Niedrig]\n  5. \"^(/\\*|@media|\\.ff-account|body\\.woocommerce-account|\\.woocommerce-MyAccount)\" — Bezieht sich auf ^(/\\*|@media|\\.ff-account|body\\.woocommerce-account|\\.woocommerce-MyAccount) im Dateisystem. [Niedrig]\n  6. assets/css/account.css — Bezieht sich auf assets/css/account.css im Dateisystem. [Niedrig]\n  7. | — Die Ausgabe links wird zur Eingabe rechts. [Mittel]\n  8. -80 — Übergibt „-80“ an head. [Niedrig]"
 }

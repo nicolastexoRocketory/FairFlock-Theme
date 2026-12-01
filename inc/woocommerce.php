@@ -863,20 +863,43 @@ function fairflock_shop_columns_control( $content, $block ) {
 		);
 	}
 
+	$current_label = sprintf(
+		/* translators: %d: number of product columns */
+		_n( '%d Spalte', '%d Spalten', $current, 'fairflock' ),
+		$current
+	);
+
 	$control  = '<div class="ff-shop-cols">';
-	$control .= '<button type="button" class="ff-shop-cols__btn" aria-expanded="false" aria-controls="ff-shop-cols-menu">';
-	$control .= '<span class="ff-shop-cols__label">' . esc_html__( 'Ansicht', 'fairflock' ) . '</span>';
+	$control .= '<span class="ff-shop__control-label">' . esc_html__( 'Ansicht', 'fairflock' ) . '</span>';
+	$control .= '<button type="button" class="ff-shop-cols__btn" aria-expanded="false" aria-controls="ff-shop-cols-menu" aria-label="' . esc_attr__( 'Ansicht', 'fairflock' ) . '">';
+	$control .= '<span class="ff-shop-cols__label ff-shop-cols__label--name">' . esc_html__( 'Ansicht', 'fairflock' ) . '</span>';
+	$control .= '<span class="ff-shop-cols__label ff-shop-cols__label--value">' . esc_html( $current_label ) . '</span>';
 	$control .= '<span class="ff-shop-cols__chevron" aria-hidden="true"></span>';
 	$control .= '</button>';
 	$control .= '<div class="ff-shop-cols__menu" id="ff-shop-cols-menu" role="region" aria-label="' . esc_attr__( 'Produkte pro Zeile', 'fairflock' ) . '" hidden>';
 	$control .= $options;
 	$control .= '</div></div>';
 
+	/* Kurze Sortier-Labels — lange Woo-Texte passen nicht in die Mobile-Toolbar. */
+	$short_labels = array(
+		'Nach Beliebtheit sortieren'           => __( 'Beliebtheit', 'fairflock' ),
+		'Nach Durchschnittsbewertung sortieren' => __( 'Bewertung', 'fairflock' ),
+		'Nach Aktualität sortieren'            => __( 'Neueste', 'fairflock' ),
+		'Nach Preis sortieren: aufsteigend'    => __( 'Preis ↑', 'fairflock' ),
+		'Nach Preis sortieren: absteigend'     => __( 'Preis ↓', 'fairflock' ),
+	);
+	$sorting = strtr( $content, $short_labels );
+
+	$sort  = '<div class="ff-shop__sort">';
+	$sort .= '<span class="ff-shop__control-label">' . esc_html__( 'Sortierung', 'fairflock' ) . '</span>';
+	$sort .= $sorting;
+	$sort .= '</div>';
+
 	if ( ! has_action( 'wp_footer', 'fairflock_shop_columns_script' ) ) {
 		add_action( 'wp_footer', 'fairflock_shop_columns_script' );
 	}
 
-	return '<div class="ff-shop__view">' . $control . $content . '</div>';
+	return '<div class="ff-shop__view">' . $control . $sort . '</div>';
 }
 add_filter( 'render_block', 'fairflock_shop_columns_control', 10, 2 );
 
@@ -1021,8 +1044,13 @@ function fairflock_shop_columns_script() {
 			document.body.classList.add("is-cols-" + n);
 			document.cookie = "ff_shop_cols=" + n + ";path=/;max-age=31536000;SameSite=Lax";
 			roots.forEach(function (root) {
+				var valueLabel = root.querySelector(".ff-shop-cols__label--value");
 				root.querySelectorAll(".ff-shop-cols__option").forEach(function (option) {
-					option.setAttribute("aria-checked", option.getAttribute("data-cols") === String(n) ? "true" : "false");
+					var on = option.getAttribute("data-cols") === String(n);
+					option.setAttribute("aria-checked", on ? "true" : "false");
+					if (on && valueLabel) {
+						valueLabel.textContent = option.textContent;
+					}
 				});
 			});
 		}

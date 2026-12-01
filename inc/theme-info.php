@@ -20,6 +20,38 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.672',
+			'items'   => array(
+				__( 'Shop mobil: Ansicht und Sortierung nebeneinander mit kurzen Labels; Sortiertexte gekürzt (z. B. „Neueste“).', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.671',
+			'items'   => array(
+				__( 'Produktpopup Mobil: Pegador-Panel von rechts auf 90 % Viewport ausdrücklich festgeschrieben.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.670',
+			'items'   => array(
+				__( 'Produktpopup: Umbau aus 0.9.668 zurückgenommen (Desktop und Mobil wieder wie 0.9.667).', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.669',
+			'items'   => array(
+				__( 'Checkout: Beim Sprung zu fehlerhaften Feldern verschwindet das Feld nicht mehr unter dem Header.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.668',
+			'items'   => array(
+				__( 'Produktpopup Desktop: schmaleres Panel, Hauptbild mit Thumbnails (sticky), Infos in einer Scrollfläche, „Zum Produkt“-Link.', 'fairflock' ),
+				__( 'Produktpopup Beschreibung: saubere Abstände für Absätze und Zwischenüberschriften, begrenzte Zeilenlänge.', 'fairflock' ),
+				__( 'Produktpopup Mobil: Vollbild von unten, feste Kaufleiste mit Preis und „Hinzufügen“.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.667',
 			'items'   => array(
 				__( 'Produktpopup Desktop: Bildspalte schmaler, mehr Platz für Produktdetails.', 'fairflock' ),

@@ -20,6 +20,42 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.692',
+			'items'   => array(
+				__( 'Produkt Meta-Stack: Lager, Lieferung und Google-Trust mit einheitlichem Abstand, gleicher Schriftgröße und dezenten Trennstrichen.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.691',
+			'items'   => array(
+				__( 'Produktseite: „Produktdetails“-Akkordeon volle Breite wie „Weitere Informationen“.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.690',
+			'items'   => array(
+				__( 'Google-Trust-Zeile auf Produktseite/Popup wieder einzeilig (G · Sterne · Text).', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.689',
+			'items'   => array(
+				__( 'Produktpopup mobil: Sticky-Box-Schatten über der Buy-Fläche entfernt.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.688',
+			'items'   => array(
+				__( 'Produktseite: Trust-Badge nicht mehr neben dem Warenkorb-Button; Reihenfolge wie Popup (Preis → CTA → Facts → Trust → Details).', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.687',
+			'items'   => array(
+				__( 'Produktseite mobil: Scroll-Layout wie Produktpopup (Titel → Galerie → Preis/CTA); Google-Trust-Zeile auch im Produktpopup.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.686',
 			'items'   => array(
 				__( 'Produktseite Buy-Typo Pegador: Title/Preis/ATC regular (400), Labels und Akkordeons semibold (600).', 'fairflock' ),

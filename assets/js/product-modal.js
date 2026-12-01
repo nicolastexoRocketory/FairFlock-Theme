@@ -1051,9 +1051,21 @@
 					? '<button type="button" class="ff-product-modal__configure" data-ff-configure>Konfigurieren</button>'
 					: "") +
 				"</div>" +
-				(factsHtml
-					? '<div class="ff-product-modal__facts-wrap">' + factsHtml + "</div>"
-					: "") +
+				(function () {
+					var trustHtml =
+						typeof window.fairflockGoogleTrustHtml === "string"
+							? window.fairflockGoogleTrustHtml
+							: "";
+					if (!factsHtml && !trustHtml) {
+						return "";
+					}
+					return (
+						'<div class="ff-product-buy__meta ff-product-modal__meta">' +
+						(factsHtml || "") +
+						(trustHtml || "") +
+						"</div>"
+					);
+				})() +
 				fullLink +
 				detailsHtml +
 				"</div></div>";

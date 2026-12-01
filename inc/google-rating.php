@@ -290,21 +290,21 @@ function fairflock_google_rating_render() {
 add_action( 'wp_footer', 'fairflock_google_rating_render', 20 );
 
 /**
- * Inline product-page trust row (same settings as the floating seal).
+ * Google trust row HTML (product page + product popup).
+ *
+ * Does not check is_singular — callers decide where it may render.
  *
  * @since 0.9.679
+ * @since 0.9.687 Shared builder for page + modal.
  *
  * @return string
  */
-function fairflock_google_rating_product_markup() {
-	if ( ! empty( $GLOBALS['fairflock_google_trust_printed'] ) ) {
-		return '';
-	}
-	if ( ! fairflock_google_rating_should_render_product() ) {
+function fairflock_google_rating_trust_html() {
+	$data = fairflock_google_rating_data();
+	if ( ! fairflock_google_rating_is_ready( $data ) || empty( $data['show_product'] ) ) {
 		return '';
 	}
 
-	$data  = fairflock_google_rating_data();
 	$label = fairflock_google_rating_format( $data['rating'] );
 	$aria  = fairflock_google_rating_aria_label( $data );
 	$text  = sprintf(
@@ -320,52 +320,36 @@ function fairflock_google_rating_product_markup() {
 	$html .= '<span class="ff-product-google-trust__text">' . esc_html( $text ) . '</span>';
 	$html .= '</a>';
 
+	return $html;
+}
+
+/**
+ * Inline product-page trust row (same settings as the floating seal).
+ *
+ * @since 0.9.679
+ *
+ * @return string
+ */
+function fairflock_google_rating_product_markup() {
+	if ( ! empty( $GLOBALS['fairflock_google_trust_printed'] ) ) {
+		return '';
+	}
+	if ( ! fairflock_google_rating_should_render_product() ) {
+		return '';
+	}
+
+	$html = fairflock_google_rating_trust_html();
+	if ( '' === $html ) {
+		return '';
+	}
+
 	$GLOBALS['fairflock_google_trust_printed'] = true;
 
 	return $html;
 }
 
-/**
- * Append Google trust row after the single-product add-to-cart form.
- *
- * @since 0.9.679
- *
- * @param string               $content Rendered HTML.
- * @param array<string, mixed> $block   Parsed block.
- * @return string
+/*
+ * Product-page trust row is injected in fairflock_product_layout_after_add_to_cart()
+ * (after facts). Do not hook woocommerce_after_add_to_cart_button — that sits inside
+ * the qty/CTA flex row. Modal trust uses fairflock_google_rating_trust_html() via JS.
  */
-function fairflock_google_rating_after_add_to_cart( $content, $block ) {
-	$name = isset( $block['blockName'] ) ? (string) $block['blockName'] : '';
-	if ( 'woocommerce/add-to-cart-form' !== $name ) {
-		return $content;
-	}
-	if ( ! is_singular( 'product' ) || ! is_string( $content ) || '' === $content ) {
-		return $content;
-	}
-	if ( str_contains( $content, 'ff-product-google-trust' ) ) {
-		return $content;
-	}
-
-	$trust = fairflock_google_rating_product_markup();
-	if ( '' === $trust ) {
-		return $content;
-	}
-
-	return $content . $trust;
-}
-add_filter( 'render_block', 'fairflock_google_rating_after_add_to_cart', 28, 2 );
-
-/**
- * Classic (non-block) add-to-cart form: trust row under the button.
- *
- * @since 0.9.679
- *
- * @return void
- */
-function fairflock_google_rating_after_add_to_cart_button() {
-	if ( ! is_singular( 'product' ) ) {
-		return;
-	}
-	echo fairflock_google_rating_product_markup(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- markup builder escapes.
-}
-add_action( 'woocommerce_after_add_to_cart_button', 'fairflock_google_rating_after_add_to_cart_button', 20 );

@@ -429,9 +429,11 @@ function fairflock_product_layout_after_price( $content, $block ) {
 add_filter( 'render_block', 'fairflock_product_layout_after_price', 14, 2 );
 
 /**
- * After add-to-cart form: facts, Produktdetails accordion, size/excerpt stack.
+ * After add-to-cart form: facts → trust → Produktdetails → stack → Produktinfos.
+ * Same order as the mobile product popup.
  *
  * @since 0.9.685
+ * @since 0.9.688 Trust + Produktinfos under ATC (not in CTA / not under title).
  *
  * @param string $content Rendered HTML.
  * @param array  $block   Block.
@@ -455,9 +457,22 @@ function fairflock_product_layout_after_add_to_cart( $content, $block ) {
 	}
 
 	$parts = '';
+	$meta  = '';
+
 	$facts = fairflock_product_facts_markup( $product );
 	if ( $facts ) {
-		$parts .= $facts;
+		$meta .= $facts;
+	}
+
+	if ( function_exists( 'fairflock_google_rating_product_markup' ) ) {
+		$trust = fairflock_google_rating_product_markup();
+		if ( $trust ) {
+			$meta .= $trust;
+		}
+	}
+
+	if ( '' !== $meta ) {
+		$parts .= '<div class="ff-product-buy__meta">' . $meta . '</div>';
 	}
 
 	$desc = fairflock_product_description_markup( $product );
@@ -477,6 +492,11 @@ function fairflock_product_layout_after_add_to_cart( $content, $block ) {
 		$parts .= $stack;
 	}
 
+	$infos = fairflock_product_infos_markup( $product );
+	if ( $infos ) {
+		$parts .= '<div class="ff-product-buy__copy">' . $infos . '</div>';
+	}
+
 	if ( '' === $parts ) {
 		return $content;
 	}
@@ -484,52 +504,6 @@ function fairflock_product_layout_after_add_to_cart( $content, $block ) {
 	return $content . '<div class="ff-product-buy__after-cart">' . $parts . '</div>';
 }
 add_filter( 'render_block', 'fairflock_product_layout_after_add_to_cart', 26, 2 );
-
-/**
- * After product title (buy column): compact Produktinfos tip only.
- *
- * Description + accordion stack sit below ATC (Pegador order).
- *
- * @since 0.9.305
- * @since 0.9.685 Pegador: title stays lean; details move under ATC.
- *
- * @param string $content Rendered HTML.
- * @param array  $block   Block.
- * @return string
- */
-function fairflock_product_layout_after_title( $content, $block ) {
-	if ( ( $block['blockName'] ?? '' ) !== 'core/post-title' ) {
-		return $content;
-	}
-	if ( ! is_singular( 'product' ) || ! function_exists( 'wc_get_product' ) ) {
-		return $content;
-	}
-
-	$attrs = isset( $block['attrs'] ) && is_array( $block['attrs'] ) ? $block['attrs'] : array();
-	if ( ! empty( $attrs['isLink'] ) || ! empty( $attrs['isDescendentOfQueryLoop'] ) ) {
-		return $content;
-	}
-	$ns = isset( $attrs['__woocommerceNamespace'] ) ? (string) $attrs['__woocommerceNamespace'] : '';
-	if ( $ns && false === strpos( $ns, 'product-title' ) && false === strpos( $ns, 'product-query/product-title' ) ) {
-		return $content;
-	}
-	if ( str_contains( $content, 'ff-product-infos' ) ) {
-		return $content;
-	}
-
-	$product = wc_get_product( get_the_ID() );
-	if ( ! $product instanceof WC_Product ) {
-		return $content;
-	}
-
-	$infos = fairflock_product_infos_markup( $product );
-	if ( '' === $infos ) {
-		return $content;
-	}
-
-	return $content . '<div class="ff-product-buy__copy">' . $infos . '</div>';
-}
-add_filter( 'render_block', 'fairflock_product_layout_after_title', 12, 2 );
 
 /**
  * Accordion stack: Größentabelle above „Weitere Informationen“, 4px gap.

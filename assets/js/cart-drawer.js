@@ -37,12 +37,19 @@
 		var cartApi = window.fairflockCartApi || "/wp-json/wc/store/v1/cart";
 		var checkoutUrl = window.fairflockCheckoutUrl || "/checkout/";
 		var cartPageUrl = window.fairflockCartUrl || "/cart/";
-		var storeNonce = "";
-		var cartToken = "";
 		var busyKey = "";
+		var cartAuth = window.fairflockCartAuthApi;
 
-		if (checkoutBtn) checkoutBtn.href = checkoutUrl;
-		if (pageLink) pageLink.href = cartPageUrl;
+		function withSession(url) {
+			return cartAuth && typeof cartAuth.withSession === "function" ? cartAuth.withSession(url) : url;
+		}
+
+		function syncCheckoutLinks() {
+			if (checkoutBtn) checkoutBtn.href = withSession(checkoutUrl);
+			if (pageLink) pageLink.href = withSession(cartPageUrl);
+		}
+
+		syncCheckoutLinks();
 
 		function formatMoney(totals) {
 			if (!totals) return "0,00\u00a0€";
@@ -80,41 +87,31 @@
 			return home + "?p=" + encodeURIComponent(String(id));
 		}
 
-		function syncSharedAuth() {
-			window.fairflockCartAuth = {
-				nonce: storeNonce || "",
-				token: cartToken || ""
-			};
-		}
-
-		function applySharedAuth() {
-			var auth = window.fairflockCartAuth;
-			if (!auth) return;
-			if (auth.nonce) storeNonce = auth.nonce;
-			if (auth.token) cartToken = auth.token;
-		}
-
 		function captureAuth(res) {
-			if (!res || !res.headers) return;
-			var n = res.headers.get("Nonce") || res.headers.get("nonce");
-			var t = res.headers.get("Cart-Token") || res.headers.get("cart-token");
-			if (n) storeNonce = n;
-			if (t) cartToken = t;
-			syncSharedAuth();
+			if (cartAuth && typeof cartAuth.capture === "function") {
+				cartAuth.capture(res);
+			}
+			syncCheckoutLinks();
 		}
 
 		function cartHeaders(extra) {
-			applySharedAuth();
-			var headers = Object.assign(
+			if (cartAuth && typeof cartAuth.headers === "function") {
+				return cartAuth.headers(
+					Object.assign(
+						{
+							"Content-Type": "application/json"
+						},
+						extra || {}
+					)
+				);
+			}
+			return Object.assign(
 				{
 					Accept: "application/json",
 					"Content-Type": "application/json"
 				},
 				extra || {}
 			);
-			if (storeNonce) headers.Nonce = storeNonce;
-			if (cartToken) headers["Cart-Token"] = cartToken;
-			return headers;
 		}
 
 		function updateBadge(cart) {
@@ -137,9 +134,10 @@
 			updateBadge(cart);
 			var items = (cart && cart.items) || [];
 			if (subtotalEl) subtotalEl.innerHTML = formatMoney(cart && cart.totals);
-			if (checkoutBtn && cart && cart.checkout_url) {
-				checkoutBtn.href = cart.checkout_url;
+			if (cart && cart.checkout_url) {
+				checkoutUrl = cart.checkout_url;
 			}
+			syncCheckoutLinks();
 
 			if (!items.length) {
 				if (emptyEl) emptyEl.hidden = false;
@@ -389,7 +387,6 @@
 			if (typeof window.fairflockCloseSearch === "function") {
 				window.fairflockCloseSearch();
 			}
-			applySharedAuth();
 			layer.classList.add("is-open");
 			layer.setAttribute("aria-hidden", "false");
 			openBtn.setAttribute("aria-expanded", "true");

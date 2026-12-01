@@ -20,6 +20,48 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.667',
+			'items'   => array(
+				__( 'Produktpopup Desktop: Bildspalte schmaler, mehr Platz für Produktdetails.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.666',
+			'items'   => array(
+				__( 'Shop mobil: Ansicht und Sortierung stehen über dem Button „Produkte filtern“.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.665',
+			'items'   => array(
+				__( 'Warenkorb/Kasse: Store-API-Cart-Token wird für Gäste an Kasse/Warenkorb übergeben (kein leerer Warenkorb mehr).', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.664',
+			'items'   => array(
+				__( 'Shop-Filter: Sortierung-Hover mit Unterstreichung wie die übrigen Text-Controls.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.663',
+			'items'   => array(
+				__( 'Shop: Breadcrumbs sitzen enger über der Ergebniszeile.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.662',
+			'items'   => array(
+				__( 'Shop-Filter: Kategoriebaum zeigt immer alle Kategorien als Links (kein Anhaken) und wechselt zur Kategorie.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.661',
+			'items'   => array(
+				__( 'Produktpopup mobil: Galerie-Wischen bleibt auf dem nächsten Bild statt zurückzuspringen.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.660',
 			'items'   => array(
 				__( 'Shop-Filter: flache Oberfläche — keine Card/Chip-Boxen, Brand nur als Status (Checkbox/Range).', 'fairflock' ),

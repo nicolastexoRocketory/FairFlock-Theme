@@ -257,9 +257,20 @@ function fairflock_enqueue_frontend_assets() {
 	);
 
 	wp_enqueue_script(
+		'fairflock-cart-auth',
+		FAIRFLOCK_URI . '/assets/js/cart-auth.js',
+		array(),
+		FAIRFLOCK_VERSION,
+		array(
+			'strategy'  => 'defer',
+			'in_footer' => true,
+		)
+	);
+
+	wp_enqueue_script(
 		'fairflock-cart-drawer',
 		FAIRFLOCK_URI . '/assets/js/cart-drawer.js',
-		array( 'fairflock-loading' ),
+		array( 'fairflock-loading', 'fairflock-cart-auth' ),
 		FAIRFLOCK_VERSION,
 		array(
 			'strategy'  => 'defer',
@@ -394,7 +405,7 @@ function fairflock_enqueue_frontend_assets() {
 		wp_enqueue_script(
 			'fairflock-product-modal',
 			FAIRFLOCK_URI . '/assets/js/product-modal.js',
-			array( 'fairflock-personalization', 'fairflock-loading', 'fairflock-product-image-zoom' ),
+			array( 'fairflock-personalization', 'fairflock-loading', 'fairflock-product-image-zoom', 'fairflock-cart-auth' ),
 			FAIRFLOCK_VERSION,
 			array(
 				'strategy'  => 'defer',
@@ -439,6 +450,15 @@ function fairflock_enqueue_frontend_assets() {
 		. 'window.fairflockSearchApi=' . wp_json_encode( $api ) . ';'
 		. 'window.fairflockProductTaxNote=' . wp_json_encode( __( 'zzgl. Versandkosten | inkl. MwSt', 'fairflock' ) ) . ';'
 		. 'window.fairflockSearchCatalog=' . wp_json_encode( fairflock_get_search_catalog() ) . ';',
+		'before'
+	);
+
+	wp_add_inline_script(
+		'fairflock-cart-auth',
+		'window.fairflockCartApi=' . wp_json_encode( $cart_api ) . ';'
+		. 'window.fairflockCartUrl=' . wp_json_encode( $cart ) . ';'
+		. 'window.fairflockCheckoutUrl=' . wp_json_encode( $checkout ) . ';'
+		. 'window.fairflockHomeUrl=' . wp_json_encode( home_url( '/' ) ) . ';',
 		'before'
 	);
 

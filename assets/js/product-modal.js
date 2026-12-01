@@ -32,8 +32,7 @@
 		var personalizedAddApi =
 			window.fairflockPersonalizedAddApi || "/wp-json/fairflock/v1/cart/add-personalized";
 		var requestSeq = 0;
-		var storeNonce = "";
-		var cartToken = "";
+		var cartAuth = window.fairflockCartAuthApi;
 		var galleryIndex = 0;
 		var galleryImages = [];
 		var currentProduct = null;
@@ -242,44 +241,20 @@
 			return !!productSlugFromUrl(href);
 		}
 
-		function syncSharedCartAuth() {
-			window.fairflockCartAuth = {
-				nonce: storeNonce || "",
-				token: cartToken || ""
-			};
-		}
-
-		function applySharedCartAuth() {
-			var auth = window.fairflockCartAuth;
-			if (!auth) return;
-			if (auth.nonce) storeNonce = auth.nonce;
-			if (auth.token) cartToken = auth.token;
-		}
-
 		function captureCartAuth(res) {
-			if (!res || !res.headers) return;
-			var n = res.headers.get("Nonce") || res.headers.get("nonce");
-			var t = res.headers.get("Cart-Token") || res.headers.get("cart-token");
-			if (n) storeNonce = n;
-			if (t) cartToken = t;
-			syncSharedCartAuth();
+			if (cartAuth && typeof cartAuth.capture === "function") {
+				cartAuth.capture(res);
+			}
 		}
 
 		function cartAuthHeaders(extra) {
-			applySharedCartAuth();
-			var headers = Object.assign(
-				{
-					Accept: "application/json"
-				},
-				extra || {}
-			);
-			if (storeNonce) headers.Nonce = storeNonce;
-			if (cartToken) headers["Cart-Token"] = cartToken;
-			return headers;
+			if (cartAuth && typeof cartAuth.headers === "function") {
+				return cartAuth.headers(extra || {});
+			}
+			return Object.assign({ Accept: "application/json" }, extra || {});
 		}
 
 		function ensureCartAuth() {
-			applySharedCartAuth();
 			return fetch(cartApi, {
 				credentials: "same-origin",
 				headers: cartAuthHeaders()
@@ -516,7 +491,11 @@
 
 			var startX = 0;
 			var startY = 0;
+			var startT = 0;
+			var lastX = 0;
+			var lastT = 0;
 			var deltaX = 0;
+			var velocityX = 0;
 			var baseShift = 0;
 			var axis = null;
 			var dragging = false;
@@ -525,22 +504,37 @@
 				if (!dragging) {
 					axis = null;
 					deltaX = 0;
+					velocityX = 0;
 					return;
 				}
 				var finalAxis = axis;
 				var finalDelta = deltaX;
+				var finalVel = velocityX;
 				dragging = false;
 				axis = null;
 				deltaX = 0;
+				velocityX = 0;
 				/* Tap oder Zoom: Index nicht neu setzen — sonst verschwindet is-ff-zooming sofort. */
 				if (isGalleryZoomed() || finalAxis !== "x") {
 					applyGalleryShift(galleryShiftForIndex(galleryIndex), true);
 					return;
 				}
 				var m = galleryMetrics();
-				var dragPct = m.trackW ? (finalDelta / m.trackW) * 100 : 0;
-				var current = Math.max(0, Math.min(m.maxShift, baseShift - dragPct));
-				var nearest = Math.round(current / m.step);
+				/* Slide-Breite in Viewport-Pixeln (nicht Track-%): kleine Wische reichen. */
+				var slidePx = m.rootW / Math.max(m.peek, 1);
+				var distanceCommit = slidePx * 0.18;
+				var velocityCommit = 0.35; /* px/ms ≈ flotter Fingerflick */
+				var nearest = galleryIndex;
+				var flicked =
+					Math.abs(finalVel) >= velocityCommit || Math.abs(finalDelta) >= distanceCommit;
+				if (flicked) {
+					/* Finger nach links → nächstes Bild */
+					nearest = finalDelta < 0 ? galleryIndex + 1 : galleryIndex - 1;
+				} else {
+					var dragPct = m.trackW ? (finalDelta / m.trackW) * 100 : 0;
+					var current = Math.max(0, Math.min(m.maxShift, baseShift - dragPct));
+					nearest = Math.round(current / m.step);
+				}
 				nearest = Math.max(0, Math.min(m.total - 1, nearest));
 				setGalleryIndex(nearest);
 			}
@@ -558,7 +552,11 @@
 					axis = null;
 					startX = e.touches[0].clientX;
 					startY = e.touches[0].clientY;
+					startT = Date.now();
+					lastX = startX;
+					lastT = startT;
 					deltaX = 0;
+					velocityX = 0;
 					baseShift = galleryShiftForIndex(galleryIndex);
 					applyGalleryShift(baseShift, false);
 				},
@@ -573,15 +571,25 @@
 					}
 					var x = e.touches[0].clientX;
 					var y = e.touches[0].clientY;
+					var now = Date.now();
 					deltaX = x - startX;
 					var deltaY = y - startY;
+					var dt = Math.max(1, now - lastT);
+					velocityX = (x - lastX) / dt;
+					lastX = x;
+					lastT = now;
 
 					if (!axis) {
-						if (Math.abs(deltaX) < 8 && Math.abs(deltaY) < 8) return;
-						axis = Math.abs(deltaX) > Math.abs(deltaY) ? "x" : "y";
-						if (axis === "y") {
+						if (Math.abs(deltaX) < 6 && Math.abs(deltaY) < 6) return;
+						/* Klare X-Absicht bevorzugen; diagonale Mikro-Bewegung nicht sofort als Y werten. */
+						if (Math.abs(deltaX) >= Math.abs(deltaY) * 0.85) {
+							axis = "x";
+						} else if (Math.abs(deltaY) > Math.abs(deltaX) * 1.2) {
+							axis = "y";
 							dragging = false;
 							applyGalleryShift(galleryShiftForIndex(galleryIndex), true);
+							return;
+						} else {
 							return;
 						}
 					}
@@ -1128,7 +1136,6 @@
 
 		function finishAddSuccess() {
 			setStatus("Zum Warenkorb hinzugefügt.");
-			syncSharedCartAuth();
 			closeModal();
 			window.setTimeout(function () {
 				if (typeof window.fairflockOnAddedToCart === "function") {

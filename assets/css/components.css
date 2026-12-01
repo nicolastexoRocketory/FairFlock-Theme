@@ -1841,8 +1841,9 @@ body:not(.block-editor-iframe__body) .ff-mega-panel-slot.is-ff-mega-drawer {
 	width: 100% !important;
 	max-width: none !important;
 	transform: none;
-	background:
-		color-mix(in srgb, var(--wp--preset--color--contrast, #0e1114) 42%, transparent) !important;
+	/* Dunkles Dim wie Warenkorb/Produkt-Popup — nicht heller Surface-Ton */
+	background: rgba(14, 17, 20, 0.5) !important;
+	background-color: rgba(14, 17, 20, 0.5) !important;
 	transition:
 		opacity 0.28s var(--ff-ease, cubic-bezier(0.16, 1, 0.3, 1)),
 		visibility 0.28s;
@@ -2605,9 +2606,10 @@ a.ff-mega-cover-link:not(:has(.wp-block-cover__image-background)):not(:has(.wp-b
 	 */
 	/*
 	 * Opaker Slot + overscroll none: Pull-to-overscroll darf die Seite
-	 * dahinter nicht freilegen (iOS Rubber-Band).
+	 * dahinter nicht freilegen (iOS Rubber-Band). Nur Vollflächen-Mega,
+	 * nicht der Drawer (der braucht dunkles Dim hinter dem Panel).
 	 */
-	body:not(.block-editor-iframe__body) .ff-mega-panel-slot {
+	body:not(.block-editor-iframe__body) .ff-mega-panel-slot:not(.is-ff-mega-drawer) {
 		display: block;
 		overflow-x: hidden;
 		overflow-y: auto;
@@ -2618,13 +2620,15 @@ a.ff-mega-cover-link:not(:has(.wp-block-cover__image-background)):not(:has(.wp-b
 		isolation: isolate;
 	}
 
-	/* Drawer mode wins over the solid full-bleed slot scroll above */
 	body:not(.block-editor-iframe__body) .ff-mega-panel-slot.is-ff-mega-drawer {
+		display: block;
+		bottom: 0;
 		overflow: hidden !important;
 		overflow-x: clip !important;
 		overflow-y: hidden !important;
-		background:
-			color-mix(in srgb, var(--wp--preset--color--contrast, #0e1114) 42%, transparent) !important;
+		background: rgba(14, 17, 20, 0.5) !important;
+		background-color: rgba(14, 17, 20, 0.5) !important;
+		isolation: auto;
 		touch-action: pan-y;
 	}
 
@@ -11633,11 +11637,32 @@ body.is-ff-ptable-open {
 	color: inherit;
 }
 
-.ff-card-slider__btn .wp-block-button__link:hover,
-.ff-card-slider__btn.is-style-outline .wp-block-button__link:hover {
-	border-color: var(--wp--preset--color--contrast, #0e1114) !important;
-	background: var(--wp--preset--color--base, #f3f5f4) !important;
+/* Hover nur mit Maus — sonst bleibt der Touch-Tap dauerhaft „aktiv“. */
+@media (hover: hover) and (pointer: fine) {
+	.ff-card-slider__btn .wp-block-button__link:hover,
+	.ff-card-slider__btn.is-style-outline .wp-block-button__link:hover,
+	.ff-prod-slider__btn .wp-block-button__link:hover {
+		border-color: var(--wp--preset--color--contrast, #0e1114) !important;
+		background: var(--wp--preset--color--base, #f3f5f4) !important;
+		color: var(--wp--preset--color--contrast, #0e1114) !important;
+	}
+}
+
+.ff-card-slider__btn .wp-block-button__link:focus,
+.ff-card-slider__btn .wp-block-button__link:active,
+.ff-prod-slider__btn .wp-block-button__link:focus,
+.ff-prod-slider__btn .wp-block-button__link:active {
+	outline: none;
+	background: var(--ff-surface, #fff) !important;
+	border-color: color-mix(in srgb, var(--wp--preset--color--contrast, #0e1114) 12%, transparent) !important;
 	color: var(--wp--preset--color--contrast, #0e1114) !important;
+	box-shadow: none !important;
+}
+
+.ff-card-slider__btn .wp-block-button__link:focus-visible,
+.ff-prod-slider__btn .wp-block-button__link:focus-visible {
+	outline: 2px solid var(--wp--preset--color--brand, #377530);
+	outline-offset: 2px;
 }
 
 .ff-card-slider__btn.is-disabled .wp-block-button__link,

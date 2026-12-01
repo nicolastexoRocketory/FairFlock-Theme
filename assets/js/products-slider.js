@@ -105,10 +105,21 @@
 			updateNav();
 		}
 
+		function clearTapFocus(control) {
+			if (!control || typeof control.blur !== "function") {
+				return;
+			}
+			/* Touch lässt :hover/:focus oft kleben — Fokus nach dem Tap lösen. */
+			window.requestAnimationFrame(function () {
+				control.blur();
+			});
+		}
+
 		function onPrev(event) {
 			event.preventDefault();
 			event.stopPropagation();
 			track.scrollBy({ left: -step(), behavior: "smooth" });
+			clearTapFocus(prev);
 			window.setTimeout(updateNav, 350);
 		}
 
@@ -116,6 +127,7 @@
 			event.preventDefault();
 			event.stopPropagation();
 			track.scrollBy({ left: step(), behavior: "smooth" });
+			clearTapFocus(next);
 			window.setTimeout(updateNav, 350);
 		}
 

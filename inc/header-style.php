@@ -278,7 +278,7 @@ function fairflock_get_glass_style() {
 }
 
 /**
- * Hero slideshow height in vh (all devices).
+ * Hero slideshow height in vh (desktop / ≥961px).
  *
  * @since 0.9.216
  *
@@ -286,6 +286,19 @@ function fairflock_get_glass_style() {
  */
 function fairflock_get_hero_height_vh() {
 	$vh = (int) get_option( 'fairflock_hero_height_vh', 80 );
+
+	return max( 40, min( 100, $vh ) );
+}
+
+/**
+ * Hero slideshow height in vh (mobile / ≤960px).
+ *
+ * @since 0.9.656
+ *
+ * @return int 40–100
+ */
+function fairflock_get_hero_height_mobile_vh() {
+	$vh = (int) get_option( 'fairflock_hero_height_mobile_vh', 60 );
 
 	return max( 40, min( 100, $vh ) );
 }
@@ -455,16 +468,21 @@ add_action( 'admin_enqueue_scripts', 'fairflock_header_style_admin_assets' );
  * @return void
  */
 function fairflock_print_hero_height_css() {
-	$vh = fairflock_get_hero_height_vh();
+	$vh        = fairflock_get_hero_height_vh();
+	$vh_mobile = fairflock_get_hero_height_mobile_vh();
 	/*
-	 * Desktop: fixed vh. Mobile: min-height only so long slide copy
-	 * (centered hero + CTA) is not clipped by overflow:hidden.
+	 * Desktop: fixed vh. Mobile: eigene Höhe + min-height only so long slide
+	 * copy (centered hero + CTA) is not clipped by overflow:hidden.
 	 */
 	$css = sprintf(
-		':root{--ff-hero-vh:%1$dvh;}'
+		':root{--ff-hero-vh:%1$dvh;--ff-hero-vh-mobile:%2$dvh;}'
 		. 'body:not(.block-editor-iframe__body) .fs-slider{height:var(--ff-hero-vh);min-height:var(--ff-hero-vh);}'
-		. '@media (max-width:960px){body:not(.block-editor-iframe__body) .fs-slider{height:auto;min-height:var(--ff-hero-vh);}}',
-		$vh
+		. '@media (max-width:960px){'
+		. ':root{--ff-hero-vh:var(--ff-hero-vh-mobile);}'
+		. 'body:not(.block-editor-iframe__body) .fs-slider{height:auto;min-height:var(--ff-hero-vh);}'
+		. '}',
+		$vh,
+		$vh_mobile
 	);
 
 	if ( wp_style_is( 'fairflock-hero-slider', 'enqueued' ) || wp_style_is( 'fairflock-hero-slider', 'registered' ) ) {
@@ -510,10 +528,13 @@ add_action( 'wp_enqueue_scripts', 'fairflock_print_collections_cols_css', 25 );
  * @return void
  */
 function fairflock_print_hero_height_css_editor() {
-	$vh  = fairflock_get_hero_height_vh();
-	$css = sprintf(
-		'.editor-styles-wrapper .fs-slider,.block-editor-iframe__body .fs-slider{--ff-hero-vh:%1$dvh;}',
-		$vh
+	$vh        = fairflock_get_hero_height_vh();
+	$vh_mobile = fairflock_get_hero_height_mobile_vh();
+	$css       = sprintf(
+		'.editor-styles-wrapper .fs-slider,.block-editor-iframe__body .fs-slider{--ff-hero-vh:%1$dvh;--ff-hero-vh-mobile:%2$dvh;}'
+		. '.block-editor-iframe__body.is-ff-editor-mobile .fs-slider{--ff-hero-vh:var(--ff-hero-vh-mobile);}',
+		$vh,
+		$vh_mobile
 	);
 	wp_add_inline_style( 'wp-edit-blocks', $css );
 }
@@ -709,6 +730,9 @@ function fairflock_header_style_handle_admin_save() {
 	$hero_vh = isset( $_POST['fairflock_hero_height_vh'] ) ? (int) wp_unslash( $_POST['fairflock_hero_height_vh'] ) : 80;
 	$hero_vh = max( 40, min( 100, $hero_vh ) );
 
+	$hero_vh_mobile = isset( $_POST['fairflock_hero_height_mobile_vh'] ) ? (int) wp_unslash( $_POST['fairflock_hero_height_mobile_vh'] ) : 60;
+	$hero_vh_mobile = max( 40, min( 100, $hero_vh_mobile ) );
+
 	$cols_raw = isset( $_POST['fairflock_collections_cols'] ) ? (int) wp_unslash( $_POST['fairflock_collections_cols'] ) : 3;
 	$cols_ok  = array_keys( fairflock_collections_cols_choices() );
 	$cols     = in_array( $cols_raw, $cols_ok, true ) ? $cols_raw : 3;
@@ -733,6 +757,7 @@ function fairflock_header_style_handle_admin_save() {
 	update_option( 'fairflock_mega_width', $mega, false );
 	update_option( 'fairflock_hero_nav_layout', $hero_nav, false );
 	update_option( 'fairflock_hero_height_vh', $hero_vh, false );
+	update_option( 'fairflock_hero_height_mobile_vh', $hero_vh_mobile, false );
 	update_option( 'fairflock_collections_cols', $cols, false );
 	update_option( 'fairflock_product_card_hover', $hover, false );
 	update_option( 'fairflock_glass_style', $glass, false );
@@ -783,6 +808,7 @@ function fairflock_header_style_render_admin_page() {
 	$hero_nav_cur   = fairflock_get_hero_nav_layout();
 	$hero_nav_opts  = fairflock_hero_nav_layout_choices();
 	$hero_vh        = fairflock_get_hero_height_vh();
+	$hero_vh_mobile = fairflock_get_hero_height_mobile_vh();
 	$cols_current   = fairflock_get_collections_cols();
 	$cols_choices   = fairflock_collections_cols_choices();
 	$hover_current  = fairflock_get_product_card_hover();
@@ -889,7 +915,7 @@ function fairflock_header_style_render_admin_page() {
 					</td>
 				</tr>
 				<tr>
-					<th scope="row"><label for="fairflock_hero_height_vh"><?php esc_html_e( 'Hero-Höhe', 'fairflock' ); ?></label></th>
+					<th scope="row"><label for="fairflock_hero_height_vh"><?php esc_html_e( 'Hero-Höhe Desktop', 'fairflock' ); ?></label></th>
 					<td>
 						<input
 							type="number"
@@ -903,7 +929,26 @@ function fairflock_header_style_render_admin_page() {
 						/>
 						<span>vh</span>
 						<p class="description">
-							<?php esc_html_e( 'Höhe der Hero-Slideshow in Viewport-Höhe (vh), gilt für alle Geräte. Standard: 80. Erlaubt: 40–100.', 'fairflock' ); ?>
+							<?php esc_html_e( 'Höhe der Hero-Slideshow ab Tablet-Querformat (≥961px). Standard: 80. Erlaubt: 40–100.', 'fairflock' ); ?>
+						</p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="fairflock_hero_height_mobile_vh"><?php esc_html_e( 'Hero-Höhe Mobil', 'fairflock' ); ?></label></th>
+					<td>
+						<input
+							type="number"
+							name="fairflock_hero_height_mobile_vh"
+							id="fairflock_hero_height_mobile_vh"
+							value="<?php echo esc_attr( (string) $hero_vh_mobile ); ?>"
+							min="40"
+							max="100"
+							step="1"
+							class="small-text"
+						/>
+						<span>vh</span>
+						<p class="description">
+							<?php esc_html_e( 'Höhe der Hero-Slideshow auf Mobil/Tablet (≤960px). Standard: 60. Erlaubt: 40–100.', 'fairflock' ); ?>
 						</p>
 					</td>
 				</tr>

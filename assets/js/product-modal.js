@@ -242,15 +242,49 @@
 			return !!productSlugFromUrl(href);
 		}
 
+		function syncSharedCartAuth() {
+			window.fairflockCartAuth = {
+				nonce: storeNonce || "",
+				token: cartToken || ""
+			};
+		}
+
+		function applySharedCartAuth() {
+			var auth = window.fairflockCartAuth;
+			if (!auth) return;
+			if (auth.nonce) storeNonce = auth.nonce;
+			if (auth.token) cartToken = auth.token;
+		}
+
+		function captureCartAuth(res) {
+			if (!res || !res.headers) return;
+			var n = res.headers.get("Nonce") || res.headers.get("nonce");
+			var t = res.headers.get("Cart-Token") || res.headers.get("cart-token");
+			if (n) storeNonce = n;
+			if (t) cartToken = t;
+			syncSharedCartAuth();
+		}
+
+		function cartAuthHeaders(extra) {
+			applySharedCartAuth();
+			var headers = Object.assign(
+				{
+					Accept: "application/json"
+				},
+				extra || {}
+			);
+			if (storeNonce) headers.Nonce = storeNonce;
+			if (cartToken) headers["Cart-Token"] = cartToken;
+			return headers;
+		}
+
 		function ensureCartAuth() {
+			applySharedCartAuth();
 			return fetch(cartApi, {
 				credentials: "same-origin",
-				headers: { Accept: "application/json" }
+				headers: cartAuthHeaders()
 			}).then(function (res) {
-				var n = res.headers.get("Nonce") || res.headers.get("nonce");
-				var t = res.headers.get("Cart-Token") || res.headers.get("cart-token");
-				if (n) storeNonce = n;
-				if (t) cartToken = t;
+				captureCartAuth(res);
 				return res.json().catch(function () {
 					return null;
 				});
@@ -1094,6 +1128,7 @@
 
 		function finishAddSuccess() {
 			setStatus("Zum Warenkorb hinzugefügt.");
+			syncSharedCartAuth();
 			closeModal();
 			window.setTimeout(function () {
 				if (typeof window.fairflockOnAddedToCart === "function") {
@@ -1196,7 +1231,10 @@
 							"Leider nicht hinzugefügt. Bitte erneut versuchen.";
 						throw new Error(msg);
 					}
-					finishAddSuccess();
+					/* Store-API-Token nach Session-Add neu ziehen, damit der Drawer denselben Cart sieht. */
+					return ensureCartAuth().then(function () {
+						finishAddSuccess();
+					});
 				})
 				.catch(function (e) {
 					var msg = (e && e.message) || "";
@@ -1275,17 +1313,10 @@
 
 			ensureCartAuth()
 				.then(function () {
-					var headers = {
-						Accept: "application/json",
-						"Content-Type": "application/json"
-					};
-					if (storeNonce) headers.Nonce = storeNonce;
-					if (cartToken) headers["Cart-Token"] = cartToken;
-
 					return fetch(addItemApi, {
 						method: "POST",
 						credentials: "same-origin",
-						headers: headers,
+						headers: cartAuthHeaders({ "Content-Type": "application/json" }),
 						body: JSON.stringify(
 							variationData.length
 								? { id: cartId, quantity: 1, variation: variationData }
@@ -1294,10 +1325,7 @@
 					});
 				})
 				.then(function (res) {
-					var n = res.headers.get("Nonce") || res.headers.get("nonce");
-					var t = res.headers.get("Cart-Token") || res.headers.get("cart-token");
-					if (n) storeNonce = n;
-					if (t) cartToken = t;
+					captureCartAuth(res);
 					if (!res.ok) throw new Error("add failed");
 					return res.json();
 				})

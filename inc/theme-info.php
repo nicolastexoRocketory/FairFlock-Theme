@@ -20,6 +20,30 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.656',
+			'items'   => array(
+				__( 'Darstellung: Hero-Höhe separat für Mobil (Standard 60vh).', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.655',
+			'items'   => array(
+				__( 'Mega mobil: Overlay hinter dem Panel dunkel (wie Warenkorb).', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.654',
+			'items'   => array(
+				__( 'Warenkorb: Popup-Hinzufügen teilt Cart-Token mit dem Drawer (leerer Gast-Warenkorb).', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.653',
+			'items'   => array(
+				__( 'Slider-Pfeile: kein klebender Aktiv-/Hover-Zustand nach Touch.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.652',
 			'items'   => array(
 				__( 'Produkt-Slider: leere Pfeil-Buttons wiederherstellen (WP entfernt sie sonst).', 'fairflock' ),

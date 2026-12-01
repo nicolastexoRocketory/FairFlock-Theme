@@ -80,15 +80,31 @@
 			return home + "?p=" + encodeURIComponent(String(id));
 		}
 
+		function syncSharedAuth() {
+			window.fairflockCartAuth = {
+				nonce: storeNonce || "",
+				token: cartToken || ""
+			};
+		}
+
+		function applySharedAuth() {
+			var auth = window.fairflockCartAuth;
+			if (!auth) return;
+			if (auth.nonce) storeNonce = auth.nonce;
+			if (auth.token) cartToken = auth.token;
+		}
+
 		function captureAuth(res) {
 			if (!res || !res.headers) return;
 			var n = res.headers.get("Nonce") || res.headers.get("nonce");
 			var t = res.headers.get("Cart-Token") || res.headers.get("cart-token");
 			if (n) storeNonce = n;
 			if (t) cartToken = t;
+			syncSharedAuth();
 		}
 
 		function cartHeaders(extra) {
+			applySharedAuth();
 			var headers = Object.assign(
 				{
 					Accept: "application/json",
@@ -292,9 +308,10 @@
 
 		function fetchCart() {
 			if (!window.fetch) return;
+			/* Immer denselben Cart-Token wie Popup/Add nutzen — sonst leerer Gast-Warenkorb. */
 			fetch(cartApi, {
 				credentials: "same-origin",
-				headers: { Accept: "application/json" }
+				headers: cartHeaders()
 			})
 				.then(function (r) {
 					captureAuth(r);
@@ -372,6 +389,7 @@
 			if (typeof window.fairflockCloseSearch === "function") {
 				window.fairflockCloseSearch();
 			}
+			applySharedAuth();
 			layer.classList.add("is-open");
 			layer.setAttribute("aria-hidden", "false");
 			openBtn.setAttribute("aria-expanded", "true");

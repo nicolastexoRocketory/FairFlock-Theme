@@ -20,6 +20,90 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.686',
+			'items'   => array(
+				__( 'Produktseite Buy-Typo Pegador: Title/Preis/ATC regular (400), Labels und Akkordeons semibold (600).', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.685',
+			'items'   => array(
+				__( 'Produktseite Pegador-Layout: 2 Spalten (Galerie-Collage | sticky Buy), Facts und Akkordeons unter dem Warenkorb.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.684',
+			'items'   => array(
+				__( 'Produktpopup Desktop: Galeriebilder im Originalformat statt 1:1.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.683',
+			'items'   => array(
+				__( 'Produktpopup Desktop: Schließen-X in eigener rechter Spalte, darunter kein Inhalt.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.682',
+			'items'   => array(
+				__( 'Produktpopup Desktop: Sticky-Schatten endgültig weg, 2-Spalten-Galerie mit Abstand; Produktseite mobil: Google-Siegel aus, Buy-Sheet nicht mehr gequetscht.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.681',
+			'items'   => array(
+				__( 'Produktseite Buy-Card: Personalisierung läuft nicht mehr über Menge/Warenkorb; Collapse-Grid abgeschaltet, Sidebar etwas breiter.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.680',
+			'items'   => array(
+				__( 'Produktpopup Desktop (Pegador): dominante 2-Spalten-Galerie mit Abstand, Buy-Spalte ohne Sticky-Schatten, Facts unter dem CTA; Personalisierung auf Desktop direkt offen.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.679',
+			'items'   => array(
+				__( 'Google-Bewertung: Note, Anzahl und Link unter FairFlock → Darstellung; Siegel und Produktseiten-Zeile nutzen dieselben Werte (Google-Logo im Theme).', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.678',
+			'items'   => array(
+				__( 'Checkout: mehr Abstand unter dem Header; fehlerhafte Felder scrollen nicht mehr unter die Nav.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.677',
+			'items'   => array(
+				__( 'Produktpopup Desktop: „Hinzufügen“ wieder volle Breite der Detailspalte (Pegador).', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.676',
+			'items'   => array(
+				__( 'Shop mobil: nur rechtsbündiger „Filter“-Trigger; Ansicht und Sortierung oben im Filter-Popup.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.675',
+			'items'   => array(
+				__( 'Produktpopup Desktop: „Hinzufügen“ linksbündig und nur so breit wie der Button-Text.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.674',
+			'items'   => array(
+				__( 'Shop-Filter: kompakte Ansicht/Sortierung nur mobil über dem Filter-Button; Desktop-Sidebar wieder als klare Akkordeon-Zeilen.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.673',
+			'items'   => array(
+				__( 'Konto-Seiten: einheitliche Abstände und Navigation (Desktop + Mobil); keine Caps-Navbar-Links mehr im Konto.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.672',
 			'items'   => array(
 				__( 'Shop mobil: Ansicht und Sortierung nebeneinander mit kurzen Labels; Sortiertexte gekürzt (z. B. „Neueste“).', 'fairflock' ),

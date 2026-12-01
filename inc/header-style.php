@@ -770,6 +770,46 @@ function fairflock_header_style_handle_admin_save() {
 	update_option( 'fairflock_marquee_color_mid', '' !== $marquee_mid ? $marquee_mid : $marquee_defaults['mid'], false );
 	update_option( 'fairflock_marquee_color_soft', '' !== $marquee_soft ? $marquee_soft : $marquee_defaults['soft'], false );
 
+	if ( function_exists( 'fairflock_google_rating_defaults' ) ) {
+		$g_defaults = fairflock_google_rating_defaults();
+		$g_enabled  = isset( $_POST['fairflock_google_rating_enabled'] ) ? 1 : 0;
+		$g_seal     = isset( $_POST['fairflock_google_rating_show_seal'] ) ? 1 : 0;
+		$g_product  = isset( $_POST['fairflock_google_rating_show_product'] ) ? 1 : 0;
+		$g_name     = isset( $_POST['fairflock_google_rating_name'] )
+			? sanitize_text_field( wp_unslash( (string) $_POST['fairflock_google_rating_name'] ) )
+			: $g_defaults['name'];
+		$g_rating   = isset( $_POST['fairflock_google_rating_score'] )
+			? round( (float) wp_unslash( $_POST['fairflock_google_rating_score'] ), 1 )
+			: $g_defaults['rating'];
+		$g_count    = isset( $_POST['fairflock_google_rating_count'] )
+			? max( 0, (int) wp_unslash( $_POST['fairflock_google_rating_count'] ) )
+			: $g_defaults['count'];
+		$g_url      = isset( $_POST['fairflock_google_rating_url'] )
+			? esc_url_raw( wp_unslash( (string) $_POST['fairflock_google_rating_url'] ) )
+			: $g_defaults['url'];
+
+		if ( $g_rating < 0 ) {
+			$g_rating = 0.0;
+		}
+		if ( $g_rating > 5 ) {
+			$g_rating = 5.0;
+		}
+		if ( '' === $g_name ) {
+			$g_name = $g_defaults['name'];
+		}
+		if ( '' === $g_url ) {
+			$g_url = $g_defaults['url'];
+		}
+
+		update_option( 'fairflock_google_rating_enabled', $g_enabled, false );
+		update_option( 'fairflock_google_rating_show_seal', $g_seal, false );
+		update_option( 'fairflock_google_rating_show_product', $g_product, false );
+		update_option( 'fairflock_google_rating_name', $g_name, false );
+		update_option( 'fairflock_google_rating_score', $g_rating, false );
+		update_option( 'fairflock_google_rating_count', $g_count, false );
+		update_option( 'fairflock_google_rating_url', $g_url, false );
+	}
+
 	wp_safe_redirect(
 		add_query_arg(
 			array(
@@ -824,7 +864,7 @@ function fairflock_header_style_render_admin_page() {
 			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Einstellungen gespeichert.', 'fairflock' ); ?></p></div>
 		<?php endif; ?>
 
-		<p><?php esc_html_e( 'Globale Optik für Navigation, Inhaltsbreite, Formen, Mega-Menü, Hero, Trust-Banner, Kollektionen und Produktkarten — gilt für den gesamten Shop.', 'fairflock' ); ?></p>
+		<p><?php esc_html_e( 'Globale Optik für Navigation, Inhaltsbreite, Formen, Mega-Menü, Hero, Google-Bewertung, Trust-Banner, Kollektionen und Produktkarten — gilt für den gesamten Shop.', 'fairflock' ); ?></p>
 		<p>
 			<a href="<?php echo esc_url( admin_url( 'admin.php?page=fairflock-navigation' ) ); ?>">
 				<?php esc_html_e( 'Menüpunkte bearbeiten (Titel und Links)', 'fairflock' ); ?>
@@ -1031,6 +1071,49 @@ function fairflock_header_style_render_admin_page() {
 						<p class="description">
 							<?php esc_html_e( 'Farbmodus der Kasse. Der Checkout hat ein eigenes, vom Theme unabhängiges Design — hier wählst du nur Hell oder Dunkel.', 'fairflock' ); ?>
 						</p>
+					</td>
+				</tr>
+				<?php endif; ?>
+				<?php if ( function_exists( 'fairflock_google_rating_data' ) ) : ?>
+					<?php
+					$g_data = fairflock_google_rating_data();
+					?>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Google-Bewertung', 'fairflock' ); ?></th>
+					<td>
+						<p class="description" style="margin-top:0;">
+							<?php esc_html_e( 'Steuert das runde Google-Siegel (unten links) und die Trust-Zeile auf jeder Produktseite. Das Google-Logo ist im Theme enthalten.', 'fairflock' ); ?>
+						</p>
+						<label style="display:block;margin:0 0 10px;">
+							<input type="checkbox" name="fairflock_google_rating_enabled" value="1" <?php checked( ! empty( $g_data['enabled'] ) ); ?> />
+							<?php esc_html_e( 'Google-Bewertung anzeigen', 'fairflock' ); ?>
+						</label>
+						<label style="display:block;margin:0 0 10px;">
+							<input type="checkbox" name="fairflock_google_rating_show_seal" value="1" <?php checked( ! empty( $g_data['show_seal'] ) ); ?> />
+							<?php esc_html_e( 'Schwimmendes Siegel (unten links)', 'fairflock' ); ?>
+						</label>
+						<label style="display:block;margin:0 0 16px;">
+							<input type="checkbox" name="fairflock_google_rating_show_product" value="1" <?php checked( ! empty( $g_data['show_product'] ) ); ?> />
+							<?php esc_html_e( 'Zeile auf Produktseiten (unter „In den Warenkorb“)', 'fairflock' ); ?>
+						</label>
+						<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px 20px;max-width:720px;">
+							<label style="display:flex;flex-direction:column;gap:6px;">
+								<span><strong><?php esc_html_e( 'Firmenname', 'fairflock' ); ?></strong></span>
+								<input type="text" class="regular-text" name="fairflock_google_rating_name" value="<?php echo esc_attr( $g_data['name'] ); ?>" />
+							</label>
+							<label style="display:flex;flex-direction:column;gap:6px;">
+								<span><strong><?php esc_html_e( 'Note (0–5)', 'fairflock' ); ?></strong></span>
+								<input type="number" name="fairflock_google_rating_score" value="<?php echo esc_attr( (string) $g_data['rating'] ); ?>" min="0" max="5" step="0.1" style="max-width:8rem;" />
+							</label>
+							<label style="display:flex;flex-direction:column;gap:6px;">
+								<span><strong><?php esc_html_e( 'Anzahl Bewertungen', 'fairflock' ); ?></strong></span>
+								<input type="number" name="fairflock_google_rating_count" value="<?php echo esc_attr( (string) (int) $g_data['count'] ); ?>" min="0" step="1" style="max-width:8rem;" />
+							</label>
+							<label style="display:flex;flex-direction:column;gap:6px;grid-column:1/-1;">
+								<span><strong><?php esc_html_e( 'Link (Google Maps / Profil)', 'fairflock' ); ?></strong></span>
+								<input type="url" class="large-text" name="fairflock_google_rating_url" value="<?php echo esc_attr( $g_data['url'] ); ?>" placeholder="https://www.google.com/maps?cid=…" />
+							</label>
+						</div>
 					</td>
 				</tr>
 				<?php endif; ?>

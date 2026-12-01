@@ -925,35 +925,72 @@ function fairflock_shop_columns_script() {
 		});
 
 		/*
-		 * Mobile: Ansicht + Sortierung über „Produkte filtern“ (außerhalb Overlay).
-		 * Desktop: Toolbar wieder in den Overlay-Content (linke Filterspalte).
+		 * Toolbar (Ansicht/Sortierung) immer im Overlay-/Filter-Content.
+		 * Mobil: Ergebnisanzahl vor dem „Filter“-Trigger lassen; Desktop: zurück in Toolbar.
 		 */
 		function placeShopToolbar() {
 			document.querySelectorAll(".ff-shop__filters").forEach(function (filters) {
 				var toolbar = filters.querySelector(".ff-shop__toolbar");
 				if (!toolbar) return;
-				var openBtn = filters.querySelector(":scope > .wc-block-product-filters__open-overlay, .wc-block-product-filters__open-overlay");
-				var overlayContent = filters.querySelector(".wc-block-product-filters__overlay-content");
+				toolbar.classList.remove("ff-shop__toolbar--mobile-top");
 
-				if (mobileMq.matches && openBtn && openBtn.parentElement) {
-					if (toolbar.parentElement !== openBtn.parentElement || toolbar.nextElementSibling !== openBtn) {
-						openBtn.parentElement.insertBefore(toolbar, openBtn);
+				var openBtn = filters.querySelector(
+					":scope > .wc-block-product-filters__open-overlay, .wc-block-product-filters__open-overlay"
+				);
+				var overlayContent = filters.querySelector(".wc-block-product-filters__overlay-content");
+				var count =
+					filters.querySelector(
+						".ff-shop__results--mobile-out, .ff-shop__toolbar .woocommerce-result-count, .ff-shop__toolbar .wp-block-woocommerce-product-results-count, .ff-shop__toolbar .wc-block-product-results-count"
+					) ||
+					toolbar.querySelector(
+						".woocommerce-result-count, .wp-block-woocommerce-product-results-count, .wc-block-product-results-count"
+					);
+
+				if (mobileMq.matches && count && openBtn && openBtn.parentElement) {
+					if (count.parentElement !== openBtn.parentElement || count.nextElementSibling !== openBtn) {
+						openBtn.parentElement.insertBefore(count, openBtn);
 					}
-					toolbar.classList.add("ff-shop__toolbar--mobile-top");
-					return;
+					count.classList.add("ff-shop__results--mobile-out");
+				} else if (count && !toolbar.contains(count)) {
+					count.classList.remove("ff-shop__results--mobile-out");
+					toolbar.insertBefore(count, toolbar.firstChild);
 				}
 
-				toolbar.classList.remove("ff-shop__toolbar--mobile-top");
-				var desktopHost = overlayContent || filters;
-				if (toolbar.parentElement !== desktopHost) {
-					desktopHost.insertBefore(toolbar, desktopHost.firstChild);
+				var host = overlayContent || filters;
+				if (toolbar.parentElement !== host) {
+					host.insertBefore(toolbar, host.firstChild);
 				}
 			});
 		}
 
+		function labelFilterTrigger() {
+			var label = <?php echo wp_json_encode( __( 'Filter', 'fairflock' ) ); ?>;
+			document.querySelectorAll(".ff-shop .wc-block-product-filters__open-overlay").forEach(function (btn) {
+				btn.setAttribute("aria-label", label);
+				var textEl = null;
+				btn.querySelectorAll("span").forEach(function (span) {
+					if (span.closest("svg")) return;
+					if (span.children.length && span.querySelector("svg")) return;
+					textEl = span;
+				});
+				if (textEl) {
+					textEl.textContent = label;
+					return;
+				}
+				Array.prototype.forEach.call(btn.childNodes, function (node) {
+					if (node.nodeType === 3 && node.textContent.trim()) {
+						node.textContent = " " + label + " ";
+					}
+				});
+			});
+		}
+
 		placeShopToolbar();
+		labelFilterTrigger();
 		window.setTimeout(placeShopToolbar, 50);
+		window.setTimeout(labelFilterTrigger, 50);
 		window.setTimeout(placeShopToolbar, 250);
+		window.setTimeout(labelFilterTrigger, 250);
 		if (typeof mobileMq.addEventListener === "function") {
 			mobileMq.addEventListener("change", placeShopToolbar);
 		} else if (typeof mobileMq.addListener === "function") {
@@ -1006,6 +1043,7 @@ function fairflock_shop_columns_script() {
 				});
 			});
 			placeShopToolbar();
+			labelFilterTrigger();
 		}
 
 		enhanceFilterDrawer();

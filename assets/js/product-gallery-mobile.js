@@ -284,12 +284,69 @@
 		delete gallery.dataset.ffPeekReady;
 	}
 
+	/** Desktop Pegador: all images in a 2-column collage (original aspect). */
+	function buildCollage(gallery) {
+		if (gallery.dataset.ffCollageReady === "1") return;
+		if (gallery.closest && gallery.closest("[data-ff-collage-root]")) return;
+
+		var images = collectSources(gallery);
+		if (!images.length) return;
+
+		gallery.dataset.ffCollageReady = "1";
+		gallery.classList.add("ff-product-collage");
+
+		var root = document.createElement("div");
+		root.className = "ff-product-collage__root";
+		root.setAttribute("data-ff-collage-root", "");
+
+		images.forEach(function (img, i) {
+			var fig = document.createElement("figure");
+			fig.className =
+				"ff-product-collage__item" + (img.ki ? " ff-has-ki-bild" : "");
+			if (img.ki) {
+				if (typeof window.fairflockEnsureKiBildTag === "function") {
+					window.fairflockEnsureKiBildTag(fig);
+				} else {
+					fig.insertAdjacentHTML(
+						"afterbegin",
+						'<span class="ff-ki-bild-tag">KI-Bild</span>'
+					);
+				}
+			}
+			var el = document.createElement("img");
+			el.src = img.src;
+			el.alt = img.alt;
+			el.loading = i < 2 ? "eager" : "lazy";
+			el.decoding = "async";
+			if (img.ki) {
+				el.setAttribute("data-ff-ki-bild", "1");
+				el.className = "ff-ki-bild-img";
+			}
+			fig.appendChild(el);
+			root.appendChild(fig);
+		});
+
+		gallery.insertBefore(root, gallery.firstChild);
+	}
+
+	function destroyCollage(gallery) {
+		var root = gallery.querySelector("[data-ff-collage-root]");
+		if (root) root.remove();
+		gallery.classList.remove("ff-product-collage");
+		delete gallery.dataset.ffCollageReady;
+	}
+
 	function sync() {
 		var galleries = findGalleries();
 		var mobile = window.matchMedia(MQ).matches;
 		galleries.forEach(function (gallery) {
-			if (mobile) build(gallery);
-			else destroy(gallery);
+			if (mobile) {
+				destroyCollage(gallery);
+				build(gallery);
+			} else {
+				destroy(gallery);
+				buildCollage(gallery);
+			}
 		});
 	}
 

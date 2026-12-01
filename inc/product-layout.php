@@ -418,26 +418,80 @@ function fairflock_product_layout_after_price( $content, $block ) {
 		return $content;
 	}
 
+	/* Pegador: Facts sitzen unter dem ATC, nicht unter dem Preis. */
 	$wrap  = '<div class="ff-product-buy__price-row">';
 	$wrap .= $content;
 	$wrap .= fairflock_product_tax_note_markup();
 	$wrap .= '</div>';
-	$wrap .= fairflock_product_facts_markup( $product );
 
 	return $wrap;
 }
 add_filter( 'render_block', 'fairflock_product_layout_after_price', 14, 2 );
 
 /**
- * After product title (info column): description, infos, accordion stack.
+ * After add-to-cart form: facts, Produktdetails accordion, size/excerpt stack.
  *
- * Größentabelle + „Weitere Informationen“ live in the middle Amazon column.
+ * @since 0.9.685
+ *
+ * @param string $content Rendered HTML.
+ * @param array  $block   Block.
+ * @return string
+ */
+function fairflock_product_layout_after_add_to_cart( $content, $block ) {
+	$name = $block['blockName'] ?? '';
+	if ( 'woocommerce/add-to-cart-form' !== $name ) {
+		return $content;
+	}
+	if ( ! is_singular( 'product' ) || ! function_exists( 'wc_get_product' ) ) {
+		return $content;
+	}
+	if ( str_contains( $content, 'ff-product-buy__after-cart' ) ) {
+		return $content;
+	}
+
+	$product = wc_get_product( get_the_ID() );
+	if ( ! $product instanceof WC_Product ) {
+		return $content;
+	}
+
+	$parts = '';
+	$facts = fairflock_product_facts_markup( $product );
+	if ( $facts ) {
+		$parts .= $facts;
+	}
+
+	$desc = fairflock_product_description_markup( $product );
+	if ( $desc ) {
+		$parts .= '<details class="ff-product-excerpt-acc ff-product-buy__details-acc">'
+			. '<summary class="ff-product-excerpt-acc__summary">'
+			. '<span class="ff-product-excerpt-acc__title">' . esc_html__( 'Produktdetails', 'fairflock' ) . '</span>'
+			. '<span class="ff-product-excerpt-acc__icon" aria-hidden="true"></span>'
+			. '</summary>'
+			. '<div class="ff-product-excerpt-acc__clip"><div class="ff-product-excerpt-acc__clip-inner">'
+			. '<div class="ff-product-excerpt-acc__body">' . $desc . '</div>'
+			. '</div></div></details>';
+	}
+
+	$stack = fairflock_product_acc_stack_markup( $product );
+	if ( $stack ) {
+		$parts .= $stack;
+	}
+
+	if ( '' === $parts ) {
+		return $content;
+	}
+
+	return $content . '<div class="ff-product-buy__after-cart">' . $parts . '</div>';
+}
+add_filter( 'render_block', 'fairflock_product_layout_after_add_to_cart', 26, 2 );
+
+/**
+ * After product title (buy column): compact Produktinfos tip only.
+ *
+ * Description + accordion stack sit below ATC (Pegador order).
  *
  * @since 0.9.305
- * @since 0.9.314 Moved from before add-to-cart into the middle info column.
- * @since 0.9.315 Short description moves to a card under the hero.
- * @since 0.9.342 Size table above the excerpt accordion.
- * @since 0.9.354 Accordion stack in the middle info column (not under the hero).
+ * @since 0.9.685 Pegador: title stays lean; details move under ATC.
  *
  * @param string $content Rendered HTML.
  * @param array  $block   Block.
@@ -459,7 +513,7 @@ function fairflock_product_layout_after_title( $content, $block ) {
 	if ( $ns && false === strpos( $ns, 'product-title' ) && false === strpos( $ns, 'product-query/product-title' ) ) {
 		return $content;
 	}
-	if ( str_contains( $content, 'ff-product-buy__copy' ) || str_contains( $content, 'ff-product-buy__description' ) || str_contains( $content, 'ff-product-infos' ) ) {
+	if ( str_contains( $content, 'ff-product-infos' ) ) {
 		return $content;
 	}
 
@@ -468,13 +522,12 @@ function fairflock_product_layout_after_title( $content, $block ) {
 		return $content;
 	}
 
-	$after  = '<div class="ff-product-buy__copy">';
-	$after .= fairflock_product_description_markup( $product );
-	$after .= fairflock_product_infos_markup( $product );
-	$after .= '</div>';
-	$after .= fairflock_product_acc_stack_markup( $product );
+	$infos = fairflock_product_infos_markup( $product );
+	if ( '' === $infos ) {
+		return $content;
+	}
 
-	return $content . $after;
+	return $content . '<div class="ff-product-buy__copy">' . $infos . '</div>';
 }
 add_filter( 'render_block', 'fairflock_product_layout_after_title', 12, 2 );
 
@@ -610,12 +663,12 @@ function fairflock_dom_is_buy_piece( $el ) {
 }
 
 /**
- * Enforce Amazon 3-column hero: Galerie | Info | Kauf-Sidebar.
+ * Enforce Pegador 2-column hero: Galerie (~68%) | sticky Buy (~32%).
  *
- * Customized DB templates often keep the old 2-column layout. Restructure at
- * render time so theme file updates still apply without wiping Site Editor edits.
+ * Merges a legacy middle info column into the buy column and drops extras.
  *
  * @since 0.9.337
+ * @since 0.9.685 Amazon 3-col → Pegador 2-col.
  *
  * @param string $content Rendered HTML.
  * @param array  $block   Block data.
@@ -662,7 +715,6 @@ function fairflock_product_layout_enforce_amazon_hero( $content, $block ) {
 		}
 	}
 	if ( ! $columns instanceof DOMElement ) {
-		// Content may be the columns element itself without an outer wrapper match.
 		foreach ( $root->childNodes as $child ) {
 			if ( $child instanceof DOMElement ) {
 				$columns = $child;
@@ -678,7 +730,7 @@ function fairflock_product_layout_enforce_amazon_hero( $content, $block ) {
 	fairflock_dom_ensure_class( $columns, 'alignwide' );
 
 	$cols = fairflock_dom_column_children( $columns );
-	if ( count( $cols ) < 2 ) {
+	if ( count( $cols ) < 1 ) {
 		return $content;
 	}
 
@@ -706,87 +758,61 @@ function fairflock_product_layout_enforce_amazon_hero( $content, $block ) {
 	if ( ! $gallery ) {
 		$gallery = $cols[0];
 	}
-	if ( ! $info ) {
+	if ( ! $buy ) {
 		foreach ( $cols as $col ) {
-			if ( $col !== $gallery && $col !== $buy ) {
-				$info = $col;
+			if ( $col !== $gallery && $col !== $info ) {
+				$buy = $col;
 				break;
 			}
 		}
 	}
-	// Old 2-column templates: one summary column holds title + buy — split it.
-	if ( ! $info && $buy && $buy !== $gallery ) {
-		$info = $buy;
-		$buy  = null;
+	if ( ! $buy && $info && $info !== $gallery ) {
+		$buy  = $info;
+		$info = null;
 	}
-	if ( ! $info ) {
+	if ( ! $buy ) {
 		return $content;
 	}
 
 	fairflock_dom_ensure_class( $gallery, 'ff-product__gallery' );
-	fairflock_dom_ensure_class( $info, 'ff-product__info' );
+	fairflock_dom_ensure_class( $buy, 'ff-product__buy' );
+	fairflock_dom_ensure_class( $buy, 'ff-product__summary' );
 
-	// Info must not keep buy-card classes after a 2-column split.
-	$info_class = preg_split( '/\s+/', trim( (string) $info->getAttribute( 'class' ) ) );
-	$info_class = is_array( $info_class ) ? array_values( array_filter( $info_class ) ) : array();
-	$info_class = array_values(
-		array_diff(
-			$info_class,
-			array( 'ff-product__buy', 'ff-product__summary' )
-		)
-	);
-	if ( ! in_array( 'ff-product__info', $info_class, true ) ) {
-		$info_class[] = 'ff-product__info';
-	}
-	$info->setAttribute( 'class', implode( ' ', $info_class ) );
-
-	$move = array();
-	foreach ( iterator_to_array( $info->childNodes ) as $child ) {
-		if ( $child instanceof DOMElement && fairflock_dom_is_buy_piece( $child ) ) {
-			$move[] = $child;
-		}
-	}
-	if ( empty( $move ) ) {
+	/* Legacy middle info column → prepend into buy (title first). */
+	if ( $info instanceof DOMElement && $info !== $buy && $info !== $gallery ) {
+		$nodes = array();
 		foreach ( iterator_to_array( $info->childNodes ) as $child ) {
-			if ( ! $child instanceof DOMElement ) {
-				continue;
+			$nodes[] = $child;
+		}
+		$first = $buy->firstChild;
+		foreach ( $nodes as $node ) {
+			if ( $first ) {
+				$buy->insertBefore( $node, $first );
+			} else {
+				$buy->appendChild( $node );
 			}
-			foreach ( iterator_to_array( $child->childNodes ) as $grand ) {
-				if ( $grand instanceof DOMElement && fairflock_dom_is_buy_piece( $grand ) ) {
-					$move[] = $grand;
-				}
-			}
+		}
+		if ( $info->parentNode ) {
+			$info->parentNode->removeChild( $info );
 		}
 	}
 
-	$buy_ok = $buy && $buy !== $info && $buy !== $gallery;
-	if ( ! $buy_ok && ! empty( $move ) ) {
-		$buy = $document->createElement( 'div' );
-		$buy->setAttribute( 'class', 'wp-block-column ff-product__buy ff-product__summary' );
-		$columns->appendChild( $buy );
-		$buy_ok = true;
-	}
-
-	if ( $buy_ok && $buy instanceof DOMElement ) {
-		fairflock_dom_ensure_class( $buy, 'ff-product__buy' );
-		fairflock_dom_ensure_class( $buy, 'ff-product__summary' );
-		foreach ( $move as $node ) {
-			$buy->appendChild( $node );
+	/* Drop any leftover columns that are neither gallery nor buy. */
+	foreach ( fairflock_dom_column_children( $columns ) as $col ) {
+		if ( $col !== $gallery && $col !== $buy && $col->parentNode ) {
+			/* Move stray title/price into buy before removing. */
+			foreach ( iterator_to_array( $col->childNodes ) as $child ) {
+				$buy->appendChild( $child );
+			}
+			$col->parentNode->removeChild( $col );
 		}
-		$buy->setAttribute( 'style', 'flex-basis:25%' );
 	}
 
-	$gallery->setAttribute( 'style', 'flex-basis:40%' );
-	$info->setAttribute( 'style', 'flex-basis:35%' );
+	$gallery->setAttribute( 'style', 'flex-basis:68%' );
+	$buy->setAttribute( 'style', 'flex-basis:32%' );
 
-	// Re-order: gallery, info, buy.
-	$order = array( $gallery, $info );
-	if ( $buy_ok && $buy instanceof DOMElement ) {
-		$order[] = $buy;
-	}
-	foreach ( $order as $ordered ) {
-		$columns->appendChild( $ordered );
-	}
+	$columns->appendChild( $gallery );
+	$columns->appendChild( $buy );
 
 	$inner = '';
 	foreach ( $root->childNodes as $child ) {

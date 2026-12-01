@@ -437,9 +437,23 @@
 			return Math.min(i * m.step, m.maxShift);
 		}
 
+		function isDesktopGallery() {
+			return (
+				typeof window.matchMedia === "function" &&
+				window.matchMedia("(min-width: 782px)").matches
+			);
+		}
+
 		function applyGalleryShift(shiftPct, animate) {
 			var track = bodyEl.querySelector("[data-ff-gallery-track]");
 			if (!track) return;
+			/* Desktop: 2-Spalten-Grid — kein Peek-Track-Transform */
+			if (isDesktopGallery()) {
+				track.style.removeProperty("transform");
+				track.style.removeProperty("transition");
+				track.style.removeProperty("width");
+				return;
+			}
 			if (animate) {
 				track.style.removeProperty("transition");
 			} else {
@@ -921,7 +935,6 @@
 				(!hasOptions || canChooseHere) && personalization.enabled && personalization.markup
 					? personalization.markup
 					: "";
-			var startsCollapsed = personalization.enabled && !!personalizationHtml;
 
 			var optionsNote =
 				hasOptions && !canChooseHere
@@ -968,11 +981,16 @@
 				"</h2>" +
 				"</div>";
 
-			var priceFactsHtml =
-				'<div class="ff-product-modal__head">' +
-				renderPriceBlock(p) +
-				renderFacts(p) +
-				"</div>";
+			/* Mobil: Personalisierung erst nach „Konfigurieren“. Desktop: Pegador – alles offen. */
+			var isMobileModal =
+				typeof window.matchMedia === "function" &&
+				window.matchMedia("(max-width: 781px)").matches;
+			var startsCollapsed =
+				isMobileModal && personalization.enabled && !!personalizationHtml;
+
+			var priceHtml =
+				'<div class="ff-product-modal__head">' + renderPriceBlock(p) + "</div>";
+			var factsHtml = renderFacts(p);
 
 			var detailsHtml =
 				'<div class="ff-product-modal__details-below">' +
@@ -996,7 +1014,7 @@
 				renderGallery(images) +
 				'<div class="ff-product-modal__copy">' +
 				'<div class="ff-product-modal__scroll">' +
-				priceFactsHtml +
+				priceHtml +
 				"</div>" +
 				'<div class="ff-product-modal__actions' +
 				(startsCollapsed ? " is-collapsed" : "") +
@@ -1033,6 +1051,9 @@
 					? '<button type="button" class="ff-product-modal__configure" data-ff-configure>Konfigurieren</button>'
 					: "") +
 				"</div>" +
+				(factsHtml
+					? '<div class="ff-product-modal__facts-wrap">' + factsHtml + "</div>"
+					: "") +
 				fullLink +
 				detailsHtml +
 				"</div></div>";

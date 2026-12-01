@@ -2,12 +2,23 @@
  * Shop category filter: hierarchical tree (indent + collapse) on WC checkbox lists.
  *
  * WooCommerce SSR-renders only the first 15 options and hides the rest behind
- * “Show more”. We expand that list and keep every branch open by default.
+ * “Show more”. After client navigations, item context often loses depth/parent —
+ * we rebuild hierarchy from the taxonomy items array + a localized term map.
  */
 (function () {
 	var ROOT = ".ff-shop__cat-tree, .ff-shop__filter-cats .wc-block-product-filter-checkbox-list";
+	var scanTimer = 0;
+
+	function catalog() {
+		return window.ffShopCatTree && typeof window.ffShopCatTree === "object"
+			? window.ffShopCatTree
+			: { parents: {}, slugs: {} };
+	}
 
 	function parseContext(el) {
+		if (!el || !el.getAttribute) {
+			return null;
+		}
 		var raw = el.getAttribute("data-wp-context");
 		if (!raw) {
 			return null;
@@ -17,6 +28,132 @@
 		} catch (e) {
 			return null;
 		}
+	}
+
+	function depthFromParents(termId, parents) {
+		var depth = 0;
+		var id = Number(termId) || 0;
+		var seen = {};
+		while (id && parents[String(id)] && !seen[id]) {
+			seen[id] = true;
+			id = Number(parents[String(id)]) || 0;
+			if (!id) {
+				break;
+			}
+			depth += 1;
+			if (depth > 12) {
+				break;
+			}
+		}
+		return depth;
+	}
+
+	/**
+	 * Index of termId/value → {termId,parent,depth} from taxonomy block context.
+	 */
+	function itemsIndex(root) {
+		var byTerm = {};
+		var byValue = {};
+		var host =
+			root.closest(".ff-shop__filter-cats, .wp-block-woocommerce-product-filter-taxonomy, [data-taxonomy='product_cat']") ||
+			root.parentElement;
+		var ctx = null;
+		var el = host;
+		var hops = 0;
+		while (el && hops < 6) {
+			ctx = parseContext(el);
+			if (ctx && Array.isArray(ctx.items) && ctx.items.length) {
+				break;
+			}
+			ctx = null;
+			el = el.parentElement;
+			hops += 1;
+		}
+		if (ctx && Array.isArray(ctx.items)) {
+			ctx.items.forEach(function (item) {
+				if (!item || typeof item !== "object") {
+					return;
+				}
+				var termId = item.termId ? Number(item.termId) : 0;
+				var parent = item.parent ? Number(item.parent) : 0;
+				var depth =
+					item.depth !== undefined && item.depth !== null && item.depth !== ""
+						? Number(item.depth)
+						: NaN;
+				var value = item.value ? String(item.value) : "";
+				var row = { termId: termId, parent: parent, depth: depth, value: value };
+				if (termId) {
+					byTerm[termId] = row;
+				}
+				if (value) {
+					byValue[value] = row;
+				}
+			});
+		}
+		return { byTerm: byTerm, byValue: byValue };
+	}
+
+	function resolveItemMeta(el, index) {
+		var cat = catalog();
+		var parents = cat.parents || {};
+		var slugs = cat.slugs || {};
+		var ctx = parseContext(el);
+		var item = ctx && ctx.item ? ctx.item : null;
+		var termId = 0;
+		var parent = 0;
+		var depth = NaN;
+		var value = "";
+
+		if (item) {
+			termId = item.termId ? Number(item.termId) : 0;
+			parent = item.parent ? Number(item.parent) : 0;
+			value = item.value ? String(item.value) : "";
+			if (item.depth !== undefined && item.depth !== null && item.depth !== "") {
+				depth = Number(item.depth);
+			}
+		}
+
+		if (!termId) {
+			termId = Number(el.getAttribute("data-ff-term-id") || 0);
+		}
+		if (!value) {
+			var input = el.querySelector("input[type='checkbox'][value], input[value]");
+			if (input && input.value) {
+				value = String(input.value);
+			}
+		}
+		if (!termId && value && slugs[value]) {
+			termId = Number(slugs[value]) || 0;
+		}
+
+		var fromIndex =
+			(termId && index.byTerm[termId]) || (value && index.byValue[value]) || null;
+		if (fromIndex) {
+			if (!termId && fromIndex.termId) {
+				termId = fromIndex.termId;
+			}
+			if (!parent && fromIndex.parent) {
+				parent = fromIndex.parent;
+			}
+			if (!Number.isFinite(depth) && Number.isFinite(fromIndex.depth)) {
+				depth = fromIndex.depth;
+			}
+			if (!value && fromIndex.value) {
+				value = fromIndex.value;
+			}
+		}
+
+		if (!parent && termId && parents[String(termId)] !== undefined) {
+			parent = Number(parents[String(termId)]) || 0;
+		}
+		if (!Number.isFinite(depth) || depth < 0) {
+			depth = termId ? depthFromParents(termId, parents) : Number(el.getAttribute("data-ff-depth") || 0);
+		}
+		if (!Number.isFinite(depth) || depth < 0) {
+			depth = 0;
+		}
+
+		return { termId: termId, parent: parent, depth: depth, value: value };
 	}
 
 	/**
@@ -37,11 +174,6 @@
 			}
 		}
 
-		/*
-		 * WC SSR-paints only 15 items. Clicking “Show more” runs actions.showAll
-		 * (isExpanded=true) so the each-template adds the rest. Do not pre-set
-		 * isExpanded in markup — that hides the button without painting overflow.
-		 */
 		var btn = root.querySelector(
 			".wc-block-product-filter-checkbox-list__show-more-button, button.wc-block-product-filter-checkbox-list__show-more"
 		);
@@ -83,7 +215,6 @@
 				btn.getAttribute("aria-hidden") === "true") &&
 			itemCount > 15;
 		if (!btn && itemCount > 0) {
-			/* No overflow control — list was already complete. */
 			expanded = true;
 		}
 		if (expanded) {
@@ -95,26 +226,11 @@
 		}
 	}
 
-	function paintItem(el) {
-		var ctx = parseContext(el);
-		var item = ctx && ctx.item ? ctx.item : null;
-		var depth = 0;
-		var termId = 0;
-		var parent = 0;
-
-		if (item) {
-			depth = item.depth ? Number(item.depth) : 0;
-			termId = item.termId ? Number(item.termId) : 0;
-			parent = item.parent ? Number(item.parent) : 0;
-		} else {
-			depth = Number(el.getAttribute("data-ff-depth") || 0);
-			termId = Number(el.getAttribute("data-ff-term-id") || 0);
-			parent = Number(el.getAttribute("data-ff-parent") || 0);
-		}
-
-		if (!Number.isFinite(depth) || depth < 0) {
-			depth = 0;
-		}
+	function paintItem(el, index) {
+		var meta = resolveItemMeta(el, index);
+		var depth = meta.depth;
+		var termId = meta.termId;
+		var parent = meta.parent;
 
 		el.classList.add("ff-shop__cat-tree-item");
 		el.style.setProperty("--ff-cat-depth", String(depth));
@@ -129,9 +245,13 @@
 		el.setAttribute("data-ff-depth", String(depth));
 		if (termId) {
 			el.setAttribute("data-ff-term-id", String(termId));
+		} else {
+			el.removeAttribute("data-ff-term-id");
 		}
 		if (parent) {
 			el.setAttribute("data-ff-parent", String(parent));
+		} else {
+			el.removeAttribute("data-ff-parent");
 		}
 	}
 
@@ -146,8 +266,6 @@
 
 	function setBranchCollapsed(root, termId, collapsed) {
 		childItems(root, termId).forEach(function (child) {
-			/* Prefer class over [hidden]: WC Interactivity binds hidden, and
-			 * our flex display would ignore the UA [hidden] rule anyway. */
 			child.classList.toggle("is-ff-cat-collapsed", collapsed);
 			child.setAttribute("aria-hidden", collapsed ? "true" : "false");
 			var childId = Number(child.getAttribute("data-ff-term-id") || 0);
@@ -200,7 +318,6 @@
 				setBranchCollapsed(root, termId, open);
 			});
 		} else if (btn.getAttribute("aria-expanded") !== "false") {
-			/* Keep branches open when the list re-hydrates. */
 			btn.setAttribute("aria-expanded", "true");
 			el.classList.remove("is-ff-cat-branch-closed");
 			setBranchCollapsed(root, termId, false);
@@ -208,17 +325,21 @@
 	}
 
 	function enhance(root) {
-		if (!root || root.getAttribute("data-ff-cat-tree") === "1") {
-			/* Still re-paint after WC interactivity updates. */
-		} else {
+		if (!root) {
+			return;
+		}
+		if (root.getAttribute("data-ff-cat-tree") !== "1") {
 			root.classList.add("ff-shop__cat-tree");
 			root.setAttribute("data-ff-cat-tree", "1");
 		}
 
 		forceShowAllItems(root);
 
+		var index = itemsIndex(root);
 		var items = root.querySelectorAll(".wc-block-product-filter-checkbox-list__item");
-		Array.prototype.forEach.call(items, paintItem);
+		Array.prototype.forEach.call(items, function (el) {
+			paintItem(el, index);
+		});
 		Array.prototype.forEach.call(root.querySelectorAll(".ff-shop__cat-tree-item"), function (el) {
 			ensureToggle(root, el);
 		});
@@ -227,6 +348,13 @@
 	function scan(scope) {
 		var roots = (scope || document).querySelectorAll(ROOT);
 		Array.prototype.forEach.call(roots, enhance);
+	}
+
+	function scheduleScan() {
+		window.clearTimeout(scanTimer);
+		scanTimer = window.setTimeout(function () {
+			scan();
+		}, 50);
 	}
 
 	function ready(fn) {
@@ -239,27 +367,48 @@
 
 	ready(function () {
 		scan();
-		/* WC Interactivity hydrates after DOMContentLoaded — retry briefly. */
 		var tries = 0;
 		var timer = window.setInterval(function () {
 			tries += 1;
 			scan();
-			if (tries >= 20) {
+			if (tries >= 24) {
 				window.clearInterval(timer);
 			}
 		}, 150);
 
-		var observer = new MutationObserver(function (mutations) {
-			var needs = false;
-			mutations.forEach(function (m) {
-				if (m.addedNodes && m.addedNodes.length) {
-					needs = true;
-				}
+		if (typeof MutationObserver !== "undefined") {
+			var observer = new MutationObserver(function () {
+				scheduleScan();
 			});
-			if (needs) {
-				scan();
-			}
-		});
-		observer.observe(document.body, { childList: true, subtree: true });
+			observer.observe(document.body, {
+				childList: true,
+				subtree: true,
+				attributes: true,
+				attributeFilter: ["data-wp-context", "hidden", "class"],
+			});
+		}
+
+		/* WC Blocks / Interactivity client navigations */
+		window.addEventListener("popstate", scheduleScan);
+		window.addEventListener("pageshow", scheduleScan);
+		document.addEventListener(
+			"click",
+			function (e) {
+				var t = e.target;
+				if (!t || !t.closest) {
+					return;
+				}
+				if (
+					t.closest(
+						".wc-block-product-filter-checkbox-list__label, .wc-block-product-filters__apply, .wc-block-product-filter-clear-button, a[href]"
+					)
+				) {
+					window.setTimeout(scheduleScan, 100);
+					window.setTimeout(scheduleScan, 400);
+					window.setTimeout(scheduleScan, 1000);
+				}
+			},
+			true
+		);
 	});
 })();

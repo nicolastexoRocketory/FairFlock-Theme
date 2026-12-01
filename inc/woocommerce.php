@@ -863,14 +863,12 @@ function fairflock_shop_columns_control( $content, $block ) {
 		);
 	}
 
-	$icon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="4.5" height="16" rx="1" fill="currentColor"/><rect x="9.75" y="4" width="4.5" height="16" rx="1" fill="currentColor"/><rect x="16.5" y="4" width="4.5" height="16" rx="1" fill="currentColor"/></svg>';
-
 	$control  = '<div class="ff-shop-cols">';
-	$control .= '<button type="button" class="ff-shop-cols__btn" aria-expanded="false" aria-haspopup="menu" aria-controls="ff-shop-cols-menu">';
-	$control .= '<span class="ff-shop-cols__icon">' . $icon . '</span>';
+	$control .= '<button type="button" class="ff-shop-cols__btn" aria-expanded="false" aria-controls="ff-shop-cols-menu">';
 	$control .= '<span class="ff-shop-cols__label">' . esc_html__( 'Ansicht', 'fairflock' ) . '</span>';
+	$control .= '<span class="ff-shop-cols__chevron" aria-hidden="true"></span>';
 	$control .= '</button>';
-	$control .= '<div class="ff-shop-cols__menu" id="ff-shop-cols-menu" role="menu" aria-label="' . esc_attr__( 'Produkte pro Zeile', 'fairflock' ) . '" hidden>';
+	$control .= '<div class="ff-shop-cols__menu" id="ff-shop-cols-menu" role="region" aria-label="' . esc_attr__( 'Produkte pro Zeile', 'fairflock' ) . '" hidden>';
 	$control .= $options;
 	$control .= '</div></div>';
 
@@ -1022,14 +1020,9 @@ function fairflock_shop_columns_script() {
 				var option = event.target.closest(".ff-shop-cols__option");
 				if (!option) return;
 				apply(option.getAttribute("data-cols"));
-				btn.setAttribute("aria-expanded", "false");
-				menu.hidden = true;
+				/* Keep accordion open — like category filter sections. */
 				btn.focus();
 			});
-		});
-
-		document.addEventListener("click", function (event) {
-			if (!event.target.closest(".ff-shop-cols")) closeAll();
 		});
 
 		document.addEventListener("keydown", function (event) {

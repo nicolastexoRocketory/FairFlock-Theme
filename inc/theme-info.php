@@ -20,6 +20,42 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.628',
+			'items'   => array(
+				__( 'Shop-Filter: einheitliche Zeilenabstände; doppelter Trennstrich unter Ergebnisanzahl entfernt; leerer Active-Filter ohne Leerraum.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.627',
+			'items'   => array(
+				__( 'Fixed Google-Rating unten links: echtes FairFlock GmbH Listing (4,9 / 155 Bewertungen) mit Link zu Google Maps.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.626',
+			'items'   => array(
+				__( 'Shop-Breadcrumbs dezenter: kleiner, gedämpft, ohne Dauer-Unterstreichung.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.625',
+			'items'   => array(
+				__( 'Shop-Filter Toolbar: Ansicht als Akkordeon; Spalten/Sortierung flach ohne Markenfarbe und Nested-Cards.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.624',
+			'items'   => array(
+				__( 'Shop-Kategoriebaum: Hierarchie/Toggle nach Client-Navigation wiederherstellen (Term-Map + Re-Scan).', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.623',
+			'items'   => array(
+				__( 'Shop-Filter: „Filter zurücksetzen“ als neutraler Textlink; Abstand zu aktiven Chips bereinigt.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.622',
 			'items'   => array(
 				__( 'Shop mobil Filter-Drawer: Schließen-X oben rechts; unten nur Textlink „Filter anwenden“.', 'fairflock' ),

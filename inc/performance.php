@@ -285,6 +285,38 @@ function fairflock_enqueue_frontend_assets() {
 				'in_footer' => true,
 			)
 		);
+
+		/*
+		 * Parent/slug map so the tree can rebuild hierarchy after WC client
+		 * navigations strip depth from checkbox-list item context.
+		 */
+		$parents = array();
+		$slugs   = array();
+		if ( taxonomy_exists( 'product_cat' ) ) {
+			$terms = get_terms(
+				array(
+					'taxonomy'   => 'product_cat',
+					'hide_empty' => false,
+				)
+			);
+			if ( is_array( $terms ) ) {
+				foreach ( $terms as $term ) {
+					if ( ! $term instanceof WP_Term ) {
+						continue;
+					}
+					$parents[ (string) (int) $term->term_id ] = (int) $term->parent;
+					$slugs[ (string) $term->slug ]            = (int) $term->term_id;
+				}
+			}
+		}
+		wp_localize_script(
+			'fairflock-shop-category-tree',
+			'ffShopCatTree',
+			array(
+				'parents' => $parents,
+				'slugs'   => $slugs,
+			)
+		);
 	}
 
 	wp_enqueue_script(

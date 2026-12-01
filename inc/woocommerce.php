@@ -929,36 +929,34 @@ function fairflock_shop_columns_script() {
 		});
 
 		/*
-		 * „Schließen“ im Filter-PopUp. No MutationObserver / body-portal:
-		 * observing WC Interactivity subtree + moving the root caused an
-		 * infinite mutation loop that froze shop / category pages.
-		 * Overlay stacking is handled in CSS (fixed + high z-index).
+		 * Mobile filter drawer: keep WC close (X) in the header; label the
+		 * footer apply control as a text link. No MutationObserver / portal.
 		 */
-		function enhanceFilterClose() {
+		function enhanceFilterDrawer() {
 			document.querySelectorAll(".wc-block-product-filters").forEach(function (root) {
-				var footer = root.querySelector(".wc-block-product-filters__overlay-footer");
-				if (!footer || footer.querySelector(".ff-shop-filter-close")) return;
-				var nativeClose = root.querySelector(".wc-block-product-filters__close-overlay");
-				var closeBtn = document.createElement("button");
-				closeBtn.type = "button";
-				closeBtn.className = "ff-shop-filter-close";
-				closeBtn.textContent = <?php echo wp_json_encode( __( 'Schließen', 'fairflock' ) ); ?>;
-				closeBtn.addEventListener("click", function () {
-					if (nativeClose) nativeClose.click();
+				var apply = root.querySelector(".wc-block-product-filters__apply");
+				if (!apply) return;
+				var label = apply.querySelector("span") || apply;
+				var text = <?php echo wp_json_encode( __( 'Filter anwenden', 'fairflock' ) ); ?>;
+				if (label.textContent !== text) {
+					label.textContent = text;
+				}
+				/* Legacy footer “Schließen” from older theme builds. */
+				root.querySelectorAll(".ff-shop-filter-close").forEach(function (el) {
+					el.remove();
 				});
-				footer.insertBefore(closeBtn, footer.firstChild);
 			});
 		}
 
-		enhanceFilterClose();
+		enhanceFilterDrawer();
 		document.addEventListener(
 			"click",
 			function (e) {
 				var t = e.target;
 				if (!t || !t.closest) return;
 				if (!t.closest(".wc-block-product-filters__open-overlay")) return;
-				window.setTimeout(enhanceFilterClose, 0);
-				window.setTimeout(enhanceFilterClose, 120);
+				window.setTimeout(enhanceFilterDrawer, 0);
+				window.setTimeout(enhanceFilterDrawer, 120);
 			},
 			true
 		);

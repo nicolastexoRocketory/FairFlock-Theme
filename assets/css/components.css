@@ -13321,11 +13321,14 @@ a.ff-bento-card,
 	gap: var(--wp--preset--spacing--20, 16px);
 	min-width: 0;
 	width: 100%;
+	max-height: calc(100dvh - var(--ff-header-sticky-top) - 16px);
 	background: transparent !important;
 	box-shadow: none !important;
 	border: 0 !important;
 	padding: 0 !important;
 	align-self: start;
+	/* Sidebar itself doesn't scroll — filters pane below does. */
+	overflow: hidden;
 }
 
 .ff-shop__sidebar .ff-shop__crumbs,
@@ -13368,7 +13371,7 @@ a.ff-bento-card,
 .wp-block-woocommerce-product-filters.ff-shop__filters,
 .ff-shop__filters.is-layout-flex,
 .wp-block-woocommerce-product-filters.ff-shop__filters.is-layout-flex {
-	--wp--style--block-gap: 4px;
+	--wp--style--block-gap: 0px;
 	position: relative;
 	top: auto;
 	z-index: auto;
@@ -13378,13 +13381,19 @@ a.ff-bento-card,
 	border-radius: var(--wp--custom--radius--md, 16px);
 	display: flex;
 	flex-direction: column;
-	gap: 4px !important;
-	row-gap: 4px !important;
+	flex: 1 1 auto;
+	gap: 0 !important;
+	row-gap: 0 !important;
 	box-sizing: border-box;
 	width: 100%;
 	max-width: 100%;
 	min-width: 0;
-	overflow: visible;
+	min-height: 0;
+	/* One outer card; scroll the filter list inside the sticky sidebar. */
+	overflow-x: hidden;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	-webkit-overflow-scrolling: touch;
 }
 
 .ff-shop__filters .ff-shop__filter-group,
@@ -13400,7 +13409,7 @@ a.ff-bento-card,
 	margin: 0 !important;
 	margin-block: 0 !important;
 	padding-block: 0 !important;
-	overflow: hidden;
+	overflow: visible;
 }
 
 /* Akkordeon-Items eng hintereinander */
@@ -13419,15 +13428,20 @@ a.ff-bento-card,
 	font-weight: 400;
 }
 
-/* Filter-Akkordeon: standardmäßig eingeklappt, leichte Umrandung */
+/* Filter-Akkordeon: flach in der Über-Card, nur Trennlinie — keine Nested-Cards */
 .ff-shop__filters .ff-shop__filter-acc {
 	margin: 0;
 	padding: 0;
-	border: 1px solid color-mix(in srgb, var(--wp--preset--color--contrast, #0e1114) 14%, transparent);
-	border-radius: var(--wp--custom--radius--sm, 8px);
-	background: color-mix(in srgb, var(--wp--preset--color--contrast, #0e1114) 2.5%, var(--ff-surface, #fff));
-	/* visible: aufgeklappter Kategoriebaum muss Geschwister nach unten schieben */
+	border: 0;
+	border-radius: 0;
+	background: transparent;
 	overflow: visible;
+}
+
+.ff-shop__filters .ff-shop__filter-group + .ff-shop__filter-group .ff-shop__filter-acc,
+.ff-shop__filters .ff-shop__filter-acc + .ff-shop__filter-acc,
+.ff-shop__filters [class*="wp-block-woocommerce-product-filter-"] + [class*="wp-block-woocommerce-product-filter-"] .ff-shop__filter-acc {
+	border-top: 1px solid color-mix(in srgb, var(--wp--preset--color--contrast, #0e1114) 10%, transparent);
 }
 
 .ff-shop__filters .ff-shop__filter-acc__summary {
@@ -13436,7 +13450,7 @@ a.ff-bento-card,
 	justify-content: space-between;
 	gap: 12px;
 	margin: 0;
-	padding: 10px 12px;
+	padding: 10px 0;
 	list-style: none;
 	cursor: pointer;
 	user-select: none;
@@ -13488,7 +13502,7 @@ a.ff-bento-card,
 }
 
 .ff-shop__filters .ff-shop__filter-acc__body {
-	padding: 0 14px 14px;
+	padding: 0 0 12px;
 	overflow: visible;
 	max-height: none;
 }
@@ -13645,9 +13659,8 @@ body.ff-shape-sharp .ff-shop__filters .wc-block-product-filter-chips__item {
 }
 
 .ff-shop__filters .ff-shop__filter-acc:hover {
-	/* Akkordeon-Rahmen/Hintergrund unverändert lassen */
-	border-color: color-mix(in srgb, var(--wp--preset--color--contrast, #0e1114) 14%, transparent) !important;
-	background: color-mix(in srgb, var(--wp--preset--color--contrast, #0e1114) 2.5%, var(--ff-surface, #fff)) !important;
+	border-color: transparent !important;
+	background: transparent !important;
 }
 
 .ff-shop__filters a:hover,
@@ -14753,6 +14766,8 @@ body.ff-product-hover-zoom .ff-prod-card__hover-img {
 		z-index: auto;
 		gap: 12px;
 		margin: 0 0 1em;
+		max-height: none;
+		overflow: visible;
 	}
 
 	.ff-shop__filters,
@@ -14763,6 +14778,9 @@ body.ff-product-hover-zoom .ff-prod-card__hover-img {
 		background: transparent;
 		gap: 0 !important;
 		margin: 0 !important;
+		flex: none;
+		max-height: none;
+		overflow: visible;
 	}
 
 	/* Ansicht + Sortierung nur im Filter-Overlay, nicht als eigene Leiste */
@@ -14934,10 +14952,42 @@ body.ff-product-hover-zoom .ff-prod-card__hover-img {
 	}
 
 	.ff-shop .wc-block-product-filters__overlay-header {
+		display: flex !important;
+		align-items: center !important;
+		justify-content: flex-end !important;
 		flex: 0 0 auto !important;
-		padding-top: max(0.75em, env(safe-area-inset-top, 0px)) !important;
-		padding-bottom: 0.5em !important;
+		min-height: 48px;
+		padding-top: max(0.5em, env(safe-area-inset-top, 0px)) !important;
+		padding-bottom: 0.25em !important;
 		background: var(--ff-surface, #fff);
+	}
+
+	.ff-shop .wc-block-product-filters__close-overlay {
+		display: inline-flex !important;
+		align-items: center;
+		justify-content: center;
+		width: 44px;
+		height: 44px;
+		margin: 0;
+		padding: 0 !important;
+		border: 0 !important;
+		border-radius: 0;
+		background: transparent !important;
+		box-shadow: none !important;
+		color: var(--wp--preset--color--contrast, #0e1114) !important;
+		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	.ff-shop .wc-block-product-filters__close-overlay span {
+		display: none !important;
+	}
+
+	.ff-shop .wc-block-product-filters__close-overlay svg {
+		display: block;
+		width: 22px;
+		height: 22px;
+		fill: currentColor;
 	}
 
 	.ff-shop .wc-block-product-filters__overlay-content,
@@ -14983,56 +15033,62 @@ body.ff-product-hover-zoom .ff-prod-card__hover-img {
 	.ff-shop .wc-block-product-filters__overlay-footer {
 		display: flex !important;
 		flex-direction: column !important;
-		align-items: stretch !important;
-		gap: 8px;
+		align-items: center !important;
+		justify-content: center !important;
+		gap: 0;
 		flex: 0 0 auto !important;
-		padding-top: 1em !important;
-		padding-bottom: calc(1em + env(safe-area-inset-bottom, 0px)) !important;
+		padding-top: 0.75em !important;
+		padding-bottom: calc(0.75em + env(safe-area-inset-bottom, 0px)) !important;
 		position: relative !important;
 		bottom: auto;
 		background: var(--ff-surface, #fff);
 		border-top: 1px solid color-mix(in srgb, var(--wp--preset--color--contrast, #0e1114) 10%, transparent);
-		box-shadow: 0 -8px 24px rgba(14, 17, 20, 0.06);
+		box-shadow: none;
 	}
 
+	/* Legacy footer close — replaced by header X */
 	.ff-shop .ff-shop-filter-close {
-		display: block;
-		width: 100%;
-		margin: 0;
-		padding: 12px 8px;
-		border: 0;
-		border-radius: 0;
-		background: transparent;
-		box-shadow: none;
-		font: inherit;
-		font-size: 1rem;
-		font-weight: 700;
-		line-height: 1.3;
-		text-align: center;
-		text-decoration: underline;
-		text-underline-offset: 3px;
-		color: var(--wp--preset--color--contrast, #0e1114);
+		display: none !important;
+	}
+
+	/* „Filter anwenden“ as text link, not a filled button */
+	.ff-shop .wc-block-product-filters__apply,
+	.ff-shop .wc-block-product-filters__overlay-footer .wp-block-button,
+	.ff-shop .wc-block-product-filters__overlay-footer .wp-block-button__link {
+		display: inline !important;
+		width: auto !important;
+		max-width: 100% !important;
+		margin: 0 !important;
+		padding: 8px 4px !important;
+		border: 0 !important;
+		border-radius: 0 !important;
+		background: transparent !important;
+		background-color: transparent !important;
+		box-shadow: none !important;
+		box-sizing: border-box !important;
+		font: inherit !important;
+		font-size: 1rem !important;
+		font-weight: 400 !important;
+		line-height: 1.4 !important;
+		text-align: center !important;
+		text-decoration: underline !important;
+		text-underline-offset: 3px !important;
+		color: var(--wp--preset--color--contrast, #0e1114) !important;
 		cursor: pointer;
 		-webkit-tap-highlight-color: transparent;
 	}
 
-	.ff-shop .ff-shop-filter-close:hover,
-	.ff-shop .ff-shop-filter-close:focus-visible {
-		color: inherit;
-		background: transparent;
-		border-color: transparent;
-		font-weight: inherit;
-		text-decoration: underline;
-		text-underline-offset: 3px;
+	.ff-shop .wc-block-product-filters__apply:hover,
+	.ff-shop .wc-block-product-filters__apply:focus-visible,
+	.ff-shop .wc-block-product-filters__overlay-footer .wp-block-button__link:hover,
+	.ff-shop .wc-block-product-filters__overlay-footer .wp-block-button__link:focus-visible {
+		color: inherit !important;
+		background: transparent !important;
+		border: 0 !important;
+		box-shadow: none !important;
+		font-weight: 400 !important;
+		text-decoration: underline !important;
 		outline: none;
-	}
-
-	.ff-shop .wc-block-product-filters__apply,
-	.ff-shop .wc-block-product-filters__overlay-footer .wp-block-button,
-	.ff-shop .wc-block-product-filters__overlay-footer .wp-block-button__link {
-		width: 100% !important;
-		max-width: 100% !important;
-		box-sizing: border-box !important;
 	}
 
 	/* Mobil: nur 1–2 Spalten; Desktop-Werte 3–5 auf 2 klemmen */

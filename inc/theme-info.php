@@ -20,6 +20,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.622',
+			'items'   => array(
+				__( 'Shop mobil Filter-Drawer: Schließen-X oben rechts; unten nur Textlink „Filter anwenden“.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.621',
+			'items'   => array(
+				__( 'Shop-Sidebar: Filter-Liste scrollbar in Sticky-Spalte; eine Über-Card statt Nested-Cards pro Filter.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.620',
 			'items'   => array(
 				__( 'Kategorie-Reihenfolge Roots: Heim WM → Dritte Halbzeit → Kabine → Kollektionen → Bekleidung → Basics.', 'fairflock' ),

@@ -7193,11 +7193,11 @@ span.onsale,
 	margin-top: 4px;
 }
 
-/* Einheitlicher Akkordeon-Stack: Größentabelle + Weitere Informationen */
+/* Einheitlicher Akkordeon-Stack: Produktdetails + Größentabelle + Weitere Informationen */
 .ff-product-acc-stack {
 	display: flex;
 	flex-direction: column;
-	gap: 4px;
+	gap: 8px;
 	width: 100%;
 	margin: 12px 0 0;
 	box-sizing: border-box;
@@ -7220,7 +7220,8 @@ span.onsale,
 }
 
 .ff-product-acc-stack > .ff-product-table,
-.ff-product-acc-stack > .ff-product-excerpt-acc {
+.ff-product-acc-stack > .ff-product-excerpt-acc,
+.ff-product-acc-stack > .ff-product-buy__details-acc {
 	margin: 0 !important;
 	width: 100%;
 }
@@ -7588,12 +7589,28 @@ span.onsale,
 .ff-product__buy .ff-product-buy__after-cart > .ff-product-acc-stack,
 .ff-product__buy .ff-product-buy__after-cart > .ff-product-buy__details-acc,
 .ff-product__buy .ff-product-buy__after-cart > .ff-product-excerpt-acc {
-	display: block;
+	display: flex;
+	flex-direction: column;
 	width: 100%;
 	max-width: 100%;
 	align-self: stretch;
 	box-sizing: border-box;
-	margin-top: 6px;
+	margin-top: 8px;
+	margin-bottom: 0;
+	gap: 8px;
+}
+
+.ff-product__buy .ff-product-buy__after-cart > .ff-product-acc-stack > .ff-product-excerpt-acc,
+.ff-product__buy .ff-product-buy__after-cart > .ff-product-acc-stack > .ff-product-buy__details-acc,
+.ff-product__buy .ff-product-buy__after-cart > .ff-product-acc-stack > .ff-product-table {
+	margin: 0 !important;
+}
+
+.ff-product__buy .ff-product-buy__after-cart .ff-product-excerpt-acc__summary,
+.ff-product__buy .ff-product-buy__after-cart .ff-product-table__open.ff-product-acc-row {
+	min-height: 48px;
+	padding: 12px 14px;
+	box-sizing: border-box;
 }
 
 .ff-product__buy .ff-product-buy__price-row {
@@ -7653,20 +7670,21 @@ span.onsale,
 	min-width: 0;
 }
 
-/* Größe + Dein Design: eigene innere Cards (nahezu flach zum Buy-Hintergrund) */
+/* Größe + Dein Design: flach, volle Breite der Buy-Spalte (kein Extra-Inset) */
 .ff-product__buy form.cart table.variations,
 .ff-product__buy form.cart .variations,
 .ff-product__buy form.cart .ff-product-buy__design {
 	box-sizing: border-box;
-	width: 100%;
-	max-width: 100%;
+	width: 100% !important;
+	max-width: 100% !important;
 	min-width: 0;
 	margin: 0 !important;
-	padding: 14px 14px 12px !important;
-	border: 1px solid var(--ff-buy-card-border) !important;
-	border-radius: var(--ff-buy-card-radius) !important;
-	background: var(--ff-buy-card-bg) !important;
-	box-shadow: none;
+	margin-inline: 0 !important;
+	padding: 10px 0 12px !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	box-shadow: none !important;
 }
 
 .ff-product__buy form.cart .variations tr {
@@ -7720,11 +7738,12 @@ span.onsale,
 	max-width: 100%;
 	min-width: 0;
 	margin: 0;
-	padding: 0;
+	padding: 0 !important;
+	padding-inline: 0 !important;
 	border: 0;
 	border-radius: 0;
 	background: transparent;
-	box-shadow: none;
+	box-shadow: none !important;
 	gap: 10px;
 	overflow: visible;
 }
@@ -10529,16 +10548,29 @@ body.is-ff-ptable-open {
 		margin-bottom: 4px;
 	}
 
-	.ff-product__buy .ff-product-buy__after-cart > .ff-product-buy__details-acc,
-	.ff-product__buy .ff-product-buy__after-cart > .ff-product-excerpt-acc,
 	.ff-product__buy .ff-product-buy__after-cart > .ff-product-acc-stack,
-	.ff-product__hero .ff-product-buy__after-cart > .ff-product-buy__details-acc,
-	.ff-product__hero .ff-product-buy__after-cart > .ff-product-excerpt-acc,
 	.ff-product__hero .ff-product-buy__after-cart > .ff-product-acc-stack {
 		width: 100% !important;
 		max-width: 100% !important;
 		align-self: stretch;
 		box-sizing: border-box;
+		gap: 8px;
+	}
+
+	.ff-product__buy form.cart table.variations,
+	.ff-product__buy form.cart .variations,
+	.ff-product__buy form.cart .ff-product-buy__design,
+	.ff-product__hero .ff-product__buy form.cart table.variations,
+	.ff-product__hero .ff-product__buy form.cart .variations {
+		width: 100% !important;
+		max-width: 100% !important;
+		margin-inline: 0 !important;
+		padding-inline: 0 !important;
+	}
+
+	.ff-product__buy .ff-product-buy__actions.ff-product-modal__actions {
+		padding-inline: 0 !important;
+		width: 100% !important;
 	}
 
 	.ff-product__buy .ff-product-buy__meta,

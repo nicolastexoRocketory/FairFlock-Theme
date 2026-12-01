@@ -475,9 +475,11 @@ function fairflock_product_layout_after_add_to_cart( $content, $block ) {
 		$parts .= '<div class="ff-product-buy__meta">' . $meta . '</div>';
 	}
 
+	$acc_items = '';
+
 	$desc = fairflock_product_description_markup( $product );
 	if ( $desc ) {
-		$parts .= '<details class="ff-product-excerpt-acc ff-product-buy__details-acc">'
+		$acc_items .= '<details class="ff-product-excerpt-acc ff-product-buy__details-acc">'
 			. '<summary class="ff-product-excerpt-acc__summary">'
 			. '<span class="ff-product-excerpt-acc__title">' . esc_html__( 'Produktdetails', 'fairflock' ) . '</span>'
 			. '<span class="ff-product-excerpt-acc__icon" aria-hidden="true"></span>'
@@ -487,9 +489,18 @@ function fairflock_product_layout_after_add_to_cart( $content, $block ) {
 			. '</div></div></details>';
 	}
 
-	$stack = fairflock_product_acc_stack_markup( $product );
-	if ( $stack ) {
-		$parts .= $stack;
+	$table = function_exists( 'fairflock_product_table_markup' ) ? fairflock_product_table_markup( $product ) : '';
+	if ( $table ) {
+		$acc_items .= $table;
+	}
+
+	$excerpt = fairflock_product_excerpt_card_markup( $product );
+	if ( $excerpt ) {
+		$acc_items .= $excerpt;
+	}
+
+	if ( '' !== $acc_items ) {
+		$parts .= '<div class="ff-product-acc-stack">' . $acc_items . '</div>';
 	}
 
 	$infos = fairflock_product_infos_markup( $product );

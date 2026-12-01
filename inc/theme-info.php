@@ -20,6 +20,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.693',
+			'items'   => array(
+				__( 'Produktseite: Akkordeons mit einheitlichem Abstand; Größenfeld ohne Extra-Inset linksbündig.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.692',
 			'items'   => array(
 				__( 'Produkt Meta-Stack: Lager, Lieferung und Google-Trust mit einheitlichem Abstand, gleicher Schriftgröße und dezenten Trennstrichen.', 'fairflock' ),

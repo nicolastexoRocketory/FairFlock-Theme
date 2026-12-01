@@ -20,6 +20,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.660',
+			'items'   => array(
+				__( 'Shop-Filter: flache Oberfläche — keine Card/Chip-Boxen, Brand nur als Status (Checkbox/Range).', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.659',
+			'items'   => array(
+				__( 'Hero: Hintergrund-Bildausrichtung aus dem Site-Editor wird wieder respektiert.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.658',
 			'items'   => array(
 				__( 'Marquee mobil: kleinere Schrift, engere Abstände, niedrigere Bannerhöhe.', 'fairflock' ),

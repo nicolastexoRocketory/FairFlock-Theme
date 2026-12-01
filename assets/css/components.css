@@ -13766,10 +13766,11 @@ a.ff-bento-card,
 	position: relative;
 	top: auto;
 	z-index: auto;
-	padding: 16px;
-	background: var(--ff-surface, #fff);
-	border: 1px solid color-mix(in srgb, var(--wp--preset--color--contrast, #0e1114) 12%, transparent);
-	border-radius: var(--wp--custom--radius--md, 16px);
+	/* Flach: keine Card-Rahmen/Radius/Fog — nur Akkordeon-Linien */
+	padding: 0;
+	background: transparent;
+	border: 0;
+	border-radius: 0;
 	display: flex;
 	flex-direction: column;
 	flex: 1 1 auto;
@@ -13780,7 +13781,6 @@ a.ff-bento-card,
 	max-width: 100%;
 	min-width: 0;
 	min-height: 0;
-	/* One outer card; scroll the filter list inside the sticky sidebar. */
 	overflow-x: hidden;
 	overflow-y: auto;
 	overscroll-behavior: contain;
@@ -14015,19 +14015,19 @@ a.ff-bento-card,
 }
 
 .ff-shop__filters .wc-block-product-filter-chips__items {
-	gap: 8px;
+	gap: 6px 12px;
 }
 
 .ff-shop__filters .wc-block-product-filter-chips__item {
-	min-height: 32px;
-	padding: 0 14px;
-	border-radius: var(--wp--custom--radius--sm, 8px);
-	border: 1px solid color-mix(in srgb, var(--wp--preset--color--contrast, #0e1114) 12%, transparent);
-	background: var(--wp--preset--color--base, #f3f5f4);
+	min-height: 0;
+	padding: 0;
+	border-radius: 0;
+	border: 0;
+	background: transparent;
 	font-size: 0.875rem;
-	font-weight: 500;
+	font-weight: 400;
 	color: var(--wp--preset--color--contrast, #0e1114);
-	transition: background 0.25s, border-color 0.25s, color 0.25s;
+	transition: color 0.2s ease;
 }
 
 body.ff-shape-sharp .ff-shop__filters .wc-block-product-filter-chips__item {
@@ -14035,18 +14035,20 @@ body.ff-shape-sharp .ff-shop__filters .wc-block-product-filter-chips__item {
 }
 
 .ff-shop__filters .wc-block-product-filter-chips__item:hover {
-	/* Restzustand beibehalten — nur Text unterstreichen */
 	color: inherit;
-	font-weight: inherit;
+	font-weight: 400;
 	text-decoration: underline;
 	text-underline-offset: 2px;
 }
 
+/* Active = Status, nicht Brand-Pill */
 .ff-shop__filters .wc-block-product-filter-chips__item[aria-checked="true"] {
-	background: var(--wp--preset--color--brand, #377530);
-	border-color: var(--wp--preset--color--brand, #377530);
-	color: #fff;
-	text-decoration: none;
+	background: transparent;
+	border: 0;
+	color: var(--wp--preset--color--contrast, #0e1114);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+	font-weight: 400;
 }
 
 .ff-shop__filters .wc-block-product-filter-chips__show-more,
@@ -14060,7 +14062,7 @@ body.ff-shape-sharp .ff-shop__filters .wc-block-product-filter-chips__item {
 	color: var(--wp--preset--color--contrast, #0e1114);
 	font: inherit;
 	font-size: 0.875rem;
-	font-weight: 500;
+	font-weight: 400;
 	text-decoration: underline;
 	text-underline-offset: 2px;
 	cursor: pointer;
@@ -14248,12 +14250,21 @@ body.ff-shape-sharp .ff-shop__filters .wc-block-product-filter-chips__item {
 	width: 100%;
 	min-width: 0;
 	box-sizing: border-box;
-	padding: 8px 10px;
-	border: 1px solid color-mix(in srgb, var(--wp--preset--color--contrast, #0e1114) 12%, transparent);
-	border-radius: var(--wp--custom--radius--sm, 8px);
+	padding: 8px 0;
+	border: 0;
+	border-bottom: 1px solid color-mix(in srgb, var(--wp--preset--color--contrast, #0e1114) 14%, transparent);
+	border-radius: 0;
 	font-size: 0.875rem;
+	font-weight: 400;
 	color: var(--wp--preset--color--contrast, #0e1114);
-	background: var(--ff-surface, #fff);
+	background: transparent;
+	box-shadow: none;
+}
+
+.ff-shop__filters .wc-block-product-filter-price-slider input[type="text"]:focus,
+.ff-shop__filters .wc-block-product-filter-price-slider input[type="number"]:focus {
+	outline: none;
+	border-bottom-color: var(--wp--preset--color--contrast, #0e1114);
 }
 
 .ff-shop__toolbar {
@@ -15451,7 +15462,7 @@ body.ff-product-hover-zoom .ff-prod-card__hover-img {
 		max-height: 100% !important;
 		transform: none !important;
 		border-radius: 0 !important;
-		box-shadow: 20px 0 64px rgba(0, 0, 0, 0.38);
+		box-shadow: 8px 0 24px rgba(0, 0, 0, 0.12);
 		box-sizing: border-box !important;
 		overflow: hidden !important;
 		background: var(--ff-surface, #fff) !important;

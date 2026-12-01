@@ -276,15 +276,23 @@
  * Editor-set images (on .fs-slide-media OR directly on .fs-slide):
  * keep cover crop reliable. Never use background-attachment:fixed —
  * iOS/Android ignore or break it (blank / wrong crop / no paint).
+ * background-position: NICHT mit !important — Site-Editor-Ausrichtung
+ * (Focal Point / Position) muss Inline-Styles gewinnen.
  */
 .fs-slide[style*="background-image"],
 .fs-slide.has-background,
 .fs-slide-media[style*="background-image"],
 .fs-slide-media.has-background {
 	background-size: cover !important;
-	background-position: center center !important;
 	background-repeat: no-repeat !important;
 	background-attachment: scroll !important;
+}
+
+/* Bild am Slide: leere Media-Schicht darf Platzhalter-Verlauf nicht drüberlegen */
+.fs-slide[style*="background-image"] > .fs-slide-media:not([style*="background-image"]):not(.has-background),
+.fs-slide.has-background > .fs-slide-media:not([style*="background-image"]):not(.has-background) {
+	background: transparent !important;
+	background-image: none !important;
 }
 
 .fs-slide.is-active .fs-slide-media {
@@ -878,11 +886,11 @@ body.ff-hero-nav-cluster .fs-nav .fs-dots {
 	/*
 	 * Bilder direkt am Slide (ohne .fs-slide-media): Box muss die
 	 * relative Aktiv-Höhe ausfüllen, sonst clippt/fehlt Cover.
+	 * Position kommt aus dem Editor (kein center !important).
 	 */
 	.fs-slide.is-active[style*="background-image"],
 	.fs-slide.is-active.has-background {
 		background-size: cover !important;
-		background-position: center center !important;
 		background-attachment: scroll !important;
 		isolation: isolate;
 	}

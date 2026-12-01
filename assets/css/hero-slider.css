@@ -686,6 +686,31 @@ body.ff-hero-nav-cluster .fs-nav .fs-dots {
 	}
 }
 
+/* Mobil: kompakter Banner — weniger Höhe, kleinere Schrift, engere Abstände */
+@media (max-width: 767px) {
+	.ff-pattern-trust .strip,
+	.strip {
+		font-size: 0.75rem;
+		letter-spacing: 0.01em;
+		line-height: 1.2;
+	}
+
+	.strip-track span,
+	.strip-track p {
+		gap: 5px;
+		padding: 7px 12px;
+	}
+
+	.strip-track > * + *::before {
+		margin-right: 8px;
+	}
+
+	.strip-track span .ico {
+		width: 0.9em;
+		height: 0.9em;
+	}
+}
+
 @media (min-width: 768px) {
 	.ff-pattern-trust .strip,
 	.strip {

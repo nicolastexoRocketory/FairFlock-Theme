@@ -1,6 +1,7 @@
 /**
  * Collections section: exclude categories + titles-only + blurred bg via className tokens.
- * Tokens: ff-collections-exclude-{id}-{id}-… · ff-collections-titles · ff-collections-titles-blur · ff-collections-parents
+ * Tokens: ff-collections-exclude-{id}-{id}-… · ff-collections-titles · ff-collections-titles-blur
+ * · ff-collections-parents (default) · ff-collections-all (Unterkategorien mit anzeigen)
  */
 (function (wp, config) {
 	if (
@@ -83,12 +84,14 @@
 	}
 
 	function hasParentsOnly(className) {
-		return hasClass(className, "ff-collections-parents");
+		/* Default: nur Überkategorien — opt-out via ff-collections-all */
+		return !hasClass(className, "ff-collections-all");
 	}
 
 	function stripParentsToken(className) {
 		return String(className || "")
 			.replace(/(?:^|\s)ff-collections-parents(?=\s|$)/g, " ")
+			.replace(/(?:^|\s)ff-collections-all(?=\s|$)/g, " ")
 			.replace(/\s+/g, " ")
 			.trim();
 	}
@@ -116,6 +119,8 @@
 		}
 		if (parentsOnly) {
 			base = (base + " ff-collections-parents").trim();
+		} else {
+			base = (base + " ff-collections-all").trim();
 		}
 		return base;
 	}

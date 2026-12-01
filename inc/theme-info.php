@@ -20,6 +20,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.658',
+			'items'   => array(
+				__( 'Marquee mobil: kleinere Schrift, engere Abstände, niedrigere Bannerhöhe.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.657',
+			'items'   => array(
+				__( 'Kollektionen: standardmäßig nur Überkategorien (keine doppelten Unterkategorien).', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.656',
 			'items'   => array(
 				__( 'Darstellung: Hero-Höhe separat für Mobil (Standard 60vh).', 'fairflock' ),

@@ -3,7 +3,8 @@
  * Collections editor UX — exclude categories + titles-only mode.
  *
  * core/group.ff-pattern-collections: className tokens
- * ff-collections-exclude-{id}-{id}-… · ff-collections-titles · ff-collections-titles-blur · ff-collections-parents
+ * ff-collections-exclude-{id}-{id}-… · ff-collections-titles · ff-collections-titles-blur
+ * · ff-collections-parents (default) · ff-collections-all
  *
  * @package FairFlock
  * @since 0.9.250
@@ -55,7 +56,7 @@ function fairflock_enqueue_collections_editor_assets() {
 				'titlesBlurHelp'       => __( 'Kategoriebild unscharf hinter dem Titel, mit Overlay für Lesbarkeit.', 'fairflock' ),
 				'titlesBlurNeedTitles' => __( 'Nur verfügbar, wenn „Nur Titel“ aktiv ist.', 'fairflock' ),
 				'parents'        => __( 'Nur Überkategorien', 'fairflock' ),
-				'parentsHelp'    => __( 'Es werden nur Hauptkategorien angezeigt, keine Unterkategorien.', 'fairflock' ),
+				'parentsHelp'    => __( 'Standard: nur Hauptkategorien. Aus = auch Unterkategorien (kann Namen wie Hoodies mehrfach zeigen).', 'fairflock' ),
 				'exclude'        => __( 'Kategorien ausschließen', 'fairflock' ),
 				'loading'        => __( 'Kategorien werden geladen…', 'fairflock' ),
 				'hint'           => __( 'Ausgeschlossene Kategorien erscheinen auf der Website nicht. Die Karten im Editor dienen als Platzhalter.', 'fairflock' ),

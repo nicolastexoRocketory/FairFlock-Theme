@@ -258,15 +258,23 @@ function fairflock_collections_has_titles_blur( $class_name ) {
 /**
  * Whether the collections section lists only top-level categories.
  *
- * Token: ff-collections-parents
+ * Default: Überkategorien only (avoids duplicate child names like „Hoodies“).
+ * Opt out with token: ff-collections-all
+ * Explicit token still supported: ff-collections-parents
  *
  * @since 0.9.567
+ * @since 0.9.657 Default parents-only unless ff-collections-all.
  *
  * @param string $class_name Block className.
  * @return bool
  */
 function fairflock_collections_is_parents_only( $class_name ) {
-	return (bool) preg_match( '/(?:^|\s)ff-collections-parents(?:\s|$)/', (string) $class_name );
+	$class_name = (string) $class_name;
+	if ( preg_match( '/(?:^|\s)ff-collections-all(?:\s|$)/', $class_name ) ) {
+		return false;
+	}
+
+	return true;
 }
 
 /**
@@ -574,6 +582,13 @@ function fairflock_get_collections_section_markup( array $args = array() ) {
 	$lead      = isset( $args['lead'] ) ? (string) $args['lead'] : __( 'Alle Welten auf einen Blick — von Neuheiten bis Klassikern.', 'fairflock' );
 	$anchor    = isset( $args['anchor'] ) ? (string) $args['anchor'] : 'kollektionen';
 	$extra     = isset( $args['extra_class'] ) ? trim( (string) $args['extra_class'] ) : '';
+	if ( $extra === '' ) {
+		$extra = 'ff-collections-parents';
+	} elseif (
+		! preg_match( '/(?:^|\s)ff-collections-(?:parents|all)(?:\s|$)/', $extra )
+	) {
+		$extra = trim( $extra . ' ff-collections-parents' );
+	}
 
 	$shop        = esc_url( function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/shop/' ) );
 	$section_cls = trim( 'ff-pattern-collections ' . $extra );

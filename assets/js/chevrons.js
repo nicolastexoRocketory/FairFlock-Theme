@@ -54,10 +54,20 @@
 
 	function upgrade(el) {
 		if (!el || el.querySelector(".ff-chevron")) return;
-		if (!textIsArrow(el)) return;
+		var empty = !(el.textContent || "").replace(/\s+/g, "");
+		var sliderArrow =
+			el.matches(
+				"a[href='#ff-prod-prev'], a[href='#ff-prod-next'], a[href='#ff-cards-prev'], a[href='#ff-cards-next'], a[href='#ff-reviews-prev'], a[href='#ff-reviews-next']"
+			) ||
+			!!el.closest(
+				".ff-card-slider__btn--prev, .ff-card-slider__btn--next, .ff-prod-slider__btn--prev, .ff-prod-slider__btn--next"
+			);
+		if (!textIsArrow(el) && !(empty && sliderArrow)) return;
 		var dir = dirFor(el);
-		var size = el.closest(".slider-btn") ? 16 : 16;
-		el.innerHTML = svg(dir, size);
+		el.innerHTML = svg(dir, 16);
+		if (sliderArrow && !el.getAttribute("aria-label")) {
+			el.setAttribute("aria-label", dir === "left" ? "Zurück" : "Weiter");
+		}
 	}
 
 	function run(root) {

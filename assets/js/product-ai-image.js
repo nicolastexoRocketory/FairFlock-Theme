@@ -24,7 +24,7 @@
 		}
 		return (
 			img.closest(
-				".ff-band__media, .woocommerce-product-gallery__image, .wc-block-woocommerce-product-gallery__image, .wp-block-woocommerce-product-image, .ff-product-peek__slide, .ff-product-modal__slide, .wc-block-components-product-image, figure"
+				".ff-band__media, .ff-video-frame, .ff-media-split__media, .woocommerce-product-gallery__image, .wc-block-woocommerce-product-gallery__image, .wp-block-woocommerce-product-image, .ff-product-peek__slide, .ff-product-modal__slide, .wc-block-components-product-image, figure"
 			) || img.parentElement
 		);
 	}

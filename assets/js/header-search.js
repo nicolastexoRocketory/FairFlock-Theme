@@ -1,6 +1,6 @@
 /**
  * Header mega-search + mobile menu (separate layers).
- * Search: bar + Beliebt + product hits.
+ * Search: bar + product hits.
  * Menu: full-width under header; burger→close; submenu drill-down with „Zurück“.
  */
 (function () {
@@ -169,13 +169,26 @@
       }
     }
 
-    var form = layer && (layer.querySelector("form") || document.getElementById("ffSearchForm"));
-    var input =
-      (layer &&
-        (document.getElementById("ffSearchInput") ||
-          (form && form.querySelector('input[type="search"], input[type="text"], input[name="s"]')) ||
-          layer.querySelector("input[type='search'], input[name='s'], .ff-search-field input"))) ||
+    function findSearchInput() {
+      return (
+        document.getElementById("ffSearchInput") ||
+        (searchUi &&
+          searchUi.querySelector(
+            'input[type="search"], input[type="text"], input[name="s"], .ff-search-field input'
+          )) ||
+        (layer &&
+          layer.querySelector(
+            'input[type="search"], input[type="text"], input[name="s"], .ff-search-field input'
+          )) ||
+        null
+      );
+    }
+
+    var form =
+      (searchUi && searchUi.querySelector("form")) ||
+      (layer && (layer.querySelector("form") || document.getElementById("ffSearchForm"))) ||
       null;
+    var input = findSearchInput();
     var shell = layer && layer.querySelector(".ff-search-shell");
     var desktopSearchMq =
       typeof window.matchMedia === "function"
@@ -569,7 +582,6 @@
           var href = item.url || productSearchUrl(item.q || item.name);
           var name = escapeHtml(decodeEntities(item.name));
           var price = escapeHtml(stripTags(item.price || ""));
-          var tax = escapeHtml(productTaxNote(item));
           var imgSrc = String(item.img || "").replace(/"/g, "%22");
           var hoverSrc = String(item.imgHover || "").replace(/"/g, "%22");
           var media =
@@ -586,6 +598,7 @@
                 '" alt="" aria-hidden="true" loading="lazy" decoding="async">'
               : "") +
             "</span>";
+          /* List row: thumb left, title + price + delivery right. */
           return (
             '<a class="ff-search-hit" href="' +
             href +
@@ -598,7 +611,6 @@
             '<span class="ff-prod-card__price">' +
             price +
             "</span>" +
-            (tax ? '<span class="ff-prod-card__tax">' + tax + "</span>" : "") +
             deliveryLineHtml(item.delivery, item.deliveryTip) +
             "</span></a>"
           );
@@ -1059,6 +1071,64 @@
       }, debounceMs);
     }
 
+    /* iOS: overflow:hidden on body alone still lets the page scroll under the overlay. */
+    var searchScrollLockY = 0;
+    var searchScrollLocked = false;
+
+    function lockSearchPageScroll() {
+      if (searchScrollLocked) return;
+      searchScrollLockY = window.scrollY || window.pageYOffset || 0;
+      searchScrollLocked = true;
+      document.body.style.position = "fixed";
+      document.body.style.top = "-" + searchScrollLockY + "px";
+      document.body.style.left = "0";
+      document.body.style.right = "0";
+      document.body.style.width = "100%";
+    }
+
+    function unlockSearchPageScroll() {
+      if (!searchScrollLocked) return;
+      searchScrollLocked = false;
+      document.body.style.removeProperty("position");
+      document.body.style.removeProperty("top");
+      document.body.style.removeProperty("left");
+      document.body.style.removeProperty("right");
+      document.body.style.removeProperty("width");
+      window.scrollTo(0, searchScrollLockY);
+    }
+
+    function bindMegaTouchScroll(scroller) {
+      if (!scroller || scroller.getAttribute("data-ff-search-scroll-bound") === "1") {
+        return;
+      }
+      scroller.setAttribute("data-ff-search-scroll-bound", "1");
+      var startY = 0;
+      scroller.addEventListener(
+        "touchstart",
+        function (event) {
+          if (!event.touches || !event.touches.length) return;
+          startY = event.touches[0].clientY;
+        },
+        { passive: true }
+      );
+      scroller.addEventListener(
+        "touchmove",
+        function (event) {
+          if (!event.touches || !event.touches.length) return;
+          var dy = event.touches[0].clientY - startY;
+          var canScroll = scroller.scrollHeight > scroller.clientHeight + 1;
+          var atTop = scroller.scrollTop <= 0;
+          var atBottom =
+            scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1;
+          /* Keep page under the overlay still while allowing panel scroll. */
+          if (!canScroll || (atTop && dy > 0) || (atBottom && dy < 0)) {
+            if (event.cancelable) event.preventDefault();
+          }
+        },
+        { passive: false }
+      );
+    }
+
     function openSearch(opts) {
       if (!hasSearch) return;
       var focusInput = !opts || opts.focusInput !== false;
@@ -1069,10 +1139,26 @@
       }
       layer.classList.remove("is-closing");
       document.body.classList.remove("is-ff-search-closing");
+      document.documentElement.classList.remove("is-ff-search-closing");
       if (toggle) toggle.classList.remove("is-ff-search-reappear");
       layer.style.removeProperty("visibility");
       layer.style.removeProperty("pointer-events");
       placeSearchUi();
+      /* Re-bind if the input moved with the portaled search UI. */
+      var liveInput = findSearchInput();
+      if (liveInput && liveInput !== input) {
+        input = liveInput;
+        input.id = "ffSearchInput";
+      }
+      /* Shell may have moved with the portaled UI — refresh reference. */
+      shell =
+        (searchUi && searchUi.querySelector(".ff-search-shell")) ||
+        (layer && layer.querySelector(".ff-search-shell")) ||
+        shell;
+      mega =
+        document.getElementById("ffSearchMega") ||
+        (shell && shell.querySelector(".ff-search-mega")) ||
+        mega;
       positionSearchShell();
       if (shell) void shell.offsetWidth;
       layer.classList.add("is-open");
@@ -1084,6 +1170,8 @@
       layer.setAttribute("aria-hidden", "false");
       document.body.classList.add("is-ff-search-open");
       document.documentElement.classList.add("is-ff-search-open");
+      lockSearchPageScroll();
+      bindMegaTouchScroll(mega);
       setSearchExpanded(true);
       syncMega();
       window.requestAnimationFrame(function () {
@@ -1129,6 +1217,7 @@
         if (searchUi) searchUi.classList.remove("is-closing");
         document.body.classList.remove("is-ff-search-closing");
         document.documentElement.classList.remove("is-ff-search-closing");
+        unlockSearchPageScroll();
         if (!layer.classList.contains("is-open")) {
           clearSearchPosition();
           /* Kill visibility delay so the collapsed pill/✕ cannot flash

@@ -20,6 +20,150 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.652',
+			'items'   => array(
+				__( 'Produkt-Slider: leere Pfeil-Buttons wiederherstellen (WP entfernt sie sonst).', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.651',
+			'items'   => array(
+				__( 'Produkt-Popup: Close ohne Fläche über dem Titel, Kaufblock vor Beschreibung, Bildabstand wie Pegador.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.650',
+			'items'   => array(
+				__( 'Produkt-Slider mobil: immer 2 sichtbare Spalten (inkl. Related).', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.649',
+			'items'   => array(
+				__( 'Produkt-Popup mobil (Test): Pegador-ähnliche Reihenfolge — Titel, Galerie, Preis, CTA, Zum Produkt.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.648',
+			'items'   => array(
+				__( 'Shop-Filter: alle Akkordeon-Zeilen (Ansicht, Sortierung, Filter) mit einheitlicher Höhe, Typo und Abständen.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.647',
+			'items'   => array(
+				__( 'Mega-Menü mobil: Overflow-X im Drawer behoben (Drill-Panels an Panelbreite gekoppelt).', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.646',
+			'items'   => array(
+				__( 'Produkt-Popup mobil: fährt von rechts ein auf 90 % Breite (wie Warenkorb-Drawer).', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.645',
+			'items'   => array(
+				__( 'Produktsuche: Trefferliste per Touch scrollbar; Hintergrundseite bleibt gesperrt.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.644',
+			'items'   => array(
+				__( 'Produktsuche: Vorschaubilder füllen den Frame (cover) und zeigen den oberen Bildbereich.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.643',
+			'items'   => array(
+				__( 'Mega-Menü mobil: kein horizontales Scrollen mehr (Drill-Panels werden seitlich geclippt).', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.642',
+			'items'   => array(
+				__( 'Google-Siegel: schmalerer Goldrand; Klick öffnet FairFlock GmbH bei Google Maps.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.641',
+			'items'   => array(
+				__( 'Menü-Panel (Burger): fährt von links ein auf 90 % Bildschirmbreite, mit Dim-Backdrop.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.640',
+			'items'   => array(
+				__( 'Suche: Lieferhinweise wieder in den Produktvorschlägen sichtbar.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.639',
+			'items'   => array(
+				__( 'Warenkorb-Drawer: Schriftgewicht der Positionen, Preise und Zwischensumme reduziert.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.638',
+			'items'   => array(
+				__( 'Suche: Treffer als Liste (Bild links, Titel/Preis rechts) auf allen Geräten; Panel wächst mit allen Vorschlägen statt fester Max-Höhe.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.637',
+			'items'   => array(
+				__( 'Suche: Beliebt-Links (Neuzugänge/Bestseller/Alle Produkte) über den Treffern entfernt.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.636',
+			'items'   => array(
+				__( 'Google-Siegel: kräftiger Goldverlauf-Rand mit innerer Siegel-Linie.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.635',
+			'items'   => array(
+				__( 'Google-Siegel: edlerer Look mit goldenem Verlaufs-Rand.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.634',
+			'items'   => array(
+				__( 'Suche mobil: Treffer als kompakte Zeilen (Thumb + Titel/Preis), damit Beliebt und Vorschläge ohne Abschneiden passen.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.633',
+			'items'   => array(
+				__( 'Suche: Treffer behalten volle Kartenhöhe (kein Abschneiden von Preis durch Fußlink); kompaktere Karten mit Cover-Bild.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.632',
+			'items'   => array(
+				__( 'Suche: kompaktere Treffer (nur Titel/Preis); Panel öffnet mit Beliebt + Vorschlägen; weniger Clipping in der Karten-Grid.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.631',
+			'items'   => array(
+				__( 'Suche: Ergebnispanel beim Öffnen sichtbar; kompaktere Produktkarten (1:1) ohne abgeschnittene Titel/Preis; Fußlinie ohne Doppelstrich.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.630',
+			'items'   => array(
+				__( 'Google-Rating als rundes Siegel; Sterne und Note stärker im Fokus.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.629',
+			'items'   => array(
+				__( 'KI-Bild: Hinweis auch auf Media-Split-Hintergründen (ff-video-frame) und core/image-Blöcken.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.628',
 			'items'   => array(
 				__( 'Shop-Filter: einheitliche Zeilenabstände; doppelter Trennstrich unter Ergebnisanzahl entfernt; leerer Active-Filter ohne Leerraum.', 'fairflock' ),

@@ -5,12 +5,12 @@
  * Mobile/Tablet (≤960px): Burger opens the same panel as the menu (no drill menu).
  * Content: Template part “Mega-Menü” (.ff-mega-panel-slot) — moved to <body>
  * so fixed positioning is viewport-relative.
- * Motion: slide + fade open/close.
+ * Motion: desktop dropdown fade/slide; burger panel slides in from the left (90% width).
  */
 (function () {
 	var MQ = "(min-width: 961px)";
 	var CLOSE_MS = 180;
-	var ANIM_MS = 280;
+	var ANIM_MS = 320;
 	var closeTimer = null;
 	var animTimer = null;
 	var openItem = null;
@@ -120,7 +120,7 @@
 		slot.style.setProperty("top", top + "px", "important");
 		slot.style.setProperty("--ff-mega-top", top + "px");
 
-		/* Burger / compact desktop: full-bleed panel like ≤960px */
+		/* Burger / compact desktop: drawer under the bar (panel slides in via CSS) */
 		var fullBleed =
 			openMode === "panel" ||
 			!isDesktop() ||
@@ -135,7 +135,8 @@
 				"calc(100dvh - " + top + "px)",
 				"important"
 			);
-			paintMegaSlotBackground(slot);
+			/* Dim backdrop comes from CSS — don't paint solid panel color on the slot */
+			slot.style.backgroundColor = "";
 			layoutOpenCategoryKids();
 		} else {
 			slot.style.removeProperty("left");
@@ -198,7 +199,10 @@
 		slot.classList.remove("is-closing");
 		document.documentElement.classList.add("is-ff-mega-open");
 		if (openMode === "panel") {
+			slot.classList.add("is-ff-mega-drawer");
 			setPanelBodyClass(true);
+		} else {
+			slot.classList.remove("is-ff-mega-drawer");
 		}
 		positionSlot(slot);
 
@@ -228,6 +232,7 @@
 		}
 		slot.classList.remove("is-closing");
 		slot.classList.remove("is-open");
+		slot.classList.remove("is-ff-mega-drawer");
 		slot.setAttribute("aria-hidden", "true");
 		clearInlineBox(slot);
 	}
@@ -252,6 +257,7 @@
 			"top",
 			"left",
 			"width",
+			"maxWidth",
 			"height",
 			"right",
 			"bottom",
@@ -334,13 +340,16 @@
 
 		if (depth === 0) {
 			/*
-			 * First drill page: pin to the slot scrollport. Categories can sit
-			 * far down the panel — anchoring to panel top:0 would open “empty”.
+			 * First drill page: pin to the panel scrollport (drawer is 90% wide).
+			 * Sizing to the full slot width made translateX(100%) overflow-x.
 			 */
-			kids.style.top = Math.round(slot.scrollTop) + "px";
+			var scroller = slot.classList.contains("is-ff-mega-drawer") ? panel : slot;
+			kids.style.top = Math.round(scroller.scrollTop) + "px";
 			kids.style.left = "0px";
-			kids.style.width = Math.round(slot.clientWidth) + "px";
-			kids.style.height = Math.round(slot.clientHeight) + "px";
+			kids.style.width = Math.round(scroller.clientWidth) + "px";
+			kids.style.height = Math.round(scroller.clientHeight) + "px";
+			kids.style.maxWidth = Math.round(scroller.clientWidth) + "px";
+			kids.style.right = "auto";
 		} else {
 			/*
 			 * Nested drill page: fill the parent kids panel so it reads as the
@@ -674,12 +683,16 @@
 		openItem = null;
 
 		if (!slot || (!slot.classList.contains("is-open") && !slot.classList.contains("is-closing"))) {
+			if (slot) {
+				slot.classList.remove("is-ff-mega-drawer");
+			}
 			return;
 		}
 
 		slot.classList.add("is-closing");
 		slot.classList.remove("is-open");
 		slot.setAttribute("aria-hidden", "true");
+		/* Keep is-ff-mega-drawer through the close animation so CSS slide-out applies */
 
 		animTimer = window.setTimeout(function () {
 			finishClose(slot);
@@ -767,6 +780,15 @@
 		});
 		slot.addEventListener("mouseleave", scheduleClose);
 		slot.addEventListener("focusout", scheduleClose);
+		/* Backdrop click (right 10%) closes the drawer */
+		slot.addEventListener("click", function (event) {
+			if (openMode !== "panel") {
+				return;
+			}
+			if (event.target === slot) {
+				closeMega();
+			}
+		});
 	}
 
 	function boot() {

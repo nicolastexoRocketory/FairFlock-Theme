@@ -240,7 +240,10 @@ function fairflock_ki_bild_render_background_block( $content, $block ) {
 	$is_bleed = str_contains( $class, 'ff-fullbleed' );
 	$is_card  = fairflock_ki_bild_has_class_token( $class, 'ff-collection-card' )
 		|| fairflock_ki_bild_has_class_token( $class, 'ff-bento-card' );
-	if ( ! $is_cover && ! $is_slide && ! $is_bleed && ! $is_card ) {
+	/* Media-Split photo: often a group background (ff-video-frame), not a Cover. */
+	$is_media_frame = fairflock_ki_bild_has_class_token( $class, 'ff-video-frame' )
+		|| fairflock_ki_bild_has_class_token( $class, 'ff-media-split__media' );
+	if ( ! $is_cover && ! $is_slide && ! $is_bleed && ! $is_card && ! $is_media_frame ) {
 		return $content;
 	}
 
@@ -256,6 +259,34 @@ function fairflock_ki_bild_render_background_block( $content, $block ) {
 	return fairflock_ki_bild_mark_root_html( $content );
 }
 add_filter( 'render_block', 'fairflock_ki_bild_render_background_block', 12, 2 );
+
+/**
+ * KI-Bild tag on core/image blocks (figures) when the attachment is flagged.
+ *
+ * @since 0.9.629
+ *
+ * @param string               $content Block HTML.
+ * @param array<string, mixed> $block   Parsed block.
+ * @return string
+ */
+function fairflock_ki_bild_render_image_block( $content, $block ) {
+	if ( ! is_string( $content ) || $content === '' || ! is_array( $block ) ) {
+		return $content;
+	}
+	if ( ( $block['blockName'] ?? '' ) !== 'core/image' ) {
+		return $content;
+	}
+	if ( str_contains( $content, 'ff-ki-bild-tag' ) ) {
+		return $content;
+	}
+	$attrs = isset( $block['attrs'] ) && is_array( $block['attrs'] ) ? $block['attrs'] : array();
+	$id    = ! empty( $attrs['id'] ) ? absint( $attrs['id'] ) : fairflock_ki_bild_id_from_html( $content );
+	if ( ! fairflock_attachment_is_ki_bild( $id ) ) {
+		return $content;
+	}
+	return fairflock_ki_bild_mark_root_html( $content );
+}
+add_filter( 'render_block_core/image', 'fairflock_ki_bild_render_image_block', 12, 2 );
 
 /**
  * Featured + gallery attachment IDs for a product.

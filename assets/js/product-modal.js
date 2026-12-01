@@ -355,11 +355,34 @@
 					? window.fairflockZoomHintHtml()
 					: '<span class="ff-zoom-hint-tag" aria-hidden="true">Vergrößern<svg class="ff-zoom-hint-tag__icon" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true" fill="none"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.75"/><path d="M15.2 15.2L20 20" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></span>';
 
+			var progress =
+				images.length > 1
+					? '<div class="ff-product-modal__progress" role="tablist" aria-label="Bildergalerie">' +
+					  images
+							.map(function (_img, i) {
+								return (
+									'<button type="button" class="ff-product-modal__progress-seg' +
+									(i === 0 ? " is-active" : "") +
+									'" data-ff-gallery-goto="' +
+									i +
+									'" aria-label="Bild ' +
+									(i + 1) +
+									' von ' +
+									images.length +
+									'"' +
+									(i === 0 ? ' aria-current="true"' : "") +
+									"></button>"
+								);
+							})
+							.join("") +
+					  "</div>"
+					: "";
+
 			return (
 				'<div class="ff-product-modal__media" data-ff-gallery-root style="--ff-gal-n:' +
 				images.length +
 				";--ff-gal-peek:" +
-				(images.length > 1 ? "1.5" : "1") +
+				(images.length > 1 ? "1.18" : "1") +
 				'">' +
 				'<div class="ff-product-modal__stage">' +
 				zoomHint +
@@ -367,6 +390,7 @@
 				slides +
 				"</div>" +
 				nav +
+				progress +
 				"</div>" +
 				"</div>"
 			);
@@ -380,9 +404,9 @@
 				peek =
 					parseFloat(root.style.getPropertyValue("--ff-gal-peek")) ||
 					parseFloat(getComputedStyle(root).getPropertyValue("--ff-gal-peek")) ||
-					(total > 1 ? 1.5 : 1);
+					(total > 1 ? 1.18 : 1);
 			} else if (total > 1) {
-				peek = 1.5;
+				peek = 1.18;
 			}
 			var step = 100 / total;
 			var maxShift = Math.max(0, (1 - peek / total) * 100);
@@ -426,6 +450,13 @@
 				slide.classList.remove("is-ff-zooming");
 				slide.style.removeProperty("--ff-zoom-x");
 				slide.style.removeProperty("--ff-zoom-y");
+			});
+			bodyEl.querySelectorAll(".ff-product-modal__progress-seg").forEach(function (seg) {
+				var i = Number(seg.getAttribute("data-ff-gallery-goto"));
+				var on = i === galleryIndex;
+				seg.classList.toggle("is-active", on);
+				if (on) seg.setAttribute("aria-current", "true");
+				else seg.removeAttribute("aria-current");
 			});
 			var stage = bodyEl.querySelector(".ff-product-modal__stage");
 			if (stage) {
@@ -538,7 +569,7 @@
 		function syncGalleryHeight() {
 			var media = bodyEl.querySelector("[data-ff-gallery-root]");
 			if (!media) return;
-			var peek = parseFloat(getComputedStyle(media).getPropertyValue("--ff-gal-peek")) || 1.5;
+			var peek = parseFloat(getComputedStyle(media).getPropertyValue("--ff-gal-peek")) || 1.18;
 			var slides = media.querySelectorAll(".ff-product-modal__slide");
 			var maxH = 0;
 			slides.forEach(function (slide) {
@@ -886,26 +917,44 @@
 			var productInfosHtml = renderProductInfos(p);
 			var attrsHtml = renderAttributes(p.attributes);
 
-			var headHtml =
-				'<div class="ff-product-modal__head">' +
+			/* Pegador-Test: Close-Zeile → Titel → Galerie → Kaufblock → Details darunter */
+			var titleHtml =
+				'<div class="ff-product-modal__title-bar">' +
+				'<div class="ff-product-modal__chrome" aria-hidden="true"></div>' +
 				'<h2 id="ffProductTitle" class="ff-product-modal__title">' +
 				safeText(p.name || "") +
 				"</h2>" +
+				"</div>";
+
+			var priceFactsHtml =
+				'<div class="ff-product-modal__head">' +
 				renderPriceBlock(p) +
 				renderFacts(p) +
 				"</div>";
 
-			bodyEl.innerHTML =
-				'<div class="ff-product-modal__grid">' +
-				renderGallery(images) +
-				'<div class="ff-product-modal__copy">' +
-				'<div class="ff-product-modal__scroll">' +
-				headHtml +
+			var detailsHtml =
+				'<div class="ff-product-modal__details-below">' +
 				descriptionHtml +
 				accStack +
 				attrsHtml +
 				optionsNote +
 				productInfosHtml +
+				"</div>";
+
+			var permalink = typeof p.permalink === "string" ? p.permalink : "";
+			var fullLink = permalink
+				? '<a class="ff-product-modal__full" href="' +
+				  escapeHtml(permalink) +
+				  '">Zum Produkt <span aria-hidden="true">›</span></a>'
+				: "";
+
+			bodyEl.innerHTML =
+				'<div class="ff-product-modal__grid">' +
+				titleHtml +
+				renderGallery(images) +
+				'<div class="ff-product-modal__copy">' +
+				'<div class="ff-product-modal__scroll">' +
+				priceFactsHtml +
 				"</div>" +
 				'<div class="ff-product-modal__actions' +
 				(startsCollapsed ? " is-collapsed" : "") +
@@ -942,6 +991,8 @@
 					? '<button type="button" class="ff-product-modal__configure" data-ff-configure>Konfigurieren</button>'
 					: "") +
 				"</div>" +
+				fullLink +
+				detailsHtml +
 				"</div></div>";
 
 			setGalleryIndex(0);
@@ -1317,6 +1368,15 @@
 		document.addEventListener(
 			"click",
 			function (e) {
+				var galleryGoto = e.target.closest && e.target.closest("[data-ff-gallery-goto]");
+				if (galleryGoto && layer.contains(galleryGoto)) {
+					e.preventDefault();
+					if (isGalleryZoomed()) return;
+					var goto = Number(galleryGoto.getAttribute("data-ff-gallery-goto"));
+					if (isFinite(goto)) setGalleryIndex(goto);
+					return;
+				}
+
 				var galleryBtn = e.target.closest && e.target.closest("[data-ff-gallery]");
 				if (galleryBtn && layer.contains(galleryBtn)) {
 					e.preventDefault();

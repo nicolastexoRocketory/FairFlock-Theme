@@ -60,3 +60,78 @@ function fairflock_chevron_mask_url() {
 	$svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'><path d='M6 9l6 6 6-6' stroke='black' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'/></svg>";
 	return 'url("data:image/svg+xml,' . rawurlencode( $svg ) . '")';
 }
+
+/**
+ * WP core strips empty core/button blocks. Slider arrows often lose their SVG
+ * in the Site Editor — rebuild them so prev/next stay visible.
+ *
+ * @since 0.9.652
+ *
+ * @param string               $content Block HTML (may be empty).
+ * @param array<string,mixed>  $block   Parsed block.
+ * @return string
+ */
+function fairflock_restore_slider_nav_button( $content, $block ) {
+	$attrs = isset( $block['attrs'] ) && is_array( $block['attrs'] ) ? $block['attrs'] : array();
+	$class = isset( $attrs['className'] ) ? (string) $attrs['className'] : '';
+	if ( '' === $class ) {
+		return $content;
+	}
+
+	$is_slider_btn = false !== strpos( $class, 'ff-card-slider__btn' )
+		|| false !== strpos( $class, 'ff-prod-slider__btn' );
+	if ( ! $is_slider_btn ) {
+		return $content;
+	}
+
+	$is_prev = false !== strpos( $class, '--prev' ) || false !== strpos( $class, 'is-prev' );
+	$is_next = false !== strpos( $class, '--next' ) || false !== strpos( $class, 'is-next' );
+	if ( ! $is_prev && ! $is_next ) {
+		return $content;
+	}
+
+	if ( is_string( $content ) && false !== strpos( $content, 'ff-chevron' ) ) {
+		return $content;
+	}
+
+	$dir   = $is_prev ? 'left' : 'right';
+	$label = $is_prev ? __( 'Zurück', 'fairflock' ) : __( 'Weiter', 'fairflock' );
+	$href  = $is_prev ? '#ff-prod-prev' : '#ff-prod-next';
+
+	$inner = isset( $block['innerHTML'] ) ? (string) $block['innerHTML'] : '';
+	$probe = is_string( $content ) && '' !== $content ? $content : $inner;
+	if ( preg_match( '/href=["\']([^"\']+)["\']/', $probe, $m ) ) {
+		$href = $m[1];
+	}
+
+	if ( false !== strpos( $href, 'reviews' ) ) {
+		$href = $is_prev ? '#ff-reviews-prev' : '#ff-reviews-next';
+	} elseif ( false !== strpos( $href, 'cards' ) ) {
+		$href = $is_prev ? '#ff-cards-prev' : '#ff-cards-next';
+	} elseif ( false !== strpos( $class, 'ff-prod-slider' ) || false !== strpos( $href, 'prod' ) ) {
+		$href = $is_prev ? '#ff-prod-prev' : '#ff-prod-next';
+	} elseif ( false !== strpos( $class, 'ff-card-slider' ) ) {
+		$href = $is_prev ? '#ff-cards-prev' : '#ff-cards-next';
+	}
+
+	$chev = fairflock_chevron_svg(
+		array(
+			'dir'  => $dir,
+			'size' => 16,
+		)
+	);
+
+	/* Fragment-only hrefs: esc_url() can drop them depending on context. */
+	$safe_href = preg_match( '/^#[A-Za-z0-9_-]+$/', $href )
+		? $href
+		: esc_url( $href );
+
+	return sprintf(
+		'<div class="wp-block-button %1$s"><a class="wp-block-button__link wp-element-button" href="%2$s" aria-label="%3$s">%4$s</a></div>',
+		esc_attr( $class ),
+		esc_attr( $safe_href ),
+		esc_attr( $label ),
+		$chev
+	);
+}
+add_filter( 'render_block_core/button', 'fairflock_restore_slider_nav_button', 20, 2 );

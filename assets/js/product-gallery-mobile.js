@@ -164,19 +164,23 @@
 			if (!rootW) {
 				return;
 			}
+			var gap =
+				parseFloat(getComputedStyle(root).getPropertyValue("--ff-gal-gap")) || 0;
 			var slotW = rootW / peek;
+			/* Bildbreite = Slot minus Pegador-Abstand (letztes Bild ohne Gap). */
+			var imgW = Math.max(1, slotW - (images.length > 1 ? gap : 0));
 			var maxH = 0;
 			root.querySelectorAll(".ff-product-peek__slide img").forEach(function (img) {
 				if (!img.naturalWidth || !img.naturalHeight) {
 					return;
 				}
-				var h = (img.naturalHeight / img.naturalWidth) * slotW;
+				var h = (img.naturalHeight / img.naturalWidth) * imgW;
 				if (h > maxH) {
 					maxH = h;
 				}
 			});
 			if (!maxH) {
-				maxH = slotW;
+				maxH = imgW;
 			}
 			maxH = Math.min(Math.round(maxH), Math.round(window.innerHeight * 0.7));
 			root.style.setProperty("--ff-gal-h", maxH + "px");

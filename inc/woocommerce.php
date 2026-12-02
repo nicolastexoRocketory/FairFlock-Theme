@@ -786,7 +786,7 @@ function fairflock_shop_columns_count() {
 	$n = 2;
 	if ( isset( $_COOKIE['ff_shop_cols'] ) ) {
 		$raw = absint( wp_unslash( $_COOKIE['ff_shop_cols'] ) );
-		if ( $raw >= 1 && $raw <= 5 ) {
+		if ( $raw >= 1 && $raw <= 4 ) {
 			$n = $raw;
 		}
 	}
@@ -838,45 +838,24 @@ function fairflock_shop_columns_control( $content, $block ) {
 
 	$current = fairflock_shop_columns_count();
 	$options = '';
-	/*
-	 * 1 = mobile only, 2 = both, 3–5 = desktop only.
-	 * Visibility is toggled in CSS at max-width 900px.
-	 */
-	foreach ( array( 1, 2, 3, 4, 5 ) as $cols ) {
-		$mod = '';
-		if ( 1 === $cols ) {
-			$mod = ' ff-shop-cols__option--mobile';
-		} elseif ( $cols >= 3 ) {
-			$mod = ' ff-shop-cols__option--desktop';
-		}
-		$label = sprintf(
-			/* translators: %d: number of product columns */
-			_n( '%d Spalte', '%d Spalten', $cols, 'fairflock' ),
-			$cols
-		);
+	foreach ( array( 1, 2, 3, 4 ) as $cols ) {
 		$options .= sprintf(
-			'<button type="button" class="ff-shop-cols__option%1$s" role="menuitemradio" data-cols="%2$d" aria-checked="%3$s">%4$s</button>',
-			esc_attr( $mod ),
+			'<button type="button" class="ff-shop-cols__option" role="menuitemradio" data-cols="%1$d" aria-checked="%2$s" aria-label="%3$s">%1$d</button>',
 			$cols,
 			$cols === $current ? 'true' : 'false',
-			esc_html( $label )
+			/* translators: %d: number of product columns */
+			esc_attr( sprintf( _n( '%d Spalte', '%d Spalten', $cols, 'fairflock' ), $cols ) )
 		);
 	}
 
-	$current_label = sprintf(
-		/* translators: %d: number of product columns */
-		_n( '%d Spalte', '%d Spalten', $current, 'fairflock' ),
-		$current
-	);
-
 	$control  = '<div class="ff-shop-cols">';
-	$control .= '<span class="ff-shop__control-label">' . esc_html__( 'Ansicht', 'fairflock' ) . '</span>';
-	$control .= '<button type="button" class="ff-shop-cols__btn" aria-expanded="false" aria-controls="ff-shop-cols-menu" aria-label="' . esc_attr__( 'Ansicht', 'fairflock' ) . '">';
-	$control .= '<span class="ff-shop-cols__label ff-shop-cols__label--name">' . esc_html__( 'Ansicht', 'fairflock' ) . '</span>';
-	$control .= '<span class="ff-shop-cols__label ff-shop-cols__label--value">' . esc_html( $current_label ) . '</span>';
+	$control .= '<span class="ff-shop__control-label">' . esc_html__( 'Spalten', 'fairflock' ) . '</span>';
+	$control .= '<button type="button" class="ff-shop-cols__btn" aria-expanded="false" aria-controls="ff-shop-cols-menu" aria-label="' . esc_attr__( 'Spalten', 'fairflock' ) . '">';
+	$control .= '<span class="ff-shop-cols__label ff-shop-cols__label--name">' . esc_html__( 'Spalten', 'fairflock' ) . '</span>';
+	$control .= '<span class="ff-shop-cols__label ff-shop-cols__label--value">' . esc_html( (string) $current ) . '</span>';
 	$control .= '<span class="ff-shop-cols__chevron" aria-hidden="true"></span>';
 	$control .= '</button>';
-	$control .= '<div class="ff-shop-cols__menu" id="ff-shop-cols-menu" role="region" aria-label="' . esc_attr__( 'Produkte pro Zeile', 'fairflock' ) . '" hidden>';
+	$control .= '<div class="ff-shop-cols__menu" id="ff-shop-cols-menu" role="region" aria-label="' . esc_attr__( 'Spalten', 'fairflock' ) . '" hidden>';
 	$control .= $options;
 	$control .= '</div></div>';
 
@@ -1065,11 +1044,7 @@ function fairflock_shop_columns_script() {
 
 		function clampCols(n) {
 			n = parseInt(n, 10) || 0;
-			if (mobileMq.matches) {
-				if (n < 1 || n > 2) return 2;
-				return n;
-			}
-			if (n < 2 || n > 5) return 4;
+			if (n < 1 || n > 4) return mobileMq.matches ? 2 : 4;
 			return n;
 		}
 
@@ -1087,7 +1062,7 @@ function fairflock_shop_columns_script() {
 					var on = option.getAttribute("data-cols") === String(n);
 					option.setAttribute("aria-checked", on ? "true" : "false");
 					if (on && valueLabel) {
-						valueLabel.textContent = option.textContent;
+						valueLabel.textContent = String(n);
 					}
 				});
 			});
@@ -1133,12 +1108,12 @@ function fairflock_shop_columns_script() {
 			if (event.key === "Escape") closeAll();
 		});
 
-		var saved = document.cookie.match(/(?:^|; )ff_shop_cols=([1-5])/);
+		var saved = document.cookie.match(/(?:^|; )ff_shop_cols=([1-4])/);
 		apply(saved ? saved[1] : (mobileMq.matches ? "2" : "4"));
 
 		if (typeof mobileMq.addEventListener === "function") {
 			mobileMq.addEventListener("change", function () {
-				var again = document.cookie.match(/(?:^|; )ff_shop_cols=([1-5])/);
+				var again = document.cookie.match(/(?:^|; )ff_shop_cols=([1-4])/);
 				apply(again ? again[1] : (mobileMq.matches ? "2" : "4"));
 			});
 		}

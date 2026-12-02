@@ -20,6 +20,66 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.703',
+			'items'   => array(
+				__( 'Größen-Slideshow: Opacity-Fade am Rand weiter/größer.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.702',
+			'items'   => array(
+				__( 'Größen-Slideshow: Opacity-Fade am Rand, nur wo weitere Größen folgen.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.701',
+			'items'   => array(
+				__( 'Größen-Slideshow: Pfeil-Indicators links/rechts, nur sichtbar wenn in die jeweilige Richtung gescrollt werden kann.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.700',
+			'items'   => array(
+				__( 'Produktseite/Popup Desktop: Abstand zwischen Bild- und Inhaltsbereich etwas enger.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.699',
+			'items'   => array(
+				__( 'Shop-Filter: überflüssigem Trennstrich über „Spalten“ entfernt.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.698',
+			'items'   => array(
+				__( 'Produktseite mobil: Bildabstand wie Popup; Größenauswahl als Pegador-Kästen (horizontale Slideshow).', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.697',
+			'items'   => array(
+				__( 'Suche (abgerundet): Suchleiste und Vorschläge-Card weniger rund; Produktkarten unverändert.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.696',
+			'items'   => array(
+				__( 'Brand-Band mobil: Bild oben, Text darunter (Reihenfolge umgekehrt).', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.695',
+			'items'   => array(
+				__( 'Produktpopup: Produktbeschreibung als eingeklapptes Akkordeon „Produktdetails“.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.694',
+			'items'   => array(
+				__( 'Shop-Filter: Akkordeon „Spalten“ mit den Zahlen 1–4 als Kästchen in einer Zeile.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.693',
 			'items'   => array(
 				__( 'Produktseite: Akkordeons mit einheitlichem Abstand; Größenfeld ohne Extra-Inset linksbündig.', 'fairflock' ),

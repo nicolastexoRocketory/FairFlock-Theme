@@ -5834,6 +5834,7 @@ body.is-ff-loading {
 	flex-direction: column;
 	gap: 8px;
 	margin: 14px 0 0;
+	min-width: 0;
 }
 
 .ff-product-modal__sizes-label {
@@ -5843,6 +5844,210 @@ body.is-ff-loading {
 	color: var(--wp--preset--color--contrast, #0e1114);
 }
 
+/* Pegador: Größen als Kästen in einer horizontalen Slideshow-Zeile */
+.ff-size-pills-shell {
+	position: relative;
+	display: block;
+	width: 100%;
+	min-width: 0;
+}
+
+.ff-size-pills,
+.ff-product-modal__sizes .ff-size-pills {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: stretch;
+	gap: 8px;
+	width: 100%;
+	margin: 0;
+	padding: 1px 2px 2px 1px;
+	overflow-x: auto;
+	overflow-y: hidden;
+	overscroll-behavior-x: contain;
+	scroll-snap-type: x proximity;
+	-webkit-overflow-scrolling: touch;
+	scrollbar-width: none;
+	/* Mask-Fade nur an Rändern, wo noch Größen folgen (Klassen am Shell) */
+	-webkit-mask-image: linear-gradient(to right, #000, #000);
+	mask-image: linear-gradient(to right, #000, #000);
+	-webkit-mask-size: 100% 100%;
+	mask-size: 100% 100%;
+	-webkit-mask-repeat: no-repeat;
+	mask-repeat: no-repeat;
+}
+
+/* Rechts ausfaden, wenn noch Inhalt rechts */
+.ff-size-pills-shell.is-scrollable:not(.is-at-end) .ff-size-pills {
+	padding-right: 36px;
+	-webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 72px), transparent 100%);
+	mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 72px), transparent 100%);
+}
+
+/* Links ausfaden, wenn bereits nach rechts gescrollt */
+.ff-size-pills-shell.is-scrollable:not(.is-at-start) .ff-size-pills {
+	padding-left: 36px;
+	-webkit-mask-image: linear-gradient(to right, transparent 0%, #000 72px, #000 100%);
+	mask-image: linear-gradient(to right, transparent 0%, #000 72px, #000 100%);
+}
+
+/* Beide Ränder ausfaden */
+.ff-size-pills-shell.is-scrollable:not(.is-at-start):not(.is-at-end) .ff-size-pills {
+	padding-left: 36px;
+	padding-right: 36px;
+	-webkit-mask-image: linear-gradient(
+		to right,
+		transparent 0%,
+		#000 72px,
+		#000 calc(100% - 72px),
+		transparent 100%
+	);
+	mask-image: linear-gradient(
+		to right,
+		transparent 0%,
+		#000 72px,
+		#000 calc(100% - 72px),
+		transparent 100%
+	);
+}
+
+.ff-size-pills::-webkit-scrollbar {
+	display: none;
+}
+
+.ff-size-pills__nav {
+	position: absolute;
+	z-index: 2;
+	top: 50%;
+	translate: 0 -50%;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--ff-surface, #fff) 88%, transparent);
+	box-shadow: 0 1px 6px rgba(14, 17, 20, 0.12);
+	color: var(--wp--preset--color--contrast, #0e1114);
+	cursor: pointer;
+	line-height: 0;
+	backdrop-filter: blur(6px);
+	-webkit-backdrop-filter: blur(6px);
+}
+
+.ff-size-pills__nav.is-prev {
+	left: 0;
+}
+
+.ff-size-pills__nav.is-next {
+	right: 0;
+}
+
+.ff-size-pills__nav[hidden] {
+	display: none !important;
+}
+
+.ff-size-pills__nav:hover,
+.ff-size-pills__nav:focus-visible {
+	background: var(--ff-surface, #fff);
+	outline: none;
+}
+
+.ff-size-pills__nav:focus-visible {
+	outline: 2px solid var(--wp--preset--color--brand, #377530);
+	outline-offset: 2px;
+}
+
+.ff-size-pills__nav .ff-chevron {
+	display: block;
+}
+
+.ff-size-pill,
+.ff-product-modal__size-btn {
+	box-sizing: border-box;
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 3rem;
+	height: 3rem;
+	margin: 0;
+	padding: 0 0.85rem;
+	border: 1px solid color-mix(in srgb, var(--wp--preset--color--contrast, #0e1114) 22%, transparent);
+	border-radius: var(--wp--custom--radius--sm, 8px);
+	background: var(--ff-surface, #fff);
+	color: var(--wp--preset--color--contrast, #0e1114);
+	font: inherit;
+	font-size: 0.875rem;
+	font-weight: 600;
+	line-height: 1;
+	letter-spacing: 0.02em;
+	text-transform: none;
+	white-space: nowrap;
+	cursor: pointer;
+	scroll-snap-align: start;
+	transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.ff-size-pill:hover,
+.ff-product-modal__size-btn:hover {
+	border-color: color-mix(in srgb, var(--wp--preset--color--brand, #377530) 55%, transparent);
+}
+
+.ff-size-pill:focus-visible,
+.ff-product-modal__size-btn:focus-visible {
+	outline: 2px solid var(--wp--preset--color--brand, #377530);
+	outline-offset: 2px;
+}
+
+.ff-size-pill.is-selected,
+.ff-product-modal__size-btn.is-selected,
+.ff-product-modal__size-btn[aria-pressed="true"] {
+	border-width: 2px;
+	border-color: var(--wp--preset--color--brand, #377530);
+	background: var(--ff-surface, #fff);
+	color: var(--wp--preset--color--contrast, #0e1114);
+	font-weight: 700;
+}
+
+.ff-size-pill.is-disabled,
+.ff-size-pill:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+	background: color-mix(in srgb, var(--wp--preset--color--contrast, #0e1114) 4%, var(--ff-surface, #fff));
+	color: var(--wp--preset--color--muted, #66707a);
+}
+
+/* Native Select hinter den Pills unsichtbar, bleibt für Woo sync */
+select.ff-size-select--pills,
+.ff-product__buy form.cart .variations select.ff-size-select--pills,
+.ff-product__hero .variations select.ff-size-select--pills {
+	position: absolute !important;
+	width: 1px !important;
+	height: 1px !important;
+	padding: 0 !important;
+	margin: -1px !important;
+	overflow: hidden !important;
+	clip: rect(0, 0, 0, 0) !important;
+	white-space: nowrap !important;
+	border: 0 !important;
+	background: none !important;
+	appearance: none !important;
+	pointer-events: none !important;
+}
+
+.ff-product__hero .variations .value:has(.ff-size-pills),
+.ff-product__hero .variations .value:has(.ff-size-pills-shell),
+.ff-product__buy form.cart .variations .value:has(.ff-size-pills),
+.ff-product__buy form.cart .variations .value:has(.ff-size-pills-shell) {
+	position: relative;
+	display: block;
+	min-width: 0;
+}
+
+/* Legacy dropdown styles kept for any remaining selects without pills */
 .ff-product-modal__size-select {
 	-webkit-appearance: none;
 	appearance: none;
@@ -6513,24 +6718,24 @@ body.is-ff-loading {
 	}
 
 	.ff-product-modal__title-bar {
-		padding: 28px 28px 0 32px !important;
+		padding: 28px 28px 0 20px !important;
 	}
 
 	.ff-product-modal__scroll {
-		padding: 12px 28px 4px 32px !important;
+		padding: 12px 28px 4px 20px !important;
 	}
 
 	.ff-product-modal__actions {
-		padding: 8px 28px 12px 32px !important;
+		padding: 8px 28px 12px 20px !important;
 	}
 
 	.ff-product-modal__facts-wrap,
 	.ff-product-modal__meta {
-		padding: 4px 28px 8px 32px !important;
+		padding: 4px 28px 8px 20px !important;
 	}
 
 	.ff-product-modal__details-below {
-		padding: 0 28px 28px 32px !important;
+		padding: 0 28px 28px 20px !important;
 	}
 
 	.ff-product-modal__media {
@@ -6538,7 +6743,7 @@ body.is-ff-loading {
 	}
 
 	.ff-product-modal__stage {
-		padding: 16px !important;
+		padding: 16px 8px 16px 16px !important;
 		box-sizing: border-box;
 	}
 
@@ -6668,7 +6873,7 @@ body.is-ff-loading {
 	.wp-block-columns.ff-product__hero {
 		display: grid !important;
 		grid-template-columns: minmax(0, 1.9fr) minmax(280px, 0.9fr);
-		column-gap: 44px !important;
+		column-gap: 28px !important;
 		flex-wrap: nowrap !important;
 		align-items: start !important;
 	}
@@ -7215,8 +7420,9 @@ span.onsale,
 	margin: 16px 0 clamp(28px, 4vw, 40px);
 }
 
-.ff-product-modal__scroll .ff-product-acc-stack {
-	margin: 10px 0 0;
+.ff-product-modal__scroll .ff-product-acc-stack,
+.ff-product-modal__details-below .ff-product-acc-stack {
+	margin: 0;
 }
 
 .ff-product-acc-stack > .ff-product-table,
@@ -10311,13 +10517,14 @@ body.is-ff-ptable-open {
 		display: block;
 		width: 100%;
 		/* Fallback bis JS --ff-gal-h setzt: einheitliche Box */
+		--ff-gal-gap: 10px;
 		height: var(--ff-gal-h, auto);
 		aspect-ratio: var(--ff-product-aspect, 2 / 3);
 		max-height: 70vh;
 		margin: 0;
 		padding: 0;
 		overflow: hidden;
-		background: var(--wp--preset--color--base, #f3f5f4);
+		background: var(--ff-surface, #fff);
 	}
 
 	.ff-product-peek__root[style*="--ff-gal-h"] {
@@ -10341,24 +10548,31 @@ body.is-ff-ptable-open {
 
 	.ff-product-peek__slide {
 		position: relative;
+		box-sizing: border-box;
 		flex: 0 0 calc(100% / var(--ff-gal-n, 1));
 		width: calc(100% / var(--ff-gal-n, 1));
 		height: 100% !important;
 		min-height: 100% !important;
 		margin: 0;
-		padding: 0;
+		/* Gleicher weißer Abstand wie Produktpopup mobil */
+		padding: 0 var(--ff-gal-gap, 10px) 0 0;
 		aspect-ratio: auto !important;
 		overflow: hidden;
 		border: 0;
 		border-radius: 0;
-		background: var(--wp--preset--color--base, #f3f5f4);
+		background: var(--ff-surface, #fff);
 	}
 
-	/* !important: schlägt Hero-Regel height:auto / object-fit:contain */
+	.ff-product-peek__slide:last-child {
+		padding-right: 0;
+	}
+
+	/* !important: schlägt Hero-Regel height:auto / object-fit:contain
+	 * Nicht absolute — sonst frisst inset:0 den Pegador-Abstand (padding). */
 	.ff-product__hero .ff-product-peek__slide img,
 	.ff-product-peek__slide img {
-		position: absolute !important;
-		inset: 0 !important;
+		position: relative !important;
+		inset: auto !important;
 		display: block !important;
 		width: 100% !important;
 		height: 100% !important;
@@ -14908,7 +15122,7 @@ body.ff-shape-sharp .ff-shop__filters .wc-block-product-filter-chips__item {
 	width: 100%;
 }
 
-/* Desktop-Filterspalte: Button zeigt „Ansicht“, nicht „2 Spalten“ */
+/* Desktop-Filterspalte: Button zeigt „Spalten“, nicht die Zahl */
 .ff-shop__filters .ff-shop-cols__label--name,
 .ff-shop .wc-block-product-filters__overlay-content .ff-shop-cols__label--name {
 	display: inline !important;
@@ -15026,7 +15240,6 @@ body.ff-shape-sharp .ff-shop__filters .wc-block-product-filter-chips__item {
 	margin: 0 !important;
 	padding: 0 !important;
 	border: 0 !important;
-	border-top: 1px solid var(--ff-filter-row-line, color-mix(in srgb, var(--wp--preset--color--contrast, #0e1114) 10%, transparent)) !important;
 	background: transparent !important;
 }
 
@@ -15110,7 +15323,7 @@ body.ff-shape-sharp .ff-shop__filters .wc-block-product-filter-chips__item {
 	display: none;
 }
 
-/* Inline accordion panel — not a floating card */
+/* Inline accordion panel: 1–4 als Kästchen in einer Zeile */
 .ff-shop-cols__menu {
 	position: static;
 	z-index: auto;
@@ -15118,11 +15331,11 @@ body.ff-shape-sharp .ff-shop__filters .wc-block-product-filter-chips__item {
 	left: auto;
 	min-width: 0;
 	width: 100%;
-	display: flex;
-	flex-direction: column;
-	gap: 0;
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 8px;
 	margin: 0;
-	padding: 0 0 10px;
+	padding: 0 0 12px;
 	background: transparent;
 	border: 0;
 	border-radius: 0;
@@ -15136,62 +15349,50 @@ body.ff-shape-sharp .ff-shop__filters .wc-block-product-filter-chips__item {
 .ff-shop-cols__option {
 	display: flex;
 	align-items: center;
+	justify-content: center;
 	width: 100%;
-	min-height: 0;
-	padding: 8px 0 8px 0.25rem;
-	border: 0;
-	border-radius: 0;
-	background: transparent !important;
+	min-height: 40px;
+	margin: 0;
+	padding: 0;
+	border: 1px solid color-mix(in srgb, var(--wp--preset--color--contrast, #0e1114) 16%, transparent);
+	border-radius: var(--wp--custom--radius--sm, 8px);
+	background: var(--ff-surface, #fff) !important;
 	font: inherit;
 	font-size: 0.9375rem;
-	font-weight: 400;
-	line-height: 1.35;
-	text-align: left;
+	font-weight: 600;
+	line-height: 1;
+	text-align: center;
 	color: var(--wp--preset--color--contrast, #0e1114) !important;
 	cursor: pointer;
 	box-shadow: none;
+	text-decoration: none !important;
 }
 
 .ff-shop-cols__option:hover,
 .ff-shop-cols__option:focus,
 .ff-shop-cols__option:focus-visible {
-	background: transparent !important;
+	background: color-mix(in srgb, var(--wp--preset--color--contrast, #0e1114) 4%, transparent) !important;
 	color: inherit !important;
 	outline: none;
-	text-decoration: underline;
-	text-underline-offset: 2px;
+	text-decoration: none !important;
+	border-color: color-mix(in srgb, var(--wp--preset--color--contrast, #0e1114) 28%, transparent);
 }
 
 .ff-shop-cols__option[aria-checked="true"],
 .ff-shop-cols__option[aria-checked="true"]:hover,
 .ff-shop-cols__option[aria-checked="true"]:focus {
-	background: transparent !important;
-	color: inherit !important;
-	font-weight: 400;
-	text-decoration: underline;
-	text-underline-offset: 2px;
+	background: var(--wp--preset--color--contrast, #0e1114) !important;
+	border-color: var(--wp--preset--color--contrast, #0e1114);
+	color: var(--wp--preset--color--base, #fff) !important;
+	font-weight: 600;
+	text-decoration: none !important;
 }
 
 body.is-cols-1 { --ff-shop-cols: 1; }
 body.is-cols-2 { --ff-shop-cols: 2; }
 body.is-cols-3 { --ff-shop-cols: 3; }
 body.is-cols-4 { --ff-shop-cols: 4; }
-body.is-cols-5 { --ff-shop-cols: 5; }
-
-/* Spalten-Menü: 1 nur mobil, 3–5 nur Desktop */
-.ff-shop-cols__option--mobile {
-	display: none !important;
-}
-
-@media (max-width: 900px) {
-	.ff-shop-cols__option--mobile {
-		display: block !important;
-	}
-
-	.ff-shop-cols__option--desktop {
-		display: none !important;
-	}
-}
+body.is-cols-5 { --ff-shop-cols: 4; }
 
 .ff-shop__main {
 	container-type: inline-size;
@@ -16085,12 +16286,19 @@ body.ff-product-hover-zoom .ff-prod-card__hover-img {
 		right: 0;
 		top: 100%;
 		z-index: 5;
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 8px;
 		margin: 6px 0 0;
-		padding: 8px 12px;
+		padding: 10px;
 		border: 1px solid color-mix(in srgb, var(--wp--preset--color--contrast, #0e1114) 12%, transparent);
 		border-radius: var(--wp--custom--radius--sm, 8px);
 		background: var(--ff-surface, #fff);
 		box-shadow: 0 10px 28px -16px rgba(14, 17, 20, 0.35);
+	}
+
+	.ff-shop .wc-block-product-filters__overlay-content .ff-shop-cols__menu[hidden] {
+		display: none !important;
 	}
 
 	.ff-shop .wc-block-product-filters__overlay-content .ff-shop-cols__btn,
@@ -16388,12 +16596,17 @@ body.ff-product-hover-zoom .ff-prod-card__hover-img {
 	}
 
 	.ff-shop .wc-block-product-filters__overlay-content .ff-shop__filter-acc,
-	.ff-shop .wc-block-product-filters__overlay-content .ff-shop-cols,
 	.ff-shop .wc-block-product-filters__overlay-content .woocommerce-ordering,
 	.ff-shop .wc-block-product-filters__overlay-content .wp-block-woocommerce-catalog-sorting,
 	.ff-shop .wc-block-product-filters__overlay-content .wc-block-catalog-sorting {
 		border: 0 !important;
 		border-top: 1px solid var(--ff-filter-row-line) !important;
+	}
+
+	/* Spalten: kein Akkordeon-Trennstrich — steuert mit eigenem Label + Kasten */
+	.ff-shop .wc-block-product-filters__overlay-content .ff-shop-cols {
+		border: 0 !important;
+		border-top: 0 !important;
 	}
 
 	.ff-shop .wc-block-product-filters__overlay-content .ff-shop__filter-acc__summary,
@@ -16469,7 +16682,7 @@ body.ff-product-hover-zoom .ff-prod-card__hover-img {
 		outline: none;
 	}
 
-	/* Mobil: nur 1–2 Spalten; Desktop-Werte 3–5 auf 2 klemmen */
+	/* Mobil: Cookie steuert 1–4 Spalten (Default 2). */
 	body.woocommerce-shop,
 	body.post-type-archive-product,
 	body.tax-product_cat,
@@ -16495,21 +16708,24 @@ body.ff-product-hover-zoom .ff-prod-card__hover-img {
 	}
 
 	body.woocommerce-shop.is-cols-3,
+	body.post-type-archive-product.is-cols-3,
+	body.tax-product_cat.is-cols-3,
+	body.tax-product_tag.is-cols-3,
+	body.search.woocommerce-page.is-cols-3 {
+		--ff-shop-cols: 3;
+	}
+
 	body.woocommerce-shop.is-cols-4,
 	body.woocommerce-shop.is-cols-5,
-	body.post-type-archive-product.is-cols-3,
 	body.post-type-archive-product.is-cols-4,
 	body.post-type-archive-product.is-cols-5,
-	body.tax-product_cat.is-cols-3,
 	body.tax-product_cat.is-cols-4,
 	body.tax-product_cat.is-cols-5,
-	body.tax-product_tag.is-cols-3,
 	body.tax-product_tag.is-cols-4,
 	body.tax-product_tag.is-cols-5,
-	body.search.woocommerce-page.is-cols-3,
 	body.search.woocommerce-page.is-cols-4,
 	body.search.woocommerce-page.is-cols-5 {
-		--ff-shop-cols: 2;
+		--ff-shop-cols: 4;
 	}
 }
 
@@ -17315,7 +17531,7 @@ body.ff-product-hover-zoom .ff-prod-card__hover-img {
 	.ff-band__copy,
 	.wp-block-group.ff-band__copy {
 		grid-column: 1 !important;
-		grid-row: 1 !important;
+		grid-row: 2 !important;
 		justify-content: flex-start;
 		padding: 28px 20px 24px;
 		min-height: 0 !important;
@@ -17337,7 +17553,7 @@ body.ff-product-hover-zoom .ff-prod-card__hover-img {
 		bottom: auto !important;
 		left: auto !important;
 		grid-column: 1 !important;
-		grid-row: 2 !important;
+		grid-row: 1 !important;
 		width: 100% !important;
 		max-width: 100% !important;
 		height: 240px !important;
@@ -17351,6 +17567,15 @@ body.ff-product-hover-zoom .ff-prod-card__hover-img {
 		object-fit: cover !important;
 		width: 100% !important;
 		height: 100% !important;
+	}
+
+	/* Bild oben → weicher Übergang in die Copy darunter */
+	.ff-band__media::after {
+		background: linear-gradient(
+			180deg,
+			transparent 50%,
+			color-mix(in srgb, var(--wp--preset--color--brand, #377530) 55%, transparent)
+		);
 	}
 
 	.ff-media-split {
@@ -17869,7 +18094,7 @@ body :is(.ff-search-layer, .ff-search-layer-ui).is-closing .ff-search-backdrop {
 	.ff-header > .ff-search-layer-ui.is-open .ff-search-shell,
 	.ff-header > .ff-search-layer-ui.is-open .ff-search-shell.has-background,
 	.ff-header > .ff-search-layer-ui.is-open .ff-search-shell.has-base-background-color {
-		clip-path: inset(-48px round 28px);
+		clip-path: inset(-48px round 16px);
 		opacity: 1;
 		visibility: visible;
 		pointer-events: auto;
@@ -17945,7 +18170,7 @@ body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-shell.has-base-backgr
 }
 
 body :is(.ff-search-layer, .ff-search-layer-ui).is-open .ff-search-shell {
-	clip-path: inset(-48px round 28px);
+	clip-path: inset(-48px round 16px);
 	/* Mega is the scrollport — keep shell from eating touch / chaining to page */
 	overflow-x: hidden !important;
 	overflow-y: hidden !important;
@@ -17957,7 +18182,7 @@ body :is(.ff-search-layer, .ff-search-layer-ui).is-open .ff-search-bar {
 	flex: 0 0 auto;
 }
 
-/* Modern pill search bar */
+/* Search bar — abgerundet, aber keine volle Pill */
 body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-bar,
 body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-bar.has-background,
 body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-bar.has-base-background-color {
@@ -17966,7 +18191,7 @@ body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-bar.has-base-backgrou
 	min-height: 56px;
 	padding: 6px 6px 6px 52px !important;
 	border: 1px solid var(--ff-glass-border) !important;
-	border-radius: 999px !important;
+	border-radius: 16px !important;
 	background: var(--ff-glass-surface) !important;
 	color: var(--ff-glass-ink) !important;
 	-webkit-backdrop-filter: var(--ff-glass-blur);
@@ -18233,7 +18458,7 @@ body :is(.ff-search-layer, .ff-search-layer-ui).is-open .ff-search-bar .ff-searc
 	transition-delay: 0.12s;
 }
 
-/* Suggestions: flush under navbar — square top, rounded bottom only.
+/* Suggestions: flush under navbar — square top, softer bottom radius.
  * Expand as soon as search is open (Beliebt + Vorschläge), not only while typing. */
 body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-mega,
 body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-mega.has-background {
@@ -18244,7 +18469,7 @@ body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-mega.has-background {
 	visibility: hidden;
 	overflow: hidden;
 	transform: translateY(-6px);
-	border-radius: 0 0 24px 24px !important;
+	border-radius: 0 0 12px 12px !important;
 	border-top-left-radius: 0 !important;
 	border-top-right-radius: 0 !important;
 	border: 1px solid var(--ff-glass-border);

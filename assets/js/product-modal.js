@@ -70,11 +70,10 @@
 			return attrs
 				.map(function (attr, index) {
 					var labelId = "ffSizeLabel" + index;
-					var selectId = "ffSizeSelect" + index;
 					var terms = attr.terms.filter(function (term) {
 						return termIsOffered(p, attr, term);
 					});
-					var options = terms
+					var buttons = terms
 						.map(function (term) {
 							var label = term.name || term.slug || "";
 							var value = term.slug || label;
@@ -84,40 +83,34 @@
 							}
 							var on = selectedOptions[attr.name] === value;
 							return (
-								'<option value="' +
+								'<button type="button" class="ff-product-modal__size-btn' +
+								(on ? " is-selected" : "") +
+								'" data-ff-size-attr="' +
+								escapeHtml(attr.name) +
+								'" data-ff-size-value="' +
 								escapeHtml(value) +
-								'"' +
-								(on ? " selected" : "") +
-								">" +
+								'" aria-pressed="' +
+								(on ? "true" : "false") +
+								'">' +
 								escapeHtml(label) +
-								"</option>"
+								"</button>"
 							);
 						})
 						.filter(Boolean)
 						.join("");
-					if (!options) return "";
-					var placeholder = selectedOptions[attr.name]
-						? ""
-						: '<option value="">Bitte wählen</option>';
+					if (!buttons) return "";
 					return (
-						'<div class="ff-product-modal__sizes">' +
-						'<label class="ff-product-modal__sizes-label" id="' +
-						labelId +
-						'" for="' +
-						selectId +
-						'">' +
-						escapeHtml(attr.name) +
-						"</label>" +
-						'<select class="ff-product-modal__size-select" id="' +
-						selectId +
-						'" data-ff-size-attr="' +
-						escapeHtml(attr.name) +
-						'" aria-labelledby="' +
+						'<div class="ff-product-modal__sizes" role="group" aria-labelledby="' +
 						labelId +
 						'">' +
-						placeholder +
-						options +
-						"</select></div>"
+						'<span class="ff-product-modal__sizes-label" id="' +
+						labelId +
+						'">' +
+						escapeHtml(attr.name) +
+						"</span>" +
+						'<div class="ff-size-pills" data-ff-size-pills>' +
+						buttons +
+						"</div></div>"
 					);
 				})
 				.filter(Boolean)
@@ -941,13 +934,22 @@
 					? '<p class="ff-product-modal__note">Varianten und Optionen wählst du auf der Produktseite.</p>'
 					: "";
 
-			var descriptionHtml = "";
-			if (longPlain) {
-				descriptionHtml =
-					'<div class="ff-product-modal__description ff-product-buy__description">' +
-					longDesc +
-					"</div>";
-			}
+			/* Langbeschreibung als Akkordeon „Produktdetails“, standardmäßig eingeklappt */
+			var detailsHtmlAcc = longPlain
+				? '<details class="ff-product-excerpt-acc ff-product-buy__details-acc ff-product-modal__details-acc">' +
+				  '<summary class="ff-product-excerpt-acc__summary">' +
+				  '<span class="ff-product-excerpt-acc__title">Produktdetails</span>' +
+				  '<span class="ff-product-excerpt-acc__icon" aria-hidden="true"></span>' +
+				  "</summary>" +
+				  '<div class="ff-product-excerpt-acc__clip">' +
+				  '<div class="ff-product-excerpt-acc__clip-inner">' +
+				  '<div class="ff-product-excerpt-acc__body">' +
+				  '<div class="ff-product-modal__description ff-product-buy__description">' +
+				  longDesc +
+				  "</div>" +
+				  "</div></div></div>" +
+				  "</details>"
+				: "";
 
 			/* Kurzbeschreibung immer als Akkordeon, standardmäßig eingeklappt */
 			var excerptHtml = shortIsDistinct
@@ -966,8 +968,12 @@
 
 			var tableHtml = personalization.tableHtml || "";
 			var accStack =
-				tableHtml || excerptHtml
-					? '<div class="ff-product-acc-stack">' + tableHtml + excerptHtml + "</div>"
+				detailsHtmlAcc || tableHtml || excerptHtml
+					? '<div class="ff-product-acc-stack">' +
+					  detailsHtmlAcc +
+					  tableHtml +
+					  excerptHtml +
+					  "</div>"
 					: "";
 			var productInfosHtml = renderProductInfos(p);
 			var attrsHtml = renderAttributes(p.attributes);
@@ -994,7 +1000,6 @@
 
 			var detailsHtml =
 				'<div class="ff-product-modal__details-below">' +
-				descriptionHtml +
 				accStack +
 				attrsHtml +
 				optionsNote +
@@ -1073,6 +1078,10 @@
 			setGalleryIndex(0);
 			bindGallerySwipe();
 			bindGalleryHeight();
+
+			if (typeof window.fairflockEnhanceSizePills === "function") {
+				window.fairflockEnhanceSizePills(bodyEl);
+			}
 
 			var persRoot = bodyEl.querySelector("[data-ff-personalization]");
 			if (persRoot && typeof window.fairflockInitPersonalization === "function") {
@@ -1423,13 +1432,22 @@
 				});
 		}
 
-		document.addEventListener("change", function (e) {
-			var sizeSelect = e.target.closest && e.target.closest("select[data-ff-size-attr]");
-			if (!sizeSelect || !layer.contains(sizeSelect)) return;
-			var attrName = sizeSelect.getAttribute("data-ff-size-attr");
-			if (!attrName) return;
-			if (sizeSelect.value) selectedOptions[attrName] = sizeSelect.value;
-			else delete selectedOptions[attrName];
+		document.addEventListener("click", function (e) {
+			var sizeBtn = e.target.closest && e.target.closest("button[data-ff-size-attr]");
+			if (!sizeBtn || !layer.contains(sizeBtn)) return;
+			e.preventDefault();
+			var attrName = sizeBtn.getAttribute("data-ff-size-attr");
+			var value = sizeBtn.getAttribute("data-ff-size-value") || "";
+			if (!attrName || !value) return;
+			selectedOptions[attrName] = value;
+			var group = sizeBtn.closest(".ff-product-modal__sizes");
+			if (group) {
+				group.querySelectorAll("button[data-ff-size-attr]").forEach(function (btn) {
+					var on = btn === sizeBtn;
+					btn.classList.toggle("is-selected", on);
+					btn.setAttribute("aria-pressed", on ? "true" : "false");
+				});
+			}
 			setStatus("");
 		});
 

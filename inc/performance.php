@@ -403,9 +403,19 @@ function fairflock_enqueue_frontend_assets() {
 			)
 		);
 		wp_enqueue_script(
+			'fairflock-product-size-pills',
+			FAIRFLOCK_URI . '/assets/js/product-size-pills.js',
+			array(),
+			FAIRFLOCK_VERSION,
+			array(
+				'strategy'  => 'defer',
+				'in_footer' => true,
+			)
+		);
+		wp_enqueue_script(
 			'fairflock-product-modal',
 			FAIRFLOCK_URI . '/assets/js/product-modal.js',
-			array( 'fairflock-personalization', 'fairflock-loading', 'fairflock-product-image-zoom', 'fairflock-cart-auth' ),
+			array( 'fairflock-personalization', 'fairflock-loading', 'fairflock-product-image-zoom', 'fairflock-cart-auth', 'fairflock-product-size-pills' ),
 			FAIRFLOCK_VERSION,
 			array(
 				'strategy'  => 'defer',
@@ -435,6 +445,19 @@ function fairflock_enqueue_frontend_assets() {
 				'in_footer' => true,
 			)
 		);
+		/* size-pills bereits mit product-modal geladen; auf Produktseite nachziehen falls thin/modal fehlt */
+		if ( ! wp_script_is( 'fairflock-product-size-pills', 'enqueued' ) ) {
+			wp_enqueue_script(
+				'fairflock-product-size-pills',
+				FAIRFLOCK_URI . '/assets/js/product-size-pills.js',
+				array(),
+				FAIRFLOCK_VERSION,
+				array(
+					'strategy'  => 'defer',
+					'in_footer' => true,
+				)
+			);
+		}
 	}
 
 	$shop     = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/' );

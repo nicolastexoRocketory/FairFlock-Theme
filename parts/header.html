@@ -20,7 +20,7 @@
 
 		<!-- wp:navigation {"metadata":{"name":"Navigation · Textfarbe = Menü · Rahmenfarbe = Trennstriche","ignoredHookedBlocks":["woocommerce/customer-account","woocommerce/mini-cart"]},"overlayMenu":"never","className":"ff-header__nav","layout":{"type":"flex","justifyContent":"center"},"style":{"spacing":{"blockGap":"0px"}}} /-->
 
-		<!-- wp:group {"metadata":{"name":"Nav-Icons · Textfarbe optional (sonst = Header-Leiste) · Reihenfolge Suche · Warenkorb · Konto"},"className":"ff-header__icons","style":{"spacing":{"blockGap":"0px","padding":{"top":"0","bottom":"0","left":"0","right":"0"}}},"layout":{"type":"flex","flexWrap":"nowrap","justifyContent":"right","verticalAlignment":"center"}} -->
+		<!-- wp:group {"metadata":{"name":"Nav-Icons · Textfarbe optional (sonst = Header-Leiste) · Reihenfolge Suche · Konto · Warenkorb"},"className":"ff-header__icons","style":{"spacing":{"blockGap":"0px","padding":{"top":"0","bottom":"0","left":"0","right":"0"}}},"layout":{"type":"flex","flexWrap":"nowrap","justifyContent":"right","verticalAlignment":"center"}} -->
 		<div class="wp-block-group ff-header__icons" style="padding-top:0;padding-right:0;padding-bottom:0;padding-left:0">
 
 			<!-- wp:buttons {"className":"ff-header__action-btns","layout":{"type":"flex","flexWrap":"nowrap","justifyContent":"right"},"style":{"spacing":{"blockGap":"8px"}}} -->
@@ -31,18 +31,18 @@
 			</div>
 			<!-- /wp:buttons -->
 
-			<!-- wp:buttons {"className":"ff-header__action-btns ff-header__cart-btns","layout":{"type":"flex","flexWrap":"nowrap","justifyContent":"right"},"style":{"spacing":{"blockGap":"8px"}}} -->
-			<div class="wp-block-buttons ff-header__action-btns ff-header__cart-btns">
-				<!-- wp:button {"metadata":{"name":"Warenkorb"},"className":"ff-cart"} -->
-				<div class="wp-block-button ff-cart"><a class="wp-block-button__link wp-element-button" href="#ff-open-cart" aria-label="Warenkorb" aria-controls="ffCartLayer" aria-expanded="false">Warenkorb<span class="ff-cart__count" id="ffCartCount">0</span></a></div>
-				<!-- /wp:button -->
-			</div>
-			<!-- /wp:buttons -->
-
 			<!-- wp:buttons {"className":"ff-header__action-btns ff-header__account-btns","layout":{"type":"flex","flexWrap":"nowrap","justifyContent":"right"},"style":{"spacing":{"blockGap":"8px"}}} -->
 			<div class="wp-block-buttons ff-header__action-btns ff-header__account-btns">
 				<!-- wp:button {"metadata":{"name":"Konto"},"className":"ff-account is-style-fill"} -->
 				<div class="wp-block-button ff-account is-style-fill"><a class="wp-block-button__link wp-element-button" href="#ff-open-account" aria-label="Konto" aria-controls="ffAccountLayer" aria-expanded="false">Konto</a></div>
+				<!-- /wp:button -->
+			</div>
+			<!-- /wp:buttons -->
+
+			<!-- wp:buttons {"className":"ff-header__action-btns ff-header__cart-btns","layout":{"type":"flex","flexWrap":"nowrap","justifyContent":"right"},"style":{"spacing":{"blockGap":"8px"}}} -->
+			<div class="wp-block-buttons ff-header__action-btns ff-header__cart-btns">
+				<!-- wp:button {"metadata":{"name":"Warenkorb"},"className":"ff-cart"} -->
+				<div class="wp-block-button ff-cart"><a class="wp-block-button__link wp-element-button" href="#ff-open-cart" aria-label="Warenkorb" aria-controls="ffCartLayer" aria-expanded="false">Warenkorb<span class="ff-cart__count" id="ffCartCount">0</span></a></div>
 				<!-- /wp:button -->
 			</div>
 			<!-- /wp:buttons -->

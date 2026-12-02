@@ -1044,7 +1044,11 @@ function fairflock_shop_columns_script() {
 
 		function clampCols(n) {
 			n = parseInt(n, 10) || 0;
-			if (n < 1 || n > 4) return mobileMq.matches ? 2 : 4;
+			if (mobileMq.matches) {
+				if (n < 1 || n > 2) return 2;
+				return n;
+			}
+			if (n < 1 || n > 4) return 4;
 			return n;
 		}
 
@@ -1352,9 +1356,12 @@ function fairflock_shop_category_nav_items_html( array $by_parent, $parent_id, $
 		$classes = array( 'ff-shop__cat-tree-item', 'ff-shop__cat-nav-item' );
 		if ( $depth > 0 ) {
 			$classes[] = 'has-depth-' . min( (int) $depth, 8 );
+			/* Standard: Unterkategorien eingeklappt */
+			$classes[] = 'is-ff-cat-collapsed';
 		}
 		if ( $has_children ) {
 			$classes[] = 'has-ff-cat-children';
+			$classes[] = 'is-ff-cat-branch-closed';
 		}
 		if ( $term_id === (int) $current_id ) {
 			$classes[] = 'is-current';
@@ -1369,10 +1376,13 @@ function fairflock_shop_category_nav_items_html( array $by_parent, $parent_id, $
 		if ( $parent_id > 0 ) {
 			$html .= ' data-ff-parent="' . esc_attr( (string) $parent_id ) . '"';
 		}
+		if ( $depth > 0 ) {
+			$html .= ' aria-hidden="true"';
+		}
 		$html .= '>';
 
 		if ( $has_children ) {
-			$html .= '<button type="button" class="ff-shop__cat-tree-toggle" aria-expanded="true" aria-label="'
+			$html .= '<button type="button" class="ff-shop__cat-tree-toggle" aria-expanded="false" aria-label="'
 				. $toggle_label . '">' . $toggle_icon . '</button>';
 		}
 
@@ -1435,7 +1445,7 @@ function fairflock_get_shop_category_nav_markup() {
 
 	return '<div class="wp-block-woocommerce-product-filter-taxonomy ff-shop__filter-group ff-shop__filter-cats ff-shop__filter-cats--nav">'
 		. '<h3 class="wp-block-heading" style="margin-top:0;margin-bottom:0.625rem">' . $title . '</h3>'
-		. '<nav class="ff-shop__cat-tree ff-shop__cat-nav" data-ff-cat-tree="1" data-ff-cats-expanded="1" aria-label="' . $label . '">'
+		. '<nav class="ff-shop__cat-tree ff-shop__cat-nav" data-ff-cat-tree="1" data-ff-cats-expanded="0" aria-label="' . $label . '">'
 		. '<ul class="ff-shop__cat-nav-list">' . $items . '</ul>'
 		. '</nav>'
 		. '</div>';

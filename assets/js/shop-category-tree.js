@@ -57,6 +57,24 @@
 		});
 	}
 
+	function collapseAll(root) {
+		Array.prototype.forEach.call(
+			root.querySelectorAll(".ff-shop__cat-tree-item.has-ff-cat-children"),
+			function (item) {
+				var termId = Number(item.getAttribute("data-ff-term-id") || 0);
+				var btn = item.querySelector(":scope > .ff-shop__cat-tree-toggle");
+				if (btn) {
+					btn.setAttribute("aria-expanded", "false");
+				}
+				item.classList.add("is-ff-cat-branch-closed");
+				if (termId) {
+					setBranchCollapsed(root, termId, true);
+				}
+			}
+		);
+		root.setAttribute("data-ff-cats-expanded", "0");
+	}
+
 	function enhance(root) {
 		if (!root || root.dataset.ffCatNavReady === "1") {
 			return;
@@ -69,6 +87,8 @@
 				bindToggle(root, btn);
 			}
 		);
+		/* Standard: alle Zweige eingeklappt (auch nach Client-Navigation). */
+		collapseAll(root);
 	}
 
 	function scan(scope) {

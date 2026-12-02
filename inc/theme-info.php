@@ -20,6 +20,42 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.709',
+			'items'   => array(
+				__( 'Shop-Filter mobil: mehr Abstand unter „Spalten“; Doppel-Trennstrich über Sortierung entfernt.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.708',
+			'items'   => array(
+				__( 'Header: Warenkorb ganz rechts (Suche → Konto → Warenkorb).', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.707',
+			'items'   => array(
+				__( 'Shop-Filter Kategorie: Baum standardmäßig komplett eingeklappt.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.706',
+			'items'   => array(
+				__( 'Produktseite: Galerie-Thumbnails ausgeblendet (Peek/Collage reichen).', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.705',
+			'items'   => array(
+				__( 'Produktseite mobil: leichter Rechts-Overflow (100vw-Galerie) behoben.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.704',
+			'items'   => array(
+				__( 'Shop-Filter mobil: Spaltenwahl nur noch 1 oder 2.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.703',
 			'items'   => array(
 				__( 'Größen-Slideshow: Opacity-Fade am Rand weiter/größer.', 'fairflock' ),

@@ -161,8 +161,9 @@ function fairflock_account_icon_button_html() {
 }
 
 /**
- * Ensures the profile icon is present and last inside .ff-header__icons
+ * Ensures the profile icon is present inside .ff-header__icons
  * (covers Site-Editor copies that still miss the button).
+ * Visual order via CSS: Suche → Konto → Warenkorb.
  *
  * @since 0.9.447
  *
@@ -180,7 +181,7 @@ function fairflock_ensure_header_account_icon( $block_content, $block ) {
 		return $block_content;
 	}
 
-	/* Already has our button — keep as-is (order from template). */
+	/* Already has our button — keep as-is (order from CSS/template). */
 	if ( false !== strpos( $block_content, 'ff-account' ) && false !== strpos( $block_content, '#ff-open-account' ) ) {
 		return $block_content;
 	}
@@ -194,6 +195,12 @@ function fairflock_ensure_header_account_icon( $block_content, $block ) {
 		$block_content,
 		1
 	);
+
+	/* Insert before cart so DOM order matches Suche → Konto → Warenkorb. */
+	if ( preg_match( '/(<div[^>]*\bff-header__cart-btns\b[^>]*>)/', $block_content, $m, PREG_OFFSET_CAPTURE ) ) {
+		$pos = (int) $m[1][1];
+		return substr( $block_content, 0, $pos ) . $button . substr( $block_content, $pos );
+	}
 
 	if ( preg_match( '/<\/div>\s*$/', $block_content ) ) {
 		return preg_replace( '/<\/div>\s*$/', $button . '</div>', $block_content, 1 );

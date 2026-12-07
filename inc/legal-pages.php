@@ -511,6 +511,37 @@ add_filter( 'body_class', 'fairflock_legal_body_classes' );
  * Ensures <main> carries ff-account-page even when the Site Editor
  * serves page.html (main.ff-page) instead of page-my-account.html.
  *
+ * Prefers render_block_data (className attr) over HTML regex.
+ *
+ * @since 0.9.719
+ *
+ * @param array<string, mixed> $parsed_block Parsed block before render.
+ * @return array<string, mixed>
+ */
+function fairflock_account_ensure_main_class_data( $parsed_block ) {
+	if ( ! is_array( $parsed_block ) ) {
+		return $parsed_block;
+	}
+	if ( ( $parsed_block['blockName'] ?? '' ) !== 'core/group' ) {
+		return $parsed_block;
+	}
+	if ( ( $parsed_block['attrs']['tagName'] ?? '' ) !== 'main' ) {
+		return $parsed_block;
+	}
+	if ( ! function_exists( 'is_account_page' ) || ! is_account_page() ) {
+		return $parsed_block;
+	}
+	$class = (string) ( $parsed_block['attrs']['className'] ?? '' );
+	if ( ! preg_match( '/\bff-account-page\b/', $class ) ) {
+		$parsed_block['attrs']['className'] = trim( $class . ' ff-account-page' );
+	}
+	return $parsed_block;
+}
+add_filter( 'render_block_data', 'fairflock_account_ensure_main_class_data', 10 );
+
+/**
+ * Fallback: inject class into rendered <main> HTML if attrs path missed.
+ *
  * @since 0.9.719
  *
  * @param string               $block_content Rendered block HTML.

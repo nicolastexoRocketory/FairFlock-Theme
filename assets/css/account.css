@@ -54,14 +54,25 @@ body.ff-account-page main.ff-page::before {
 		linear-gradient(180deg, var(--ff-trust-base) 0%, transparent 100%);
 }
 
-/* —— Outer shell only —— */
+/*
+ * Outer shell only — title + post-content / woocommerce.
+ * Covers page-my-account.html (main.ff-account-page) AND page.html (main.ff-page)
+ * when body carries .woocommerce-account / .ff-account-page.
+ */
 .ff-account-page__intro,
-.ff-account-page > .wp-block-post-content,
-.ff-account-page > .wp-block-woocommerce-store-notices,
-.ff-account-page > .woocommerce,
-body.woocommerce-account .ff-account-page > .wp-block-post-content,
-body.woocommerce-account .ff-account-page > .woocommerce,
-body.woocommerce-account main.ff-account-page > .woocommerce {
+main.ff-account-page > .wp-block-post-content,
+main.ff-account-page > .wp-block-woocommerce-store-notices,
+main.ff-account-page > .woocommerce,
+body.woocommerce-account main > .wp-block-post-title,
+body.woocommerce-account main > .ff-page__title,
+body.woocommerce-account main > .wp-block-post-content,
+body.woocommerce-account main > .wp-block-woocommerce-store-notices,
+body.woocommerce-account main > .woocommerce,
+body.ff-account-page main > .wp-block-post-title,
+body.ff-account-page main > .ff-page__title,
+body.ff-account-page main > .wp-block-post-content,
+body.ff-account-page main > .wp-block-woocommerce-store-notices,
+body.ff-account-page main > .woocommerce {
 	width: min(var(--ff-shell), var(--ff-account-max, 960px)) !important;
 	max-width: min(var(--ff-shell), var(--ff-account-max, 960px)) !important;
 	margin-inline: auto !important;
@@ -70,8 +81,16 @@ body.woocommerce-account main.ff-account-page > .woocommerce {
 	box-sizing: border-box;
 }
 
+body.woocommerce-account main > .wp-block-post-title,
+body.woocommerce-account main > .ff-page__title,
+body.ff-account-page main > .wp-block-post-title,
+body.ff-account-page main > .ff-page__title {
+	margin-bottom: 0.35em;
+}
+
 .ff-account-page .wp-block-post-content.alignwide,
-.ff-account-page .alignwide {
+.ff-account-page .alignwide,
+body.woocommerce-account main .alignwide {
 	margin-left: auto !important;
 	margin-right: auto !important;
 }

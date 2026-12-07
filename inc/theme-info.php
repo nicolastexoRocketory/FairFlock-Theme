@@ -20,6 +20,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.721',
+			'items'   => array(
+				__( 'Mein Konto: Seitenbreite/Abstände wieder über Shell (max. 960px) — auch mit Default-Seiten-Template.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.720',
 			'items'   => array(
 				__( 'PayPal-Buttons: Rundung folgt dem Shop-CTA (--ff-r-sm / Formen→Eckig), weiße iframe-Ecken per Füllfarbe maskiert.', 'fairflock' ),

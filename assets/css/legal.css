@@ -77,7 +77,7 @@ body.ff-legal-page .ff-legal-page .wp-block-post-content,
 	box-sizing: border-box;
 	background: var(--wp--custom--surface, #fff);
 	border: 1px solid var(--ff-legal-line);
-	border-radius: var(--wp--custom--radius--md, 16px);
+	border-radius: var(--ff-r-md);
 	font-size: 1.05rem;
 	line-height: 1.65;
 	color: var(--wp--preset--color--contrast, #0e1114);

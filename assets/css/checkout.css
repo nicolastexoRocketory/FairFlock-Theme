@@ -64,9 +64,9 @@
 	--co-s6: 48px;
 	--co-s8: 64px;
 
-	--co-radius-s: 8px;
-	--co-radius-m: 12px;
-	--co-radius-l: 16px;
+	--co-radius-s: var(--ff-r-sm, 8px);
+	--co-radius-m: max(0px, calc(var(--ff-r-md, 16px) - 4px)); /* 12 when md=16 */
+	--co-radius-l: var(--ff-r-md, 16px);
 
 	--co-field-h: 56px;
 	--co-width: 1120px;
@@ -631,7 +631,7 @@ body.ff-checkout-dark .ff-checkout {
 	min-height: 24px;
 	margin: 0;
 	border: 1.5px solid var(--co-field-line-hover);
-	border-radius: 6px;
+	border-radius: var(--co-radius-s, var(--ff-r-sm));
 	background: var(--co-field);
 	box-shadow: none;
 	appearance: none;
@@ -890,6 +890,32 @@ body.ff-checkout-dark .ff-checkout {
 	margin: 0;
 }
 
+/*
+ * PayPal Smart Buttons (Payment Plugins / Blocks): iframe hat weiße Ecken
+ * hinter dem abgerundeten Blau — Host auf PayPal-„rect“ (~4px) clippen.
+ */
+.ff-checkout .paypal-buttons,
+.ff-checkout .paypal-buttons-context-iframe,
+.ff-checkout [id^="zoid-paypal-buttons"],
+.ff-checkout .wc-ppcp-paypal__buttons,
+.ff-checkout [id^="wc-ppcp-"][id*="button"],
+.ff-checkout [id^="express-payment-method-ppcp"] {
+	background: transparent !important;
+	border-radius: 4px !important;
+	overflow: hidden !important;
+	box-shadow: none !important;
+	line-height: 0;
+}
+
+.ff-checkout .paypal-buttons iframe,
+.ff-checkout .wc-ppcp-paypal__buttons iframe,
+.ff-checkout [id^="zoid-paypal-buttons"] iframe,
+.ff-checkout [id^="express-payment-method-ppcp"] iframe {
+	background: transparent !important;
+	border: 0 !important;
+	border-radius: 4px !important;
+}
+
 /* —— Delivery mode: ship / pick up (segmented control) —— */
 .ff-checkout .wc-block-checkout__shipping-method-container {
 	display: grid;
@@ -1125,7 +1151,7 @@ body.ff-checkout-dark .ff-checkout {
 	height: 24px;
 	padding: 0 var(--co-s1);
 	border: 0;
-	border-radius: 12px;
+	border-radius: var(--co-radius-m);
 	background: var(--co-ink);
 	box-shadow: none;
 	color: var(--co-on-ink);

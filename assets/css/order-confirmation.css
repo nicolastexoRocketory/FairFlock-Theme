@@ -27,7 +27,7 @@
 	box-sizing: border-box !important;
 	background: var(--ff-trust-surface, #fff);
 	border: 1px solid var(--ff-order-line);
-	border-radius: var(--wp--custom--radius--md, 16px);
+	border-radius: var(--ff-r-md);
 	color: var(--ff-trust-ink, #0e1114);
 }
 
@@ -119,7 +119,7 @@
 	border: 1px solid var(--ff-order-line) !important;
 	border-collapse: separate !important;
 	border-spacing: 0 !important;
-	border-radius: var(--wp--custom--radius--sm, 8px);
+	border-radius: var(--ff-r-sm);
 	overflow: hidden;
 	background: transparent !important;
 }
@@ -172,7 +172,7 @@
 	margin: 0 0 24px !important;
 	padding: 14px 16px;
 	border: 1px solid var(--ff-order-line);
-	border-radius: var(--wp--custom--radius--sm, 8px);
+	border-radius: var(--ff-r-sm);
 	background: color-mix(in srgb, var(--ff-trust-ink, #0e1114) 4%, var(--ff-trust-surface, #fff));
 }
 

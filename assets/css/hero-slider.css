@@ -25,7 +25,7 @@
 	--fs-space-3: 24px;
 	--fs-space-6: 48px;
 	--fs-space-8: 64px;
-	--fs-r-sm: var(--wp--custom--radius--sm, 8px);
+	--fs-r-sm: var(--ff-r-sm, 8px);
 	--fs-t1: 0.875rem;
 	--fs-t2: 1rem;
 
@@ -742,7 +742,7 @@ body.ff-hero-nav-cluster .fs-nav .fs-dots {
 	width: 100%;
 	mask-image: none;
 	padding: 12px 16px 8px;
-	border-radius: var(--wp--custom--radius--sm, 8px);
+	border-radius: var(--fs-r-sm);
 }
 
 .editor-styles-wrapper .ff-pattern-trust .strip::after,
@@ -797,7 +797,7 @@ body.ff-hero-nav-cluster .fs-nav .fs-dots {
 	white-space: normal;
 	padding: 10px 12px;
 	border: 1px dashed color-mix(in srgb, #fff 40%, transparent);
-	border-radius: var(--wp--custom--radius--sm, 8px);
+	border-radius: var(--fs-r-sm);
 	background: color-mix(in srgb, #fff 12%, transparent);
 	color: #fff;
 	text-shadow: none;
@@ -1017,7 +1017,7 @@ body.ff-hero-nav-cluster .fs-nav .fs-dots {
 	pointer-events: auto !important;
 	min-height: 280px;
 	border: 1px dashed rgba(255, 255, 255, 0.28);
-	border-radius: 8px;
+	border-radius: var(--fs-r-sm);
 	overflow: hidden;
 }
 

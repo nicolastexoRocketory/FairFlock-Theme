@@ -218,7 +218,7 @@ body.ff-about-page .ff-about-page .wp-block-post-content > *.alignfull,
 .ff-about-hero .wp-block-button__link {
 	min-height: 48px;
 	padding: 12px 22px;
-	border-radius: var(--wp--custom--radius--sm, 8px);
+	border-radius: var(--ff-r-sm);
 	background: var(--wp--preset--color--brand, #377530) !important;
 	color: #fff !important;
 	font-weight: 700;

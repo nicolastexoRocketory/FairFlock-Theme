@@ -144,13 +144,15 @@ body.woocommerce-account .woocommerce-notices-wrapper,
 
 body.woocommerce-account .woocommerce-MyAccount-navigation,
 .ff-account-page .woocommerce-MyAccount-navigation {
+	--ff-r: var(--ff-r-md);
+	--ff-pad: 10px;
 	float: none !important;
 	width: 100% !important;
 	max-width: none !important;
 	min-width: 0;
 	background: var(--ff-account-panel);
 	border: 1px solid var(--ff-account-line);
-	border-radius: var(--wp--custom--radius--md, 16px);
+	border-radius: var(--ff-r);
 	padding: 10px;
 	position: sticky;
 	top: calc(var(--ff-header-clearance, 96px) + 8px);
@@ -182,7 +184,7 @@ body.woocommerce-account .woocommerce-MyAccount-navigation a,
 	margin: 0;
 	padding: 10px 12px !important;
 	border: 0;
-	border-radius: var(--wp--custom--radius--sm, 8px);
+	border-radius: var(--ff-r-in);
 	background: transparent !important;
 	box-shadow: none !important;
 	color: var(--ff-trust-ink) !important;
@@ -221,13 +223,16 @@ body.woocommerce-account .woocommerce-MyAccount-navigation li.is-active a,
 
 body.woocommerce-account .woocommerce-MyAccount-content,
 .ff-account-page .woocommerce-MyAccount-content {
+	--ff-r: var(--ff-r-md);
+	--ff-pad: var(--ff-account-space-lg);
+	--ff-account-radius: var(--ff-r-in);
 	float: none !important;
 	width: 100% !important;
 	max-width: none !important;
 	min-width: 0;
 	background: var(--ff-account-panel);
 	border: 1px solid var(--ff-account-line);
-	border-radius: var(--wp--custom--radius--md, 16px);
+	border-radius: var(--ff-r);
 	padding: var(--ff-account-space-lg);
 	box-sizing: border-box;
 	overflow-wrap: anywhere;
@@ -313,7 +318,7 @@ body.woocommerce-account #customer_login h2,
 	justify-content: space-between;
 	gap: 16px 20px;
 	padding: 18px 18px 18px 20px;
-	border-radius: var(--wp--custom--radius--sm, 8px);
+	border-radius: var(--ff-r-sm);
 	border: 1px solid color-mix(in srgb, var(--wp--preset--color--brand, #377530) 28%, transparent);
 	background:
 		linear-gradient(135deg, color-mix(in srgb, var(--wp--preset--color--brand, #377530) 10%, transparent), transparent 62%),
@@ -358,7 +363,7 @@ body.woocommerce-account #customer_login h2,
 	justify-content: center;
 	min-height: 44px;
 	padding: 10px 18px !important;
-	border-radius: var(--wp--custom--radius--sm, 8px);
+	border-radius: var(--ff-r-sm);
 	background: var(--wp--preset--color--brand, #377530) !important;
 	color: #fff !important;
 	font-size: 0.9375rem !important;
@@ -402,7 +407,7 @@ body.woocommerce-account .woocommerce-error,
 	box-sizing: border-box;
 	margin: 0;
 	padding: 14px 16px;
-	border-radius: var(--wp--custom--radius--sm, 8px);
+	border-radius: var(--ff-r-sm);
 	min-width: 0;
 }
 
@@ -509,7 +514,7 @@ body.woocommerce-account .woocommerce-Addresses .col-2,
 	padding: 20px 20px 18px !important;
 	background: var(--ff-account-panel, var(--ff-account-field, #fff));
 	border: 1px solid var(--ff-account-line);
-	border-radius: var(--wp--custom--radius--sm, 8px);
+	border-radius: var(--ff-r-sm);
 	min-width: 0;
 	min-height: 11.5rem;
 	box-sizing: border-box;
@@ -565,7 +570,7 @@ body.woocommerce-account .woocommerce-Address-title .edit,
 	min-height: 2.5rem;
 	margin: 4px 0 0;
 	padding: 0.55rem 1rem;
-	border-radius: var(--wp--custom--radius--sm, 8px);
+	border-radius: var(--ff-r-sm);
 	border: 1px solid color-mix(in srgb, var(--ff-trust-ink) 35%, transparent);
 	background: transparent;
 	color: var(--ff-trust-ink) !important;
@@ -664,7 +669,7 @@ body.woocommerce-account textarea {
 	min-height: 48px;
 	padding: 10px 12px;
 	border: 1px solid var(--ff-account-line);
-	border-radius: var(--wp--custom--radius--sm, 8px);
+	border-radius: var(--ff-r-sm);
 	background: var(--ff-account-field) !important;
 	color: var(--ff-trust-ink) !important;
 	caret-color: var(--ff-trust-ink);
@@ -719,7 +724,7 @@ body.woocommerce-account .woocommerce-MyAccount-content fieldset,
 	margin: 8px 0 0;
 	padding: 18px;
 	border: 1px solid var(--ff-account-line);
-	border-radius: var(--wp--custom--radius--sm, 8px);
+	border-radius: var(--ff-r-sm);
 	display: grid;
 	gap: 12px;
 }
@@ -757,7 +762,7 @@ body.woocommerce-lost-password button.button {
 	min-height: 48px;
 	padding: 10px 18px;
 	border: 0 !important;
-	border-radius: var(--wp--custom--radius--sm, 8px);
+	border-radius: var(--ff-r-sm);
 	/* Brand stays readable on light and dark account surfaces. */
 	background: var(--wp--preset--color--brand, #c8102e) !important;
 	color: #fff !important;
@@ -785,6 +790,9 @@ body.woocommerce-account #customer_login .col-1,
 body.woocommerce-account #customer_login .col-2,
 .ff-account-page #customer_login .u-column1,
 .ff-account-page #customer_login .u-column2 {
+	--ff-r: var(--ff-r-md);
+	--ff-pad: 24px;
+	--ff-account-radius: var(--ff-r-in);
 	float: none !important;
 	width: 100% !important;
 	max-width: none !important;
@@ -792,7 +800,7 @@ body.woocommerce-account #customer_login .col-2,
 	padding: 24px !important;
 	background: var(--ff-account-panel);
 	border: 1px solid var(--ff-account-line);
-	border-radius: var(--wp--custom--radius--md, 16px);
+	border-radius: var(--ff-r);
 	box-sizing: border-box;
 }
 
@@ -801,12 +809,15 @@ body.woocommerce-account .woocommerce > .woocommerce-form-login,
 body.woocommerce-account .woocommerce > form.login,
 .ff-account-page .woocommerce > .woocommerce-form-login,
 .ff-account-page .woocommerce > form.login {
+	--ff-r: var(--ff-r-md);
+	--ff-pad: 24px;
+	--ff-account-radius: var(--ff-r-in);
 	max-width: 420px;
 	margin: 0 auto;
 	padding: 24px;
 	background: var(--ff-account-panel);
 	border: 1px solid var(--ff-account-line);
-	border-radius: var(--wp--custom--radius--md, 16px);
+	border-radius: var(--ff-r);
 	display: grid;
 	gap: 12px;
 	box-sizing: border-box;
@@ -862,12 +873,15 @@ body.woocommerce-account.woocommerce-lost-password .woocommerce > h2 {
 body.woocommerce-lost-password .woocommerce-ResetPassword,
 body.woocommerce-account .woocommerce-ResetPassword,
 .ff-account-page .woocommerce-ResetPassword {
+	--ff-r: var(--ff-r-md);
+	--ff-pad: 24px;
+	--ff-account-radius: var(--ff-r-in);
 	width: 100%;
 	margin: 0;
 	padding: 24px !important;
 	background: color-mix(in srgb, var(--ff-trust-ink) 6%, var(--ff-trust-base)) !important;
 	border: 1px solid color-mix(in srgb, var(--ff-trust-ink) 14%, transparent) !important;
-	border-radius: var(--wp--custom--radius--md, 16px) !important;
+	border-radius: var(--ff-r) !important;
 	display: grid !important;
 	gap: 14px;
 	box-sizing: border-box;
@@ -912,7 +926,7 @@ body.woocommerce-account .woocommerce-ResetPassword input[type="password"] {
 	min-height: 48px !important;
 	padding: 10px 14px !important;
 	border: 1px solid color-mix(in srgb, var(--ff-trust-ink) 18%, transparent) !important;
-	border-radius: var(--wp--custom--radius--sm, 8px) !important;
+	border-radius: var(--ff-r-sm) !important;
 	background: color-mix(in srgb, var(--ff-trust-ink) 8%, var(--ff-trust-base)) !important;
 	color: var(--ff-trust-ink) !important;
 	caret-color: var(--ff-trust-ink);
@@ -934,7 +948,7 @@ body.woocommerce-account.woocommerce-lost-password .woocommerce-info,
 body.woocommerce-account.woocommerce-lost-password .woocommerce-error {
 	width: 100%;
 	margin: 0 0 8px !important;
-	border-radius: var(--wp--custom--radius--sm, 8px);
+	border-radius: var(--ff-r-sm);
 }
 
 body.woocommerce-account .woocommerce:not(:has(.woocommerce-MyAccount-navigation)):not(:has(#customer_login)) {
@@ -1095,7 +1109,7 @@ body.woocommerce-account {
 	--ff-account-control-h: 44px;
 	--ff-account-text: 0.9375rem;
 	--ff-account-small: 0.8125rem;
-	--ff-account-radius: var(--wp--custom--radius--sm, 8px);
+	--ff-account-radius: var(--ff-r-sm);
 }
 
 /* Fließtext: überall gleiche Größe und Farbe */

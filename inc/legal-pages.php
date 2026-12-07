@@ -506,3 +506,47 @@ function fairflock_legal_body_classes( $classes ) {
 	return $classes;
 }
 add_filter( 'body_class', 'fairflock_legal_body_classes' );
+
+/**
+ * Ensures <main> carries ff-account-page even when the Site Editor
+ * serves page.html (main.ff-page) instead of page-my-account.html.
+ *
+ * @since 0.9.719
+ *
+ * @param string               $block_content Rendered block HTML.
+ * @param array<string, mixed> $block         Parsed block.
+ * @return string
+ */
+function fairflock_account_ensure_main_class( $block_content, $block ) {
+	if ( ! function_exists( 'is_account_page' ) || ! is_account_page() ) {
+		return $block_content;
+	}
+	if ( ( $block['attrs']['tagName'] ?? '' ) !== 'main' ) {
+		return $block_content;
+	}
+	if ( ! is_string( $block_content ) || $block_content === '' ) {
+		return $block_content;
+	}
+	if ( preg_match( '/\bff-account-page\b/', $block_content ) ) {
+		return $block_content;
+	}
+	$updated = preg_replace(
+		'/<main\b([^>]*\bclass=")([^"]*)("/i',
+		'<main$1$2 ff-account-page$3',
+		$block_content,
+		1,
+		$count
+	);
+	if ( is_string( $updated ) && $count > 0 ) {
+		return $updated;
+	}
+	$updated = preg_replace(
+		'/<main\b(?![^>]*\bclass=)/i',
+		'<main class="ff-account-page"',
+		$block_content,
+		1,
+		$count
+	);
+	return ( is_string( $updated ) && $count > 0 ) ? $updated : $block_content;
+}
+add_filter( 'render_block_core/group', 'fairflock_account_ensure_main_class', 20, 2 );

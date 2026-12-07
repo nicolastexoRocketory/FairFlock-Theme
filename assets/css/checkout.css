@@ -891,17 +891,23 @@ body.ff-checkout-dark .ff-checkout {
 }
 
 /*
- * PayPal Smart Buttons (Payment Plugins / Blocks): iframe hat weiße Ecken
- * hinter dem abgerundeten Blau — Host auf PayPal-„rect“ (~4px) clippen.
+ * PayPal Smart Buttons (Payment Plugins / Blocks): Clip auf Checkout-CTA-Radius
+ * (--co-radius-s = --ff-r-sm). Füllfarbe pro Button maskiert iframe-weiße Ecken.
  */
-.ff-checkout .paypal-buttons,
-.ff-checkout .paypal-buttons-context-iframe,
-.ff-checkout [id^="zoid-paypal-buttons"],
 .ff-checkout .wc-ppcp-paypal__buttons,
 .ff-checkout [id^="wc-ppcp-"][id*="button"],
 .ff-checkout [id^="express-payment-method-ppcp"] {
 	background: transparent !important;
-	border-radius: 4px !important;
+	line-height: 0;
+}
+
+.ff-checkout .paypal-buttons,
+.ff-checkout .paypal-buttons-context-iframe,
+.ff-checkout [id^="zoid-paypal-buttons"],
+.ff-checkout .wc-ppcp-paypal__buttons .paypal-buttons,
+.ff-checkout [id^="express-payment-method-ppcp"] .paypal-buttons {
+	background: var(--ff-paypal-fill-gold, #ffc439) !important;
+	border-radius: var(--co-radius-s, var(--ff-paypal-radius, var(--ff-r-sm, 8px))) !important;
 	overflow: hidden !important;
 	box-shadow: none !important;
 	line-height: 0;
@@ -913,7 +919,27 @@ body.ff-checkout-dark .ff-checkout {
 .ff-checkout [id^="express-payment-method-ppcp"] iframe {
 	background: transparent !important;
 	border: 0 !important;
-	border-radius: 4px !important;
+	border-radius: inherit !important;
+}
+
+.ff-checkout .paypal-buttons-color-blue,
+.ff-checkout .paypal-button-color-blue {
+	background: var(--ff-paypal-fill-blue, #0070ba) !important;
+}
+
+.ff-checkout .paypal-buttons-color-silver,
+.ff-checkout .paypal-button-color-silver {
+	background: var(--ff-paypal-fill-silver, #eee) !important;
+}
+
+.ff-checkout .paypal-buttons-color-black,
+.ff-checkout .paypal-button-color-black {
+	background: var(--ff-paypal-fill-black, #2c2e2f) !important;
+}
+
+.ff-checkout .paypal-buttons-color-white,
+.ff-checkout .paypal-button-color-white {
+	background: var(--ff-paypal-fill-white, #fff) !important;
 }
 
 /* —— Delivery mode: ship / pick up (segmented control) —— */

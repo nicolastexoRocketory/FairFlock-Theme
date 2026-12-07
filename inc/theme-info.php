@@ -20,6 +20,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.720',
+			'items'   => array(
+				__( 'PayPal-Buttons: Rundung folgt dem Shop-CTA (--ff-r-sm / Formen→Eckig), weiße iframe-Ecken per Füllfarbe maskiert.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.719',
+			'items'   => array(
+				__( 'Mein Konto: Abstände greifen wieder, auch wenn die Seite das Default-Template (main.ff-page) nutzt; Adresskarten mit Gap und Innenabstand.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.718',
 			'items'   => array(
 				__( 'Fix: Radius-Tokens waren zirkulär (--ff-r-sm: var(--ff-r-sm)) und setzten alle Rundungen auf 0.', 'fairflock' ),

@@ -7,9 +7,13 @@
  * Shell width only on the outer wrappers — never nest --ff-shell inside --ff-shell.
  */
 
-/* Only the <main>: body also carries .ff-account-page and must not get clearance/gradient. */
-main.ff-account-page {
-	/* Trust-Tokens von :root (Theme Base/Contrast) */
+/*
+ * Spacing/tokens on body: Mein Konto can render via page.html (main.ff-page)
+ * instead of page-my-account.html (main.ff-account-page). Vars must still resolve.
+ * Shell chrome (clearance/gradient) only on <main> — never on body.
+ */
+body.woocommerce-account,
+body.ff-account-page {
 	--ff-account-line: color-mix(in srgb, var(--ff-trust-ink) 12%, transparent);
 	--ff-account-panel: var(--ff-trust-surface);
 	--ff-account-field: var(--ff-trust-soft);
@@ -17,6 +21,11 @@ main.ff-account-page {
 	--ff-account-space: 16px;
 	--ff-account-space-lg: 24px;
 	--ff-account-gap: clamp(16px, 2.5vw, 28px);
+}
+
+main.ff-account-page,
+body.woocommerce-account main.ff-page,
+body.ff-account-page main.ff-page {
 	color: var(--ff-trust-ink);
 	background: var(--ff-trust-base);
 	position: relative;
@@ -24,14 +33,16 @@ main.ff-account-page {
 	width: 100% !important;
 	max-width: none !important;
 	margin-inline: 0 !important;
-	padding-top: calc(var(--ff-header-clearance) + var(--ff-account-space)) !important;
+	padding-top: calc(var(--ff-header-clearance) + var(--ff-account-space, 16px)) !important;
 	padding-bottom: clamp(40px, 6vw, 64px) !important;
 	padding-left: 0 !important;
 	padding-right: 0 !important;
 	box-sizing: border-box;
 }
 
-main.ff-account-page::before {
+main.ff-account-page::before,
+body.woocommerce-account main.ff-page::before,
+body.ff-account-page main.ff-page::before {
 	content: "";
 	position: absolute;
 	inset: 0 0 auto;
@@ -224,7 +235,7 @@ body.woocommerce-account .woocommerce-MyAccount-navigation li.is-active a,
 body.woocommerce-account .woocommerce-MyAccount-content,
 .ff-account-page .woocommerce-MyAccount-content {
 	--ff-r: var(--ff-r-md);
-	--ff-pad: var(--ff-account-space-lg);
+	--ff-pad: var(--ff-account-space-lg, 24px);
 	--ff-account-radius: var(--ff-r-in);
 	float: none !important;
 	width: 100% !important;
@@ -233,13 +244,13 @@ body.woocommerce-account .woocommerce-MyAccount-content,
 	background: var(--ff-account-panel);
 	border: 1px solid var(--ff-account-line);
 	border-radius: var(--ff-r);
-	padding: var(--ff-account-space-lg);
+	padding: var(--ff-account-space-lg, 24px);
 	box-sizing: border-box;
 	overflow-wrap: anywhere;
 	color: var(--ff-trust-ink);
 	display: flex;
 	flex-direction: column;
-	gap: var(--ff-account-space);
+	gap: var(--ff-account-space, 16px);
 }
 
 body.woocommerce-account .woocommerce-MyAccount-content > *,
@@ -485,7 +496,7 @@ body.woocommerce-account .col2-set.addresses,
 .ff-account-page .u-columns.woocommerce-Addresses {
 	display: grid !important;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: var(--ff-account-space);
+	gap: var(--ff-account-space, 16px) !important;
 	width: 100% !important;
 	margin: 0.75rem 0 0 !important;
 	padding: 0 !important;
@@ -512,9 +523,10 @@ body.woocommerce-account .woocommerce-Addresses .col-2,
 	max-width: none !important;
 	margin: 0 !important;
 	padding: 20px 20px 18px !important;
-	background: var(--ff-account-panel, var(--ff-account-field, #fff));
+	background: var(--ff-account-field, var(--ff-account-soft, var(--ff-trust-soft)));
 	border: 1px solid var(--ff-account-line);
-	border-radius: var(--ff-r-sm);
+	/* Inset cards: sm token — content pad (24) > outer r (16), so --ff-r-in would be 0. */
+	border-radius: var(--ff-r-sm, 8px);
 	min-width: 0;
 	min-height: 11.5rem;
 	box-sizing: border-box;
@@ -570,7 +582,7 @@ body.woocommerce-account .woocommerce-Address-title .edit,
 	min-height: 2.5rem;
 	margin: 4px 0 0;
 	padding: 0.55rem 1rem;
-	border-radius: var(--ff-r-sm);
+	border-radius: var(--ff-r-sm, 8px);
 	border: 1px solid color-mix(in srgb, var(--ff-trust-ink) 35%, transparent);
 	background: transparent;
 	color: var(--ff-trust-ink) !important;
@@ -994,9 +1006,15 @@ body.woocommerce-account .woocommerce-form-login .woocommerce-form-login__rememb
 }
 
 @media (max-width: 960px) {
-	main.ff-account-page {
+	body.woocommerce-account,
+	body.ff-account-page {
 		--ff-account-space: 14px;
 		--ff-account-space-lg: 18px;
+	}
+
+	main.ff-account-page,
+	body.woocommerce-account main.ff-page,
+	body.ff-account-page main.ff-page {
 		padding-top: calc(var(--ff-header-clearance) + 12px) !important;
 		padding-bottom: 40px !important;
 	}
@@ -1106,10 +1124,13 @@ body.woocommerce-account {
 	--ff-account-panel: var(--ff-trust-surface);
 	--ff-account-field: var(--ff-trust-soft);
 	--ff-account-soft: var(--ff-trust-soft);
+	--ff-account-space: 16px;
+	--ff-account-space-lg: 24px;
+	--ff-account-gap: clamp(16px, 2.5vw, 28px);
 	--ff-account-control-h: 44px;
 	--ff-account-text: 0.9375rem;
 	--ff-account-small: 0.8125rem;
-	--ff-account-radius: var(--ff-r-sm);
+	--ff-account-radius: var(--ff-r-in, var(--ff-r-sm));
 }
 
 /* Fließtext: überall gleiche Größe und Farbe */
@@ -1499,11 +1520,9 @@ body.woocommerce-account .woocommerce .ah-hwm27-account-team .ah-chip:is(:hover,
 
 /* Mobil: kompakter, nichts übergroß */
 @media (max-width: 640px) {
-	body.woocommerce-account {
+	body.woocommerce-account,
+	body.ff-account-page {
 		--ff-account-text: 0.9375rem;
-	}
-
-	main.ff-account-page {
 		--ff-account-space: 12px;
 		--ff-account-space-lg: 16px;
 	}

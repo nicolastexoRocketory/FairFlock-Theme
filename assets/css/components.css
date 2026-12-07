@@ -5219,52 +5219,81 @@ a.ff-cart-line__title:hover {
 }
 
 /*
- * PayPal Smart Buttons: iframe hat innen weiße Ecken hinter dem abgerundeten Blau.
- * Container clippt auf denselben Radius (PayPal „rect“ ≈ 4px).
+ * PayPal Smart Buttons: SDK kennt nur rect(~4px) oder pill.
+ * Clip auf Shop-CTA-Radius (--ff-r-sm); Füllfarbe pro Button maskiert
+ * weiße iframe-Ecken, wenn der Clip größer als PayPals interne Rundung ist.
  */
+:root {
+	--ff-paypal-radius: var(--ff-r-sm, var(--wp--custom--radius--sm, 8px));
+	--ff-paypal-fill-gold: #ffc439;
+	--ff-paypal-fill-blue: #0070ba;
+	--ff-paypal-fill-silver: #eeeeee;
+	--ff-paypal-fill-black: #2c2e2f;
+	--ff-paypal-fill-white: #ffffff;
+}
+
+body.ff-shape-sharp {
+	--ff-paypal-radius: 0px;
+}
+
 .ff-cart-drawer__paypal,
-.ff-cart-drawer__paypal.wc-ppcp-minicart-ppcp {
+.ff-cart-drawer__paypal.wc-ppcp-minicart-ppcp,
+.ff-cart-page .wc-ppcp-paypal__buttons,
+body.woocommerce-cart .wc-ppcp-paypal__buttons {
 	position: relative;
 	z-index: 0;
 	background: transparent !important;
-	border-radius: 4px;
-	overflow: hidden;
 	line-height: 0;
 }
 
 .ff-cart-drawer__paypal .paypal-buttons,
 .ff-cart-drawer__paypal .paypal-buttons-context-iframe,
-.ff-cart-drawer__paypal [id^="zoid-paypal-buttons"] {
-	background: transparent !important;
-	border-radius: 4px !important;
-	overflow: hidden !important;
-	box-shadow: none !important;
-}
-
-.ff-cart-drawer__paypal iframe {
-	background: transparent !important;
-	border: 0 !important;
-	border-radius: 4px !important;
-}
-
-/* Warenkorb-Seite / sonstige PayPal-Slots (nicht nur Drawer) */
+.ff-cart-drawer__paypal [id^="zoid-paypal-buttons"],
 .ff-cart-page .paypal-buttons,
 .ff-cart-page .paypal-buttons-context-iframe,
 .ff-cart-page [id^="zoid-paypal-buttons"],
-.ff-cart-page .wc-ppcp-paypal__buttons {
-	background: transparent !important;
-	border-radius: 4px !important;
+.ff-cart-page .wc-ppcp-paypal__buttons .paypal-buttons,
+body.woocommerce-cart .paypal-buttons,
+body.woocommerce-cart .paypal-buttons-context-iframe,
+body.woocommerce-cart [id^="zoid-paypal-buttons"],
+body.woocommerce-cart .wc-ppcp-paypal__buttons .paypal-buttons {
+	border-radius: var(--ff-paypal-radius) !important;
 	overflow: hidden !important;
+	background: var(--ff-paypal-fill-gold) !important;
 	box-shadow: none !important;
 	line-height: 0;
 }
 
+.ff-cart-drawer__paypal iframe,
 .ff-cart-page .paypal-buttons iframe,
 .ff-cart-page .wc-ppcp-paypal__buttons iframe,
-.ff-cart-page [id^="zoid-paypal-buttons"] iframe {
-	background: transparent !important;
+.ff-cart-page [id^="zoid-paypal-buttons"] iframe,
+body.woocommerce-cart .paypal-buttons iframe,
+body.woocommerce-cart .wc-ppcp-paypal__buttons iframe,
+body.woocommerce-cart [id^="zoid-paypal-buttons"] iframe {
 	border: 0 !important;
-	border-radius: 4px !important;
+	border-radius: var(--ff-paypal-radius) !important;
+	background: transparent !important;
+}
+
+:is(.ff-cart-drawer__paypal, .ff-cart-page, body.woocommerce-cart) .paypal-buttons-color-blue,
+:is(.ff-cart-drawer__paypal, .ff-cart-page, body.woocommerce-cart) .paypal-button-color-blue {
+	background: var(--ff-paypal-fill-blue) !important;
+}
+
+:is(.ff-cart-drawer__paypal, .ff-cart-page, body.woocommerce-cart) .paypal-buttons-color-silver,
+:is(.ff-cart-drawer__paypal, .ff-cart-page, body.woocommerce-cart) .paypal-button-color-silver {
+	background: var(--ff-paypal-fill-silver) !important;
+}
+
+:is(.ff-cart-drawer__paypal, .ff-cart-page, body.woocommerce-cart) .paypal-buttons-color-black,
+:is(.ff-cart-drawer__paypal, .ff-cart-page, body.woocommerce-cart) .paypal-button-color-black {
+	background: var(--ff-paypal-fill-black) !important;
+}
+
+:is(.ff-cart-drawer__paypal, .ff-cart-page, body.woocommerce-cart) .paypal-buttons-color-white,
+:is(.ff-cart-drawer__paypal, .ff-cart-page, body.woocommerce-cart) .paypal-button-color-white {
+	background: var(--ff-paypal-fill-white) !important;
 }
 
 .ff-cart-drawer__or {

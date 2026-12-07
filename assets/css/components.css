@@ -290,8 +290,9 @@ body.ff-content-width-full {
  */
 :root,
 body {
-	--ff-r-sm: var(--ff-r-sm);
-	--ff-r-md: var(--ff-r-md);
+	/* Basis aus theme.json — nicht auf sich selbst verweisen */
+	--ff-r-sm: var(--wp--custom--radius--sm, 8px);
+	--ff-r-md: var(--wp--custom--radius--md, 16px);
 	--ff-r: var(--ff-r-md);
 	--ff-pad: 0px;
 	--ff-r-in: max(0px, calc(var(--ff-r) - var(--ff-pad)));

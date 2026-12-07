@@ -20,6 +20,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.718',
+			'items'   => array(
+				__( 'Fix: Radius-Tokens waren zirkulär (--ff-r-sm: var(--ff-r-sm)) und setzten alle Rundungen auf 0.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.717',
 			'items'   => array(
 				__( 'Konzentrische Border-Radii; PayPal-Buttons an Kasse/Warenkorb ohne weiße Ecken (4px-Clip).', 'fairflock' ),

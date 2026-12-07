@@ -107,13 +107,24 @@
 
 		function renderPayLater() {
 			var sdk = getPayPalSdk();
-			if (!sdk || !payLaterEl || !cartAmount) return;
+			if (!sdk || !payLaterEl || !cartAmount || !expressEl) return;
+			var foot = expressEl.closest(".ff-cart-drawer__foot") || expressEl;
+			var dark = isDarkSurface(foot);
+			expressEl.classList.toggle("is-dark", dark);
+			/*
+			 * PayPal Messages rendert auf dunklem Drawer oft eine weiße Fläche (iframe-Inhalt).
+			 * Dort kein Message-Banner — nur der Smart Button.
+			 */
+			if (dark) {
+				payLaterEl.replaceChildren();
+				payLaterRendered = "";
+				return;
+			}
 			var key = cartAmount + cartCurrency;
 			if (payLaterRendered === key) return;
 			payLaterRendered = key;
 			var target = document.createElement("div");
 			payLaterEl.replaceChildren(target);
-			var foot = expressEl.closest(".ff-cart-drawer__foot") || expressEl;
 			sdk.Messages({
 				amount: cartAmount,
 				currency: cartCurrency,
@@ -121,7 +132,7 @@
 				style: {
 					layout: "text",
 					logo: { type: "inline" },
-					text: { color: isDarkSurface(foot) ? "white" : "black", size: 12, align: "center" }
+					text: { color: "black", size: 12, align: "center" }
 				}
 			})
 				.render(target)

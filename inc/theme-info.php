@@ -20,6 +20,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.716',
+			'items'   => array(
+				__( 'SMTP unter FairFlock → Formular gilt global für alle wp_mail()-Mails (WooCommerce, WP, Formular).', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.715',
+			'items'   => array(
+				__( 'Warenkorb-Drawer: PayPal ohne weiße Message-Fläche und ohne weiße Button-Ecken.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.714',
 			'items'   => array(
 				__( 'Mein Konto: Tippspiel-Buttons (.ah-btn) werden nicht mehr wie Textlinks überschrieben.', 'fairflock' ),

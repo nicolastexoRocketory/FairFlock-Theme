@@ -181,6 +181,85 @@ function fairflock_form_configure_phpmailer_transport( $mail, $opts, $profile = 
 	}
 }
 
+/**
+ * Globales SMTP für alle wp_mail()-Mails (WooCommerce, WP, Plugins).
+ * Nutzt dieselben Einstellungen wie FairFlock → Formular → E-Mail-Versand.
+ *
+ * @since 0.9.716
+ *
+ * @param PHPMailer\PHPMailer\PHPMailer $phpmailer Mailer instance.
+ */
+function fairflock_form_phpmailer_init_global( $phpmailer ) {
+	if ( ! empty( $GLOBALS['fairflock_form_skip_global_smtp'] ) ) {
+		return;
+	}
+	if ( ! function_exists( 'fairflock_form_get_opts' ) ) {
+		return;
+	}
+
+	$opts = fairflock_form_get_opts();
+	if ( ! fairflock_form_is_smtp_active( $opts ) ) {
+		return;
+	}
+
+	fairflock_form_configure_phpmailer_transport( $phpmailer, $opts );
+
+	list( $from_email, $from_name ) = fairflock_form_get_from( $opts );
+	if ( ! is_email( $from_email ) ) {
+		return;
+	}
+
+	try {
+		$phpmailer->setFrom( $from_email, $from_name, false );
+		$phpmailer->Sender = $from_email;
+	} catch ( \Exception $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch
+		// Absender bleibt wie von wp_mail gesetzt.
+	}
+}
+add_action( 'phpmailer_init', 'fairflock_form_phpmailer_init_global', 20 );
+
+/**
+ * Absender-Adresse für wp_mail, wenn globales SMTP aktiv ist.
+ *
+ * @since 0.9.716
+ *
+ * @param string $from From email.
+ * @return string
+ */
+function fairflock_form_mail_from( $from ) {
+	if ( ! function_exists( 'fairflock_form_get_opts' ) ) {
+		return $from;
+	}
+	$opts = fairflock_form_get_opts();
+	if ( ! fairflock_form_is_smtp_active( $opts ) ) {
+		return $from;
+	}
+	list( $from_email ) = fairflock_form_get_from( $opts );
+	return is_email( $from_email ) ? $from_email : $from;
+}
+add_filter( 'wp_mail_from', 'fairflock_form_mail_from', 100 );
+
+/**
+ * Absender-Name für wp_mail, wenn globales SMTP aktiv ist.
+ *
+ * @since 0.9.716
+ *
+ * @param string $name From name.
+ * @return string
+ */
+function fairflock_form_mail_from_name( $name ) {
+	if ( ! function_exists( 'fairflock_form_get_opts' ) ) {
+		return $name;
+	}
+	$opts = fairflock_form_get_opts();
+	if ( ! fairflock_form_is_smtp_active( $opts ) ) {
+		return $name;
+	}
+	list( , $from_name ) = fairflock_form_get_from( $opts );
+	return $from_name !== '' ? $from_name : $name;
+}
+add_filter( 'wp_mail_from_name', 'fairflock_form_mail_from_name', 100 );
+
 function fairflock_form_send_mail_direct( $to, $subject, $html_body, $plain_body, $opts, $by_name, $html = true, $debug = false, $profile = array(), $custom_reply_to = null ) {
 	fairflock_form_load_phpmailer();
 

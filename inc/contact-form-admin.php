@@ -314,13 +314,13 @@ function fairflock_form_admin_page() {
 		<p class="ff-form-lead">Hier stellst du das Kontaktformular ein: was Besucher sehen, welche Felder es gibt und wohin die Nachricht geht. Jede Einsendung bleibt unter Eingegangene Nachrichten gespeichert.</p>
 		<div class="ff-form-overview">
 			<article class="<?php echo $smtp_on ? 'is-ok' : 'is-warn'; ?>">
-				<p class="ff-form-kicker">Versand</p>
+				<p class="ff-form-kicker">Versand (global)</p>
 				<?php if ( $smtp_on ) : ?>
-					<h2>E-Mails gehen raus</h2>
-					<p>Über <?php echo esc_html( $opts['smtp_host'] ); ?>. Absender: <?php echo esc_html( $opts['smtp_from_email'] ?: get_option( 'admin_email' ) ); ?>.</p>
+					<h2>SMTP aktiv für die ganze Website</h2>
+					<p>Über <?php echo esc_html( $opts['smtp_host'] ); ?>. Absender: <?php echo esc_html( $opts['smtp_from_email'] ?: get_option( 'admin_email' ) ); ?>. Gilt für Kontaktformular, WooCommerce und alle anderen WordPress-Mails.</p>
 				<?php else : ?>
-					<h2>E-Mails gehen noch nicht raus</h2>
-					<p>Nachrichten werden gespeichert. Für den Versand unten „E-Mail-Versand“ ausfüllen und eine Test-Mail schicken.</p>
+					<h2>Kein globales SMTP</h2>
+					<p>Formular-Nachrichten werden gespeichert. Für den Versand unten „E-Mail-Versand“ ausfüllen und eine Test-Mail schicken — gilt dann für die ganze Website.</p>
 				<?php endif; ?>
 			</article>
 			<article class="<?php echo $recipients ? 'is-ok' : 'is-warn'; ?>">
@@ -464,14 +464,14 @@ function fairflock_form_admin_page() {
 			<details class="ff-form-acc" <?php echo $smtp_on ? '' : 'open'; ?>>
 				<summary class="ff-form-acc-summary">
 					<span>
-						<span class="ff-form-acc-title">E-Mail-Versand</span>
-						<span class="ff-form-acc-lead">Ohne diese Angaben kommen die Mails auf den meisten Servern nicht an.</span>
+						<span class="ff-form-acc-title">E-Mail-Versand (SMTP, global)</span>
+						<span class="ff-form-acc-lead">Gilt für Kontaktformular, Bestellmails und alle wp_mail()-Mails der Website.</span>
 					</span>
 				</summary>
 				<div class="ff-form-acc-body">
-					<p class="ff-form-note">Bei Mittwald / mStudio meist: Server <strong>mail.agenturserver.de</strong>, Port <strong>465</strong>, Verschlüsselung <strong>SSL</strong>. Benutzername ist die ganze E-Mail-Adresse, Passwort das vom Postfach.</p>
+					<p class="ff-form-note">Bei Mittwald / mStudio meist: Server <strong>mail.agenturserver.de</strong>, Port <strong>465</strong>, Verschlüsselung <strong>SSL</strong>. Benutzername ist die ganze E-Mail-Adresse, Passwort das vom Postfach. Ein separates SMTP-Plugin ist nicht nötig.</p>
 					<div class="ff-form-field">
-						<label class="ff-form-check"><input type="checkbox" name="fairflock_form[smtp_enabled]" value="1" <?php checked( $opts['smtp_enabled'], '1' ); ?>> Versand über den Mailserver aktivieren</label>
+						<label class="ff-form-check"><input type="checkbox" name="fairflock_form[smtp_enabled]" value="1" <?php checked( $opts['smtp_enabled'], '1' ); ?>> Globales SMTP für die ganze Website aktivieren</label>
 					</div>
 					<div class="ff-form-grid ff-form-grid--3">
 						<div class="ff-form-field"><label>Server</label><input type="text" name="fairflock_form[smtp_host]" value="<?php echo esc_attr( $opts['smtp_host'] ); ?>" placeholder="mail.agenturserver.de"></div>

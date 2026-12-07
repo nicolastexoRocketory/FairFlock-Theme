@@ -20,6 +20,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.713',
+			'items'   => array(
+				__( 'Pop-up: Schalter „Pop-up für das Tippspiel“ setzt Inhalt und Button-Link aufs Tippspiel.', 'fairflock' ),
+				__( 'Mein Konto Dashboard: Teaser „Nimm jetzt am Tippspiel teil!“ wenn der Tippspiel-Schalter aktiv ist.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.712',
 			'items'   => array(
 				__( 'Warenkorb-Popup: PayPal-Direktkauf über „Zur Kasse“, darüber die offizielle PayPal-„Später bezahlen“-Nachricht (benötigt im PayPal-Plugin den Abschnitt „Minikart“).', 'fairflock' ),

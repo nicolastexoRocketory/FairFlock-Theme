@@ -20,6 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_popup_defaults() {
 	return array(
 		'enabled'   => '',
+		'tippspiel' => '',
 		'title'     => __( 'Vorfreude: Viel Spaß beim Spiel und unserer Mannschaft viel Erfolg!', 'fairflock' ),
 		'text'      => __( 'Nur noch so lange, bis der Ball wieder fliegt – dann heißt es Anwurf! Trikot an, Stimme ölen und gemeinsam die Daumen drücken.', 'fairflock' ),
 		'end'       => '',
@@ -33,6 +34,57 @@ function fairflock_popup_defaults() {
 		'accent'    => '#c8102e',
 		'ink'       => '#ffffff',
 	);
+}
+
+/**
+ * Tippspiel-Inhalt für Pop-up und Account-Teaser.
+ *
+ * @since 0.9.713
+ *
+ * @return array{title:string,text:string,done_text:string,cta_label:string,cta_url:string}
+ */
+function fairflock_popup_tippspiel_content() {
+	return array(
+		'title'     => __( 'Nimm jetzt am Tippspiel teil!', 'fairflock' ),
+		'text'      => __( 'Tipp die HEIM WM 27 Spiele, sammle Punkte mit deinem Verein und sichere dir deine Belohnung.', 'fairflock' ),
+		'done_text' => __( 'Das Tippspiel läuft – jetzt mitmachen und tippen!', 'fairflock' ),
+		'cta_label' => __( 'Zum Tippspiel', 'fairflock' ),
+		'cta_url'   => fairflock_popup_tippspiel_url(),
+	);
+}
+
+/**
+ * URL des Tippspiel-Konto-Endpunkts.
+ *
+ * @since 0.9.713
+ *
+ * @return string
+ */
+function fairflock_popup_tippspiel_url() {
+	if ( function_exists( 'wc_get_account_endpoint_url' ) ) {
+		$url = wc_get_account_endpoint_url( 'tippspiel' );
+		if ( is_string( $url ) && '' !== $url ) {
+			return $url;
+		}
+	}
+
+	$account = function_exists( 'fairflock_get_account_url' )
+		? fairflock_get_account_url()
+		: home_url( '/mein-konto/' );
+
+	return trailingslashit( $account ) . 'tippspiel/';
+}
+
+/**
+ * Ob das Pop-up im Tippspiel-Modus läuft.
+ *
+ * @since 0.9.713
+ *
+ * @return bool
+ */
+function fairflock_popup_is_tippspiel_mode() {
+	$s = fairflock_popup_settings();
+	return '1' === ( $s['tippspiel'] ?? '' );
 }
 
 /**
@@ -324,6 +376,16 @@ function fairflock_popup_render() {
 		'minutes' => __( 'Min.', 'fairflock' ),
 		'seconds' => __( 'Sek.', 'fairflock' ),
 	);
+
+	$cta_label = trim( (string) $s['cta_label'] );
+	$cta_url   = trim( (string) $s['cta_url'] );
+	if ( fairflock_popup_is_tippspiel_mode() ) {
+		$tip = fairflock_popup_tippspiel_content();
+		$cta_url = $tip['cta_url'];
+		if ( '' === $cta_label ) {
+			$cta_label = $tip['cta_label'];
+		}
+	}
 	?>
 	<div class="ff-popup" id="ffPopup" hidden>
 		<div class="ff-popup__backdrop" data-ff-popup-close></div>
@@ -344,8 +406,8 @@ function fairflock_popup_render() {
 					<?php endforeach; ?>
 				</div>
 				<p class="ff-popup__done" hidden><?php echo esc_html( $s['done_text'] ); ?></p>
-				<?php if ( '' !== trim( $s['cta_label'] ) && '' !== trim( $s['cta_url'] ) ) : ?>
-					<a class="ff-popup__cta" href="<?php echo esc_url( $s['cta_url'] ); ?>"><?php echo esc_html( $s['cta_label'] ); ?></a>
+				<?php if ( '' !== $cta_label && '' !== $cta_url ) : ?>
+					<a class="ff-popup__cta" href="<?php echo esc_url( $cta_url ); ?>"><?php echo esc_html( $cta_label ); ?></a>
 				<?php endif; ?>
 			</div>
 		</div>
@@ -353,6 +415,37 @@ function fairflock_popup_render() {
 	<?php
 }
 add_action( 'wp_footer', 'fairflock_popup_render', 5 );
+
+/**
+ * Account-Dashboard: Tippspiel-Teaser oben.
+ *
+ * @since 0.9.713
+ *
+ * @return void
+ */
+function fairflock_popup_account_teaser() {
+	if ( ! fairflock_popup_is_tippspiel_mode() ) {
+		return;
+	}
+	if ( ! function_exists( 'is_account_page' ) || ! is_account_page() ) {
+		return;
+	}
+	if ( class_exists( 'AH_Hwm27_Tippspiel_App', false ) && AH_Hwm27_Tippspiel_App::is_joined() ) {
+		return;
+	}
+
+	$tip = fairflock_popup_tippspiel_content();
+	?>
+	<section class="ff-tippspiel-teaser" aria-labelledby="ffTippspielTeaserTitle">
+		<div class="ff-tippspiel-teaser__copy">
+			<p class="ff-tippspiel-teaser__eyebrow"><?php esc_html_e( 'HEIM WM 27', 'fairflock' ); ?></p>
+			<h2 class="ff-tippspiel-teaser__title" id="ffTippspielTeaserTitle"><?php echo esc_html( $tip['title'] ); ?></h2>
+			<p class="ff-tippspiel-teaser__text"><?php echo esc_html( $tip['text'] ); ?></p>
+		</div>
+		<a class="ff-tippspiel-teaser__cta" href="<?php echo esc_url( $tip['cta_url'] ); ?>"><?php echo esc_html( $tip['cta_label'] ); ?></a>
+	</section>
+	<?php
+}
 
 /**
  * Registers the admin page.
@@ -387,7 +480,17 @@ function fairflock_popup_admin_assets( $hook ) {
 	}
 	wp_enqueue_style( 'wp-color-picker' );
 	wp_enqueue_script( 'wp-color-picker' );
-	$js = <<<'JS'
+	$tip = fairflock_popup_tippspiel_content();
+	$js  = 'window.fairflockPopupTippspiel = ' . wp_json_encode(
+		array(
+			'title'     => $tip['title'],
+			'text'      => $tip['text'],
+			'done_text' => $tip['done_text'],
+			'cta_label' => $tip['cta_label'],
+			'cta_url'   => $tip['cta_url'],
+		)
+	) . ';';
+	$js .= <<<'JS'
 (function ($) {
 	function paint() {
 		var surface = $("#ffPopupSurface").val() || "#111418";
@@ -400,11 +503,30 @@ function fairflock_popup_admin_assets( $hook ) {
 		var ball = box.querySelector(".ff-popup-admin-preview__ball");
 		if (ball) ball.style.background = accent;
 	}
+	function applyTippspiel() {
+		var tip = window.fairflockPopupTippspiel || {};
+		if ($("#ffPopupTitle").length) $("#ffPopupTitle").val(tip.title || "");
+		if ($("#ffPopupText").length) $("#ffPopupText").val(tip.text || "");
+		if ($("#ffPopupDone").length) $("#ffPopupDone").val(tip.done_text || "");
+		$('input[name="fairflock_popup[cta_label]"]').val(tip.cta_label || "");
+		$('input[name="fairflock_popup[cta_url]"]').val(tip.cta_url || "");
+		paint();
+	}
+	function syncTippspielUi() {
+		var on = $("#ffPopupTippspiel").is(":checked");
+		$(".ff-popup-tippspiel-note").toggle(on);
+		$('input[name="fairflock_popup[cta_url]"]').prop("readonly", on);
+	}
 	$(function () {
 		$(".ff-popup-color").wpColorPicker({
 			change: function () { setTimeout(paint, 10); },
 			clear: function () { setTimeout(paint, 10); }
 		});
+		$("#ffPopupTippspiel").on("change", function () {
+			if (this.checked) applyTippspiel();
+			syncTippspielUi();
+		});
+		syncTippspielUi();
 		paint();
 	});
 })(jQuery);
@@ -429,9 +551,10 @@ function fairflock_popup_handle_admin_save() {
 	$in  = isset( $_POST['fairflock_popup'] ) && is_array( $_POST['fairflock_popup'] ) ? wp_unslash( $_POST['fairflock_popup'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized per field below.
 	$def = fairflock_popup_defaults();
 
-	$end_raw = isset( $in['end'] ) ? sanitize_text_field( (string) $in['end'] ) : '';
-	$end     = fairflock_popup_normalize_end( $end_raw );
-	$enabled = ! empty( $in['enabled'] ) ? '1' : '';
+	$end_raw   = isset( $in['end'] ) ? sanitize_text_field( (string) $in['end'] ) : '';
+	$end       = fairflock_popup_normalize_end( $end_raw );
+	$enabled   = ! empty( $in['enabled'] ) ? '1' : '';
+	$tippspiel = ! empty( $in['tippspiel'] ) ? '1' : '';
 
 	$status = '1';
 	if ( '1' === $enabled && '' === $end ) {
@@ -447,14 +570,47 @@ function fairflock_popup_handle_admin_save() {
 		$after_end = $def['after_end'];
 	}
 
+	$title     = isset( $in['title'] ) ? sanitize_text_field( (string) $in['title'] ) : $def['title'];
+	$text      = isset( $in['text'] ) ? sanitize_textarea_field( (string) $in['text'] ) : $def['text'];
+	$done_text = isset( $in['done_text'] ) ? sanitize_text_field( (string) $in['done_text'] ) : $def['done_text'];
+	$cta_label = isset( $in['cta_label'] ) ? sanitize_text_field( (string) $in['cta_label'] ) : '';
+	$cta_url   = isset( $in['cta_url'] ) ? esc_url_raw( (string) $in['cta_url'] ) : '';
+
+	if ( '1' === $tippspiel ) {
+		$tip      = fairflock_popup_tippspiel_content();
+		$previous = fairflock_popup_settings();
+		$just_on  = '1' !== ( $previous['tippspiel'] ?? '' );
+		if ( $just_on ) {
+			$title     = $tip['title'];
+			$text      = $tip['text'];
+			$done_text = $tip['done_text'];
+			$cta_label = $tip['cta_label'];
+		} else {
+			if ( '' === $title ) {
+				$title = $tip['title'];
+			}
+			if ( '' === $text ) {
+				$text = $tip['text'];
+			}
+			if ( '' === $done_text ) {
+				$done_text = $tip['done_text'];
+			}
+			if ( '' === $cta_label ) {
+				$cta_label = $tip['cta_label'];
+			}
+		}
+		$cta_url = $tip['cta_url'];
+	}
+
 	$settings = array(
 		'enabled'   => $enabled,
-		'title'     => isset( $in['title'] ) ? sanitize_text_field( (string) $in['title'] ) : $def['title'],
-		'text'      => isset( $in['text'] ) ? sanitize_textarea_field( (string) $in['text'] ) : $def['text'],
+		'tippspiel' => $tippspiel,
+		'title'     => $title,
+		'text'      => $text,
 		'end'       => $end,
-		'done_text' => isset( $in['done_text'] ) ? sanitize_text_field( (string) $in['done_text'] ) : $def['done_text'],
-		'cta_label' => isset( $in['cta_label'] ) ? sanitize_text_field( (string) $in['cta_label'] ) : '',
-		'cta_url'   => isset( $in['cta_url'] ) ? esc_url_raw( (string) $in['cta_url'] ) : '',
+		'done_text' => $done_text,
+		'cta_label' => $cta_label,
+		'cta_url'   => $cta_url,
 		'delay'     => (string) min( 60, max( 0, isset( $in['delay'] ) ? (int) $in['delay'] : 0 ) ),
 		'frequency' => $frequency,
 		'after_end' => $after_end,
@@ -552,6 +708,18 @@ function fairflock_popup_render_admin_page() {
 							<input type="checkbox" name="<?php echo esc_attr( $name( 'enabled' ) ); ?>" value="1" <?php checked( '1', $s['enabled'] ); ?> />
 							<?php esc_html_e( 'Pop-up auf der Website anzeigen', 'fairflock' ); ?>
 						</label>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Tippspiel', 'fairflock' ); ?></th>
+					<td>
+						<label>
+							<input type="checkbox" id="ffPopupTippspiel" name="<?php echo esc_attr( $name( 'tippspiel' ) ); ?>" value="1" <?php checked( '1', $s['tippspiel'] ?? '' ); ?> />
+							<?php esc_html_e( 'Pop-up für das Tippspiel nutzen', 'fairflock' ); ?>
+						</label>
+						<p class="description ff-popup-tippspiel-note"<?php echo '1' === ( $s['tippspiel'] ?? '' ) ? '' : ' style="display:none"'; ?>>
+							<?php esc_html_e( 'Titel, Text und Button werden aufs Tippspiel gesetzt. Der Button führt immer zu Mein Konto → Tippspiel. Zusätzlich erscheint im Account-Dashboard der Teaser „Nimm jetzt am Tippspiel teil!“.', 'fairflock' ); ?>
+						</p>
 					</td>
 				</tr>
 				<tr>

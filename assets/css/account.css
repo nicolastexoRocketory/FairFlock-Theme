@@ -51,8 +51,8 @@ main.ff-account-page::before {
 body.woocommerce-account .ff-account-page > .wp-block-post-content,
 body.woocommerce-account .ff-account-page > .woocommerce,
 body.woocommerce-account main.ff-account-page > .woocommerce {
-	width: var(--ff-shell) !important;
-	max-width: var(--ff-shell) !important;
+	width: min(var(--ff-shell), var(--ff-account-max, 960px)) !important;
+	max-width: min(var(--ff-shell), var(--ff-account-max, 960px)) !important;
 	margin-inline: auto !important;
 	padding-left: 0 !important;
 	padding-right: 0 !important;
@@ -214,8 +214,8 @@ body.woocommerce-account .woocommerce-MyAccount-navigation a:focus-visible,
 
 body.woocommerce-account .woocommerce-MyAccount-navigation li.is-active a,
 .ff-account-page .woocommerce-MyAccount-navigation li.is-active a {
-	background: color-mix(in srgb, var(--wp--preset--color--brand, #377530) 12%, transparent) !important;
-	color: var(--ff-trust-ink) !important;
+	background: var(--wp--preset--color--brand, #377530) !important;
+	color: #fff !important;
 	opacity: 1;
 }
 
@@ -252,8 +252,8 @@ body.woocommerce-account .woocommerce-MyAccount-content > p:first-child,
 }
 
 /* Fließtext-Links im Konto-Inhalt: normal, keine Caps */
-body.woocommerce-account .woocommerce-MyAccount-content a:not(.button):not(.woocommerce-button):not(.woocommerce-Button):not(.edit),
-.ff-account-page .woocommerce-MyAccount-content a:not(.button):not(.woocommerce-button):not(.woocommerce-Button):not(.edit) {
+body.woocommerce-account .woocommerce-MyAccount-content a:not(.button):not(.woocommerce-button):not(.woocommerce-Button):not(.edit):not(nav a),
+.ff-account-page .woocommerce-MyAccount-content a:not(.button):not(.woocommerce-button):not(.woocommerce-Button):not(.edit):not(nav a) {
 	display: inline;
 	padding: 0;
 	border: 0;
@@ -276,10 +276,10 @@ body.woocommerce-account .woocommerce-MyAccount-content a:not(.button):not(.wooc
 	display: none !important;
 }
 
-body.woocommerce-account .woocommerce-MyAccount-content a:not(.button):not(.woocommerce-button):not(.woocommerce-Button):not(.edit):hover,
-body.woocommerce-account .woocommerce-MyAccount-content a:not(.button):not(.woocommerce-button):not(.woocommerce-Button):not(.edit):focus-visible,
-.ff-account-page .woocommerce-MyAccount-content a:not(.button):not(.woocommerce-button):not(.woocommerce-Button):not(.edit):hover,
-.ff-account-page .woocommerce-MyAccount-content a:not(.button):not(.woocommerce-button):not(.woocommerce-Button):not(.edit):focus-visible {
+body.woocommerce-account .woocommerce-MyAccount-content a:not(.button):not(.woocommerce-button):not(.woocommerce-Button):not(.edit):not(nav a):hover,
+body.woocommerce-account .woocommerce-MyAccount-content a:not(.button):not(.woocommerce-button):not(.woocommerce-Button):not(.edit):not(nav a):focus-visible,
+.ff-account-page .woocommerce-MyAccount-content a:not(.button):not(.woocommerce-button):not(.woocommerce-Button):not(.edit):not(nav a):hover,
+.ff-account-page .woocommerce-MyAccount-content a:not(.button):not(.woocommerce-button):not(.woocommerce-Button):not(.edit):not(nav a):focus-visible {
 	color: var(--wp--preset--color--brand, #377530);
 }
 
@@ -391,7 +391,7 @@ body.woocommerce-account table.shop_table th {
 	letter-spacing: normal;
 }
 
-/* —— Addresses: kill Woo floats, clean 2-col grid —— */
+/* —— Addresses: 2-col cards, title → address → action —— */
 body.woocommerce-account .woocommerce-Addresses,
 body.woocommerce-account .u-columns.woocommerce-Addresses,
 body.woocommerce-account .col2-set.addresses,
@@ -401,7 +401,7 @@ body.woocommerce-account .col2-set.addresses,
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: var(--ff-account-space);
 	width: 100% !important;
-	margin: 0 !important;
+	margin: 0.75rem 0 0 !important;
 	padding: 0 !important;
 	float: none !important;
 }
@@ -418,67 +418,96 @@ body.woocommerce-account .woocommerce-Addresses .col-2,
 .ff-account-page .woocommerce-Addresses .col-2 {
 	float: none !important;
 	clear: none !important;
+	display: grid !important;
+	grid-template-rows: auto 1fr auto;
+	align-content: start;
+	gap: 14px;
 	width: 100% !important;
 	max-width: none !important;
 	margin: 0 !important;
-	padding: 18px !important;
-	background: var(--ff-account-field);
+	padding: 20px 20px 18px !important;
+	background: var(--ff-account-panel, var(--ff-account-field, #fff));
 	border: 1px solid var(--ff-account-line);
 	border-radius: var(--wp--custom--radius--sm, 8px);
 	min-width: 0;
+	min-height: 11.5rem;
 	box-sizing: border-box;
 }
 
+/* Header dissolves so we can place edit under the address. */
 body.woocommerce-account .woocommerce-Address-title,
 .ff-account-page .woocommerce-Address-title {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: baseline;
-	justify-content: space-between;
-	gap: 8px 12px;
-	margin: 0 0 12px;
+	display: contents;
 }
 
+body.woocommerce-account .woocommerce-Address-title h2,
 body.woocommerce-account .woocommerce-Address-title h3,
+.ff-account-page .woocommerce-Address-title h2,
 .ff-account-page .woocommerce-Address-title h3 {
+	grid-row: 1;
 	margin: 0;
-	font-family: var(--wp--preset--font-family--body, inherit);
+	padding: 0;
+	font-family: var(--wp--preset--font-family--heading, var(--wp--preset--font-family--body, inherit));
 	font-weight: 700;
-	font-size: 1.05rem;
+	font-size: 1.125rem;
+	line-height: 1.3;
 	letter-spacing: normal;
 	text-transform: none;
-}
-
-body.woocommerce-account .woocommerce-Address-title a,
-.ff-account-page .woocommerce-Address-title a {
-	float: none !important;
-	display: inline-flex;
-	align-items: center;
-	min-height: 36px;
-	padding: 6px 12px;
-	border-radius: var(--wp--custom--radius--sm, 8px);
-	border: 1px solid color-mix(in srgb, var(--ff-trust-ink) 45%, transparent);
-	background: transparent;
-	color: var(--ff-trust-ink) !important;
-	font-family: var(--wp--preset--font-family--body, inherit);
-	font-size: 0.8125rem;
-	font-weight: 700;
-	text-decoration: none !important;
-	white-space: nowrap;
-}
-
-body.woocommerce-account .woocommerce-Address-title a:hover,
-.ff-account-page .woocommerce-Address-title a:hover {
-	background: var(--ff-account-soft);
+	color: var(--ff-trust-ink);
 }
 
 body.woocommerce-account .woocommerce-Address address,
 .ff-account-page .woocommerce-Address address {
+	grid-row: 2;
 	margin: 0;
+	padding: 0;
 	font-style: normal;
 	font-size: 0.9375rem;
-	line-height: 1.5;
-	color: var(--ff-trust-muted);
+	line-height: 1.55;
+	color: var(--ff-trust-ink);
+	opacity: 0.86;
+}
+
+body.woocommerce-account .woocommerce-Address-title a,
+body.woocommerce-account .woocommerce-Address-title .edit,
+.ff-account-page .woocommerce-Address-title a,
+.ff-account-page .woocommerce-Address-title .edit {
+	grid-row: 3;
+	float: none !important;
+	justify-self: start;
+	align-self: end;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: auto;
+	max-width: 100%;
+	min-height: 2.5rem;
+	margin: 4px 0 0;
+	padding: 0.55rem 1rem;
+	border-radius: var(--wp--custom--radius--sm, 8px);
+	border: 1px solid color-mix(in srgb, var(--ff-trust-ink) 35%, transparent);
+	background: transparent;
+	color: var(--ff-trust-ink) !important;
+	font-family: var(--wp--preset--font-family--body, inherit);
+	font-size: 0.875rem;
+	font-weight: 700;
+	line-height: 1.2;
+	text-align: center;
+	text-decoration: none !important;
+	white-space: normal;
+	box-sizing: border-box;
+}
+
+body.woocommerce-account .woocommerce-Address-title a:hover,
+body.woocommerce-account .woocommerce-Address-title a:focus-visible,
+body.woocommerce-account .woocommerce-Address-title .edit:hover,
+body.woocommerce-account .woocommerce-Address-title .edit:focus-visible,
+.ff-account-page .woocommerce-Address-title a:hover,
+.ff-account-page .woocommerce-Address-title a:focus-visible,
+.ff-account-page .woocommerce-Address-title .edit:hover,
+.ff-account-page .woocommerce-Address-title .edit:focus-visible {
+	background: var(--ff-account-soft, color-mix(in srgb, var(--ff-trust-ink) 6%, transparent));
+	outline: none;
 }
 
 /* —— Forms —— */
@@ -920,7 +949,8 @@ body.woocommerce-account .woocommerce-form-login .woocommerce-form-login__rememb
 
 	body.woocommerce-account .woocommerce-MyAccount-navigation li.is-active a,
 	.ff-account-page .woocommerce-MyAccount-navigation li.is-active a {
-		background: color-mix(in srgb, var(--wp--preset--color--brand, #377530) 14%, transparent) !important;
+		background: var(--wp--preset--color--brand, #377530) !important;
+		color: #fff !important;
 	}
 
 	body.woocommerce-account .woocommerce-MyAccount-content,
@@ -964,6 +994,486 @@ body.woocommerce-account .woocommerce-form-login .woocommerce-form-login__rememb
 		width: 100%;
 		overflow-x: auto;
 		-webkit-overflow-scrolling: touch;
+	}
+}
+
+/*
+ * —— Einheitliches Konto-UI ——
+ * Gleiche Felder, Buttons, Hinweise und Texte auf jedem Endpoint.
+ * WooCommerce-Selektoren wie `.woocommerce form .form-row .input-text` (0,3,1)
+ * und `.woocommerce-page form .form-row input.input-text` (0,3,2) müssen hier
+ * überboten werden, daher der Scope `body.woocommerce-account .woocommerce …`.
+ */
+body.woocommerce-account {
+	--ff-account-max: 960px;
+	--ff-account-line: color-mix(in srgb, var(--ff-trust-ink) 12%, transparent);
+	--ff-account-line-strong: color-mix(in srgb, var(--ff-trust-ink) 28%, transparent);
+	--ff-account-panel: var(--ff-trust-surface);
+	--ff-account-field: var(--ff-trust-soft);
+	--ff-account-soft: var(--ff-trust-soft);
+	--ff-account-control-h: 44px;
+	--ff-account-text: 0.9375rem;
+	--ff-account-small: 0.8125rem;
+	--ff-account-radius: var(--wp--custom--radius--sm, 8px);
+}
+
+/* Fließtext: überall gleiche Größe und Farbe */
+body.woocommerce-account .woocommerce .woocommerce-MyAccount-content,
+body.woocommerce-account .woocommerce .woocommerce-MyAccount-content > p,
+body.woocommerce-account .woocommerce .woocommerce-MyAccount-content > p:first-child,
+body.woocommerce-account .woocommerce .woocommerce-MyAccount-content address {
+	font-size: var(--ff-account-text);
+	line-height: 1.55;
+	color: var(--ff-trust-ink);
+}
+
+/* Überschriften im Inhalt (Adresskarten, Adressformular, Tabellen-Titel) */
+body.woocommerce-account .woocommerce .woocommerce-MyAccount-content :is(h2, h3),
+body.woocommerce-account .woocommerce .woocommerce-MyAccount-content .woocommerce-Address-title :is(h2, h3) {
+	margin: 0;
+	font-family: var(--wp--preset--font-family--body, inherit);
+	font-size: 1.0625rem;
+	font-weight: 700;
+	line-height: 1.3;
+	letter-spacing: normal;
+	text-transform: none;
+	color: var(--ff-trust-ink);
+}
+
+/* Labels */
+body.woocommerce-account .woocommerce .woocommerce-MyAccount-content :is(label, .form-row label) {
+	display: block;
+	margin: 0 0 6px;
+	font-family: var(--wp--preset--font-family--body, inherit);
+	font-size: var(--ff-account-small);
+	font-weight: 600;
+	line-height: 1.35;
+	color: var(--ff-trust-muted);
+}
+
+body.woocommerce-account .woocommerce .woocommerce-MyAccount-content .required {
+	color: var(--ff-trust-bad, #b42318);
+	text-decoration: none;
+	border: 0;
+}
+
+/* Feldbeschreibungen (Woo nutzt <em> bzw. .description) */
+body.woocommerce-account .woocommerce .woocommerce-MyAccount-content .form-row :is(em, .description),
+body.woocommerce-account .woocommerce .woocommerce-MyAccount-content fieldset > .description {
+	display: block;
+	margin: 6px 0 0;
+	font-size: var(--ff-account-small);
+	font-style: normal;
+	line-height: 1.45;
+	color: var(--ff-trust-muted);
+}
+
+/* Eingabefelder: 16px Schrift verhindert iOS-Zoom */
+body.woocommerce-account .woocommerce :is(
+	input.input-text,
+	input[type="text"],
+	input[type="email"],
+	input[type="password"],
+	input[type="tel"],
+	input[type="number"],
+	input[type="search"],
+	select,
+	textarea
+) {
+	width: 100%;
+	min-height: var(--ff-account-control-h);
+	margin: 0;
+	padding: 10px 12px;
+	border: 1px solid var(--ff-account-line-strong);
+	border-radius: var(--ff-account-radius);
+	background: var(--ff-account-field);
+	color: var(--ff-trust-ink);
+	font-family: var(--wp--preset--font-family--body, inherit);
+	font-size: 1rem;
+	font-style: normal;
+	line-height: 1.4;
+	box-shadow: none;
+	box-sizing: border-box;
+}
+
+body.woocommerce-account .woocommerce textarea {
+	min-height: 7rem;
+}
+
+body.woocommerce-account .woocommerce :is(
+	input.input-text,
+	input[type="text"],
+	input[type="email"],
+	input[type="password"],
+	input[type="tel"],
+	input[type="number"],
+	input[type="search"],
+	select,
+	textarea
+):focus {
+	border-color: var(--ff-trust-ink);
+	outline: 2px solid color-mix(in srgb, var(--ff-trust-ink) 40%, transparent);
+	outline-offset: 1px;
+}
+
+/* selectWoo / Select2 (Land, Bundesland) wie native Felder */
+body.woocommerce-account .woocommerce .select2-container .select2-selection--single {
+	height: var(--ff-account-control-h);
+	border: 1px solid var(--ff-account-line-strong);
+	border-radius: var(--ff-account-radius);
+	background: var(--ff-account-field);
+}
+
+body.woocommerce-account .woocommerce .select2-container .select2-selection--single .select2-selection__rendered {
+	padding: 0 36px 0 12px;
+	line-height: calc(var(--ff-account-control-h) - 2px);
+	color: var(--ff-trust-ink);
+	font-size: 1rem;
+}
+
+body.woocommerce-account .woocommerce .select2-container .select2-selection--single .select2-selection__arrow {
+	height: calc(var(--ff-account-control-h) - 2px);
+	right: 8px;
+}
+
+/* Passwort-Auge mittig im Feld */
+body.woocommerce-account .woocommerce .password-input {
+	display: block;
+	position: relative;
+}
+
+body.woocommerce-account .woocommerce .password-input input {
+	padding-right: 44px;
+}
+
+body.woocommerce-account .woocommerce .show-password-input {
+	top: 50%;
+	right: 12px;
+	transform: translateY(-50%);
+}
+
+/* Fieldsets (Passwort ändern, Tippspiel-Mannschaft) */
+body.woocommerce-account .woocommerce .woocommerce-MyAccount-content fieldset {
+	display: grid;
+	gap: 12px;
+	margin: 8px 0 0;
+	padding: 16px 18px 18px;
+	border: 1px solid var(--ff-account-line);
+	border-radius: var(--ff-account-radius);
+	min-width: 0;
+}
+
+body.woocommerce-account .woocommerce .woocommerce-MyAccount-content fieldset legend {
+	margin: 0;
+	padding: 0 6px;
+	font-family: var(--wp--preset--font-family--body, inherit);
+	font-size: var(--ff-account-text);
+	font-weight: 700;
+	color: var(--ff-trust-ink);
+}
+
+body.woocommerce-account .woocommerce .woocommerce-MyAccount-content .form-row {
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+/* Woo-Clearfix-Divs wären im Grid leere Zeilen mit doppeltem Abstand */
+body.woocommerce-account .woocommerce .woocommerce-MyAccount-content form .clear {
+	display: none;
+}
+
+/* Adressformular: gleiches Raster wie Kontodetails */
+body.woocommerce-account .woocommerce .woocommerce-MyAccount-content form:has(.woocommerce-address-fields) {
+	display: grid;
+	gap: var(--ff-account-space, 16px);
+	max-width: 40rem;
+}
+
+body.woocommerce-account .woocommerce .woocommerce-address-fields,
+body.woocommerce-account .woocommerce .woocommerce-address-fields__field-wrapper {
+	display: grid;
+	gap: var(--ff-account-space, 16px);
+	min-width: 0;
+}
+
+body.woocommerce-account .woocommerce .woocommerce-address-fields > p {
+	margin: 0;
+}
+
+@media (min-width: 640px) {
+	body.woocommerce-account .woocommerce .woocommerce-address-fields__field-wrapper {
+		grid-template-columns: 1fr 1fr;
+	}
+
+	body.woocommerce-account .woocommerce .woocommerce-address-fields__field-wrapper > .form-row {
+		grid-column: 1 / -1;
+	}
+
+	body.woocommerce-account .woocommerce .woocommerce-address-fields__field-wrapper > .form-row-first {
+		grid-column: 1;
+	}
+
+	body.woocommerce-account .woocommerce .woocommerce-address-fields__field-wrapper > .form-row-last {
+		grid-column: 2;
+	}
+}
+
+/* Buttons: eine Höhe, eine Schrift, eine Form */
+body.woocommerce-account .woocommerce .woocommerce-MyAccount-content :is(
+	.button,
+	button.button,
+	.woocommerce-Button,
+	.woocommerce-button,
+	.wp-element-button
+):not(.show-password-input) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	width: auto;
+	min-height: var(--ff-account-control-h);
+	margin: 0;
+	padding: 10px 18px;
+	border: 1px solid transparent;
+	border-radius: var(--ff-account-radius);
+	background: var(--wp--preset--color--brand, #377530);
+	color: #fff;
+	font-family: var(--wp--preset--font-family--body, inherit);
+	font-size: var(--ff-account-text);
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: normal;
+	text-align: center;
+	text-transform: none;
+	text-decoration: none;
+	white-space: normal;
+	box-shadow: none;
+	cursor: pointer;
+	box-sizing: border-box;
+}
+
+body.woocommerce-account .woocommerce .woocommerce-MyAccount-content :is(
+	.button,
+	button.button,
+	.woocommerce-Button,
+	.woocommerce-button,
+	.wp-element-button
+):not(.show-password-input):is(:hover, :focus-visible) {
+	background: color-mix(in srgb, var(--wp--preset--color--brand, #377530) 86%, #000);
+	color: #fff;
+}
+
+/* Sekundär-Aktion (Adresse bearbeiten): gleiche Maße, Outline */
+body.woocommerce-account .woocommerce .woocommerce-MyAccount-content .woocommerce-Address-title :is(a, .edit) {
+	min-height: var(--ff-account-control-h);
+	margin: 0;
+	padding: 10px 18px;
+	border: 1px solid var(--ff-account-line-strong);
+	border-radius: var(--ff-account-radius);
+	font-size: var(--ff-account-text);
+	font-weight: 700;
+	text-decoration: none;
+}
+
+/* Bestellaktionen in Tabellen bleiben kompakt */
+body.woocommerce-account .woocommerce .woocommerce-MyAccount-content table :is(.button, .woocommerce-button):not(.show-password-input) {
+	min-height: 36px;
+	padding: 6px 12px;
+	font-size: var(--ff-account-small);
+}
+
+/* Hinweise: klassische und Block-Hinweise sehen gleich aus */
+body.woocommerce-account .woocommerce :is(
+	.woocommerce-info,
+	.woocommerce-message,
+	.woocommerce-error,
+	.wc-block-components-notice-banner
+) {
+	display: flex !important;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	margin: 0;
+	padding: 14px 16px;
+	border: 1px solid var(--ff-account-line);
+	border-radius: var(--ff-account-radius);
+	background: var(--ff-account-soft);
+	color: var(--ff-trust-ink);
+	font-size: var(--ff-account-text);
+	line-height: 1.5;
+	box-shadow: none;
+	box-sizing: border-box;
+}
+
+body.woocommerce-account .woocommerce :is(.woocommerce-info, .woocommerce-message, .woocommerce-error)::before {
+	content: none !important;
+	display: none !important;
+}
+
+body.woocommerce-account .woocommerce .wc-block-components-notice-banner.is-success,
+body.woocommerce-account .woocommerce .woocommerce-message {
+	background: color-mix(in srgb, var(--ff-trust-ok) 10%, var(--ff-account-panel, #fff));
+	border-color: color-mix(in srgb, var(--ff-trust-ok) 28%, transparent);
+}
+
+body.woocommerce-account .woocommerce .wc-block-components-notice-banner.is-error,
+body.woocommerce-account .woocommerce .woocommerce-error {
+	background: color-mix(in srgb, var(--ff-trust-bad) 8%, var(--ff-account-panel, #fff));
+	border-color: color-mix(in srgb, var(--ff-trust-bad) 28%, transparent);
+}
+
+body.woocommerce-account .woocommerce .wc-block-components-notice-banner > svg {
+	flex: 0 0 20px;
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	border-radius: 0;
+	background: none;
+	fill: var(--ff-trust-muted);
+}
+
+body.woocommerce-account .woocommerce .wc-block-components-notice-banner.is-success > svg {
+	fill: var(--ff-trust-ok-deep, var(--ff-trust-ok));
+}
+
+body.woocommerce-account .woocommerce .wc-block-components-notice-banner.is-error > svg {
+	fill: var(--ff-trust-bad);
+}
+
+body.woocommerce-account .woocommerce .wc-block-components-notice-banner__content {
+	display: flex;
+	flex: 1 1 auto;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 16px;
+	min-width: 0;
+	color: inherit;
+	font-size: inherit;
+}
+
+body.woocommerce-account .woocommerce :is(.wc-block-components-notice-banner__content, .woocommerce-info, .woocommerce-message, .woocommerce-error) .button {
+	order: 2;
+	float: none !important;
+	margin: 0 0 0 auto !important;
+	flex: 0 0 auto;
+	/* wc-blocks macht .wc-forward in Hinweisen per !important zum Textlink */
+	padding: 10px 18px !important;
+	background: var(--wp--preset--color--brand, #377530) !important;
+	color: #fff !important;
+	opacity: 1;
+	text-decoration: none !important;
+}
+
+body.woocommerce-account .woocommerce :is(.wc-block-components-notice-banner__content, .woocommerce-info, .woocommerce-message, .woocommerce-error) .button:is(:hover, :focus-visible) {
+	background: color-mix(in srgb, var(--wp--preset--color--brand, #377530) 86%, #000) !important;
+}
+
+/* Tippspiel-Mannschaft in Kontodetails */
+body.woocommerce-account .woocommerce .ah-hwm27-account-team .ah-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0 !important;
+}
+
+body.woocommerce-account .woocommerce .ah-hwm27-account-team .ah-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 36px;
+	padding: 6px 12px;
+	border: 1px solid var(--ff-account-line-strong);
+	border-radius: 999px;
+	background: var(--ff-account-field);
+	color: var(--ff-trust-muted);
+	font-family: var(--wp--preset--font-family--body, inherit);
+	font-size: var(--ff-account-small);
+	line-height: 1.2;
+	cursor: pointer;
+}
+
+body.woocommerce-account .woocommerce .ah-hwm27-account-team .ah-chip strong {
+	color: var(--ff-trust-ink);
+	font-weight: 600;
+}
+
+body.woocommerce-account .woocommerce .ah-hwm27-account-team .ah-chip:is(:hover, :focus-visible) {
+	border-color: var(--ff-trust-ink);
+	outline: none;
+}
+
+/* Mobil: kompakter, nichts übergroß */
+@media (max-width: 640px) {
+	body.woocommerce-account {
+		--ff-account-text: 0.9375rem;
+	}
+
+	main.ff-account-page {
+		--ff-account-space: 12px;
+		--ff-account-space-lg: 16px;
+	}
+
+	.ff-account-page__title,
+	.ff-account-page__intro .wp-block-heading {
+		font-size: 1.5rem;
+	}
+
+	.ff-account-page__lead {
+		font-size: 0.9375rem;
+	}
+
+	/* Alle Punkte sichtbar statt seitlich versteckt */
+	body.woocommerce-account .woocommerce-MyAccount-navigation ul,
+	.ff-account-page .woocommerce-MyAccount-navigation ul {
+		flex-wrap: wrap;
+		overflow-x: visible;
+	}
+
+	body.woocommerce-account .woocommerce-MyAccount-navigation a,
+	.ff-account-page .woocommerce-MyAccount-navigation a {
+		min-height: 36px;
+		padding: 6px 12px !important;
+		font-size: 0.875rem !important;
+	}
+
+	body.woocommerce-account .woocommerce-MyAccount-content,
+	.ff-account-page .woocommerce-MyAccount-content {
+		padding: 16px 14px;
+	}
+
+	body.woocommerce-account .woocommerce .woocommerce-MyAccount-content fieldset {
+		padding: 12px 14px 14px;
+	}
+
+	body.woocommerce-account .woocommerce :is(
+		.woocommerce-info,
+		.woocommerce-message,
+		.woocommerce-error,
+		.wc-block-components-notice-banner
+	) {
+		align-items: flex-start;
+		padding: 12px 14px;
+	}
+
+	body.woocommerce-account .woocommerce :is(.wc-block-components-notice-banner__content, .woocommerce-info, .woocommerce-message, .woocommerce-error) .button {
+		width: 100% !important;
+		margin: 0 !important;
+	}
+
+	body.woocommerce-account .woocommerce .woocommerce-MyAccount-content form :is(button[type="submit"], .woocommerce-Button) {
+		width: 100% !important;
+	}
+
+	body.woocommerce-account .woocommerce .woocommerce-Address,
+	body.woocommerce-account .woocommerce .woocommerce-Addresses :is(.u-column1, .u-column2, .col-1, .col-2) {
+		grid-template-rows: auto auto auto;
+		min-height: 0;
+		padding: 16px !important;
+	}
+
+	body.woocommerce-account .woocommerce .woocommerce-MyAccount-content .woocommerce-Address-title :is(a, .edit) {
+		justify-self: stretch;
+		width: 100%;
 	}
 }
 

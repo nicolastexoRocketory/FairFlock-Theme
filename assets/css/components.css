@@ -5150,6 +5150,47 @@ a.ff-cart-line__title:hover {
 	color: var(--wp--preset--color--muted, #66707a);
 }
 
+.ff-cart-drawer__express {
+	margin-bottom: 12px;
+}
+
+.ff-cart-drawer__express[hidden] {
+	display: none;
+}
+
+.ff-paypal-note {
+	margin: 0 0 8px;
+	text-align: center;
+}
+
+.ff-paypal-note:empty {
+	display: none;
+}
+
+.ff-cart-drawer__paypal {
+	position: relative;
+	z-index: 0;
+}
+
+.ff-cart-drawer__or {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 12px 0 0;
+	font-size: 0.75rem;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--wp--preset--color--muted, #66707a);
+}
+
+.ff-cart-drawer__or::before,
+.ff-cart-drawer__or::after {
+	content: "";
+	flex: 1;
+	height: 1px;
+	background: color-mix(in srgb, var(--wp--preset--color--contrast, #0e1114) 12%, transparent);
+}
+
 /* —— Product quick-view popup —— */
 .ff-product-layer {
 	position: fixed;

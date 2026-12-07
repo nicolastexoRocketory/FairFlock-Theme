@@ -51,6 +51,127 @@
 
 		syncCheckoutLinks();
 
+		/*
+		 * PayPal (Payment Plugins for PayPal, Abschnitt „Minikart“): Buttons rendert das Plugin in
+		 * .wc-ppcp-minicart-ppcp; darüber die offizielle Pay-Later-Nachricht aus PayPals SDK.
+		 */
+		var expressEl = null;
+		var paypalSlot = null;
+		var payLaterEl = null;
+		var cartHasItems = false;
+		var cartAmount = 0;
+		var cartCurrency = "EUR";
+		var payLaterRendered = "";
+		var paypalSdk = null;
+
+		function ensureExpress() {
+			if (expressEl || !checkoutBtn || !checkoutBtn.parentNode) return;
+			expressEl = document.createElement("div");
+			expressEl.className = "ff-cart-drawer__express";
+			expressEl.hidden = true;
+			expressEl.innerHTML =
+				'<div class="ff-paypal-note"></div>' +
+				'<div class="ff-cart-drawer__paypal wc-ppcp-minicart-ppcp"></div>' +
+				'<p class="ff-cart-drawer__or"><span>oder</span></p>';
+			payLaterEl = expressEl.querySelector(".ff-paypal-note");
+			paypalSlot = expressEl.querySelector(".wc-ppcp-minicart-ppcp");
+			checkoutBtn.parentNode.insertBefore(expressEl, checkoutBtn);
+			if (window.MutationObserver) {
+				new MutationObserver(syncExpress).observe(paypalSlot, {
+					childList: true,
+					subtree: true,
+					attributes: true,
+					attributeFilter: ["style"]
+				});
+			}
+		}
+
+		function syncExpress() {
+			if (!expressEl || !paypalSlot) return;
+			var ready = !!paypalSlot.querySelector(".paypal-buttons") && paypalSlot.style.display !== "none";
+			expressEl.hidden = !(cartHasItems && ready);
+			if (!expressEl.hidden) renderPayLater();
+		}
+
+		function getPayPalSdk() {
+			if (paypalSdk) return paypalSdk;
+			var sdk = window.paypal;
+			return sdk && typeof sdk.Messages === "function" ? sdk : null;
+		}
+
+		function isDarkSurface(el) {
+			var m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(getComputedStyle(el).backgroundColor || "");
+			if (!m) return false;
+			return 0.2126 * m[1] + 0.7152 * m[2] + 0.0722 * m[3] < 128;
+		}
+
+		function renderPayLater() {
+			var sdk = getPayPalSdk();
+			if (!sdk || !payLaterEl || !cartAmount) return;
+			var key = cartAmount + cartCurrency;
+			if (payLaterRendered === key) return;
+			payLaterRendered = key;
+			var target = document.createElement("div");
+			payLaterEl.replaceChildren(target);
+			var foot = expressEl.closest(".ff-cart-drawer__foot") || expressEl;
+			sdk.Messages({
+				amount: cartAmount,
+				currency: cartCurrency,
+				placement: "cart",
+				style: {
+					layout: "text",
+					logo: { type: "inline" },
+					text: { color: isDarkSurface(foot) ? "white" : "black", size: 12, align: "center" }
+				}
+			})
+				.render(target)
+				.catch(function () {
+					payLaterRendered = "";
+				});
+		}
+
+		if (window.wp && window.wp.hooks && typeof window.wp.hooks.addAction === "function") {
+			window.wp.hooks.addAction("paypalInstanceCreated", "fairflock/cart-drawer", function (sdk) {
+				if (sdk && typeof sdk.Messages === "function") {
+					paypalSdk = sdk;
+					payLaterRendered = "";
+					syncExpress();
+				}
+			});
+		}
+
+		function notifyPayPal(cart) {
+			if (!cartHasItems || !cart || !cart.extensions || !cart.extensions.wc_ppcp) return;
+			ensureExpress();
+			var totals = cart.totals || {};
+			var minor = typeof totals.currency_minor_unit === "number" ? totals.currency_minor_unit : 2;
+			cartAmount = Number(totals.total_price || 0) / Math.pow(10, minor);
+			cartCurrency = totals.currency_code || "EUR";
+			syncExpress();
+			document.dispatchEvent(
+				new CustomEvent("wc-ppcp:mini-cart-updated", { detail: { cart: cart, container: paypalSlot } })
+			);
+		}
+
+		/* Die PayPal-Routen laufen sonst über die Cookie-Session — bei Gästen ein leerer Warenkorb. */
+		function bridgePayPalSession() {
+			var apiFetch = window.wp && window.wp.apiFetch;
+			if (!apiFetch || typeof apiFetch.use !== "function" || apiFetch.ffPayPalCartToken) return;
+			apiFetch.ffPayPalCartToken = true;
+			apiFetch.use(function (options, next) {
+				var target = String((options && (options.url || options.path)) || "");
+				var token = cartAuth && typeof cartAuth.get === "function" ? cartAuth.get().token : "";
+				if (token && target.indexOf("wc_ppcp_frontend_request") !== -1) {
+					options = Object.assign({}, options, {
+						headers: Object.assign({}, options.headers, { "Cart-Token": token })
+					});
+				}
+				return next(options);
+			});
+		}
+
+		bridgePayPalSession();
+
 		function formatMoney(totals) {
 			if (!totals) return "0,00\u00a0€";
 			var minor = typeof totals.currency_minor_unit === "number" ? totals.currency_minor_unit : 2;
@@ -138,6 +259,9 @@
 				checkoutUrl = cart.checkout_url;
 			}
 			syncCheckoutLinks();
+			cartHasItems = items.length > 0;
+			syncExpress();
+			notifyPayPal(cart);
 
 			if (!items.length) {
 				if (emptyEl) emptyEl.hidden = false;

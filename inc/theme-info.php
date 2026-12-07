@@ -20,6 +20,27 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.712',
+			'items'   => array(
+				__( 'Warenkorb-Popup: PayPal-Direktkauf über „Zur Kasse“, darüber die offizielle PayPal-„Später bezahlen“-Nachricht (benötigt im PayPal-Plugin den Abschnitt „Minikart“).', 'fairflock' ),
+				__( 'PayPal im Popup nutzt für Gäste denselben Warenkorb wie das Popup (Cart-Token).', 'fairflock' ),
+				__( 'Footer: Links „Warenkorb“ und „Mein Konto“ zeigen auf die echten WooCommerce-Seiten.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.711',
+			'items'   => array(
+				__( 'Mein Konto: alle Unterseiten einheitlich (Felder, Buttons, Hinweise, Texte, Tippspiel-Chips) und kompakter auf dem Smartphone.', 'fairflock' ),
+				__( 'Mein Konto: feste Maximalbreite 960 px statt voller Shop-Breite.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.710',
+			'items'   => array(
+				__( 'Mein Konto → Adressen: Kartenlayout Titel → Adresse → Button, ohne gedrängte Titelzeile.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.709',
 			'items'   => array(
 				__( 'Shop-Filter mobil: mehr Abstand unter „Spalten“; Doppel-Trennstrich über Sortierung entfernt.', 'fairflock' ),

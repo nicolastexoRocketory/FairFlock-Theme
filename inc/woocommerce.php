@@ -2186,3 +2186,49 @@ img.ff-email-order-thumb {
 	return $css;
 }
 add_filter( 'woocommerce_email_styles', 'fairflock_email_styles_order_thumbs', 20 );
+
+/**
+ * Footer: Theme-Platzhalter /cart/ und /my-account/ auf die echten WooCommerce-Seiten
+ * (z. B. /warenkorb/, /mein-konto/) umbiegen — auch wenn der Footer im Website-Editor angepasst wurde.
+ *
+ * @since 0.9.712
+ *
+ * @param string $block_content Rendered template part.
+ * @param array  $block         Block data.
+ * @return string
+ */
+function fairflock_footer_shop_links( $block_content, $block ) {
+	if ( empty( $block['attrs']['slug'] ) || 'footer' !== (string) $block['attrs']['slug'] ) {
+		return $block_content;
+	}
+	if ( ! function_exists( 'wc_get_cart_url' ) || ! function_exists( 'wc_get_page_permalink' ) ) {
+		return $block_content;
+	}
+
+	$map = array(
+		'/cart/'       => wc_get_cart_url(),
+		'/my-account/' => wc_get_page_permalink( 'myaccount' ),
+	);
+	$home_path = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
+
+	$processor = new WP_HTML_Tag_Processor( $block_content );
+	while ( $processor->next_tag( 'a' ) ) {
+		$href = $processor->get_attribute( 'href' );
+		if ( ! is_string( $href ) || '' === $href ) {
+			continue;
+		}
+		$path = (string) wp_parse_url( $href, PHP_URL_PATH );
+		$host = wp_parse_url( $href, PHP_URL_HOST );
+		if ( $host && wp_parse_url( home_url(), PHP_URL_HOST ) !== $host ) {
+			continue;
+		}
+		$relative = '/' . ltrim( substr( $path, strlen( rtrim( $home_path, '/' ) ) ), '/' );
+		$relative = trailingslashit( $relative );
+		if ( isset( $map[ $relative ] ) && $map[ $relative ] ) {
+			$processor->set_attribute( 'href', esc_url( $map[ $relative ] ) );
+		}
+	}
+
+	return $processor->get_updated_html();
+}
+add_filter( 'render_block_core/template-part', 'fairflock_footer_shop_links', 20, 2 );

@@ -96,3 +96,35 @@ function fairflock_cart_render_empty_block( $block_content ) {
 	return $open[0] . $hero . fairflock_cart_empty_products_markup() . '</div>';
 }
 add_filter( 'render_block_woocommerce/empty-cart-block', 'fairflock_cart_render_empty_block' );
+
+/**
+ * PayPal buttons in the cart drawer: guest carts live in the Store API token session
+ * (Cart-Token), which the PayPal plugin's wc-ajax routes cannot see via the cookie session.
+ * Uses the same SessionHandler swap the plugin applies to its own order-update callback.
+ *
+ * @since 0.9.712
+ *
+ * @param string $handler Session handler class name.
+ * @return string
+ */
+function fairflock_paypal_drawer_session_handler( $handler ) {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- routing check only; the signed Cart-Token is validated below.
+	$ajax = isset( $_GET['wc-ajax'] ) ? sanitize_key( wp_unslash( $_GET['wc-ajax'] ) ) : '';
+	if ( 'wc_ppcp_frontend_request' !== $ajax || is_user_logged_in() ) {
+		return $handler;
+	}
+
+	$session_class = 'Automattic\\WooCommerce\\StoreApi\\SessionHandler';
+	$token_utils   = 'Automattic\\WooCommerce\\StoreApi\\Utilities\\CartTokenUtils';
+	if ( ! class_exists( $session_class ) || ! class_exists( $token_utils ) ) {
+		return $handler;
+	}
+
+	$token = $token_utils::get_request_cart_token();
+	if ( '' === $token || ! $token_utils::validate_cart_token( $token ) ) {
+		return $handler;
+	}
+
+	return $session_class;
+}
+add_filter( 'woocommerce_session_handler', 'fairflock_paypal_drawer_session_handler', 20 );

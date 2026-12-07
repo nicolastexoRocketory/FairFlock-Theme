@@ -20,6 +20,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.714',
+			'items'   => array(
+				__( 'Mein Konto: Tippspiel-Buttons (.ah-btn) werden nicht mehr wie Textlinks überschrieben.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.713',
 			'items'   => array(
 				__( 'Pop-up: Schalter „Pop-up für das Tippspiel“ setzt Inhalt und Button-Link aufs Tippspiel.', 'fairflock' ),

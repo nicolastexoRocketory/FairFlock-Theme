@@ -1,8 +1,10 @@
 /**
  * Product slider/collection: Ansehen colors + image aspect (1:1 / 2:3 / 3:4).
  * Stored in block metadata (ffProdViewBg / ffProdViewFg / ffProdAspect).
- * Aspect is per slider shell — outer .ff-prod-slider and inner collection stay in sync,
- * other sliders on the same page stay independent.
+ *
+ * Aspect is per slider shell. Outer .ff-prod-slider is the source of truth;
+ * inner collection/track stay in sync. Editor preview must inherit the same
+ * way as the frontend (no fake 1:1 on a child that has no local setting).
  */
 (function (wp, config) {
 	if (
@@ -107,8 +109,8 @@
 		return "1-1";
 	}
 
-	/** Prefer metadata; fall back to leftover aspect class so the UI matches the card. */
-	function resolveAspect(attributes) {
+	/** Only what is stored on THIS block (meta or class) — no default 1:1. */
+	function getLocalAspect(attributes) {
 		var meta = getMeta(attributes);
 		if (
 			meta.ffProdAspect === "2-3" ||
@@ -126,6 +128,48 @@
 		}
 		if (hasClass(className, "ff-prod-aspect--11")) {
 			return "1-1";
+		}
+		return "";
+	}
+
+	function getParentSliderAspect(clientId) {
+		if (!clientId || !wp.data || !wp.data.select) {
+			return "";
+		}
+		var select = wp.data.select("core/block-editor");
+		if (!select || !select.getBlockParents || !select.getBlock) {
+			return "";
+		}
+		var parents = select.getBlockParents(clientId) || [];
+		for (var i = parents.length - 1; i >= 0; i--) {
+			var block = select.getBlock(parents[i]);
+			if (!block || !block.attributes) {
+				continue;
+			}
+			var className = block.attributes.className || "";
+			if (!hasClass(className, "ff-prod-slider")) {
+				continue;
+			}
+			var local = getLocalAspect(block.attributes);
+			if (local) {
+				return local;
+			}
+		}
+		return "";
+	}
+
+	/**
+	 * Dropdown value: local setting, else parent slider, else 1:1.
+	 * Matches frontend inheritance (child without token inherits parent var).
+	 */
+	function resolveAspect(attributes, clientId) {
+		var local = getLocalAspect(attributes);
+		if (local) {
+			return local;
+		}
+		var parentAspect = getParentSliderAspect(clientId);
+		if (parentAspect) {
+			return parentAspect;
 		}
 		return "1-1";
 	}
@@ -188,10 +232,7 @@
 		}
 	}
 
-	/**
-	 * Keep outer .ff-prod-slider and inner collection/track of THIS shell aligned.
-	 * Does not touch other sliders on the page.
-	 */
+	/** Align outer slider + inner collection of THIS shell only. */
 	function syncShellAspect(props, aspect) {
 		syncAspectClass(props, aspect);
 		if (!props.clientId || !wp.data || !wp.data.select) {
@@ -208,9 +249,7 @@
 		});
 
 		var walk = function (id) {
-			var children =
-				(select.getBlocksByClientId && select.getBlocksByClientId([id])) || [];
-			var block = children[0] || (select.getBlock && select.getBlock(id));
+			var block = select.getBlock && select.getBlock(id);
 			if (!block || !block.innerBlocks) {
 				return;
 			}
@@ -234,7 +273,7 @@
 			var meta = getMeta(props.attributes);
 			var bg = meta.ffProdViewBg || undefined;
 			var fg = meta.ffProdViewFg || undefined;
-			var aspect = resolveAspect(props.attributes);
+			var aspect = resolveAspect(props.attributes, props.clientId);
 
 			return el(
 				Fragment,
@@ -253,7 +292,7 @@
 							label: i18n.aspectLabel || "Bildformat auf Karten",
 							help:
 								i18n.aspectHelp ||
-								"Pro Slider/Sammlung. Andere Slider auf der Seite bleiben unverändert.",
+								"Pro Slider. Ändern speichert am Slider und der Collection gemeinsam — wie im Frontend.",
 							value: aspect,
 							options: [
 								{
@@ -313,10 +352,10 @@
 				return el(BlockListBlock, props);
 			}
 
-			var aspect = resolveAspect(props.attributes);
 			var meta = getMeta(props.attributes);
-			var token = aspectClassName(aspect);
-			var css = aspectCss(aspect);
+			var local = getLocalAspect(props.attributes);
+			var aspect = resolveAspect(props.attributes, props.clientId);
+			var token = local ? aspectClassName(local) : "";
 			var style = Object.assign({}, (props.wrapperProps && props.wrapperProps.style) || {});
 			if (meta.ffProdViewBg) {
 				style["--ff-prod-view-bg"] = meta.ffProdViewBg;
@@ -324,7 +363,15 @@
 			if (meta.ffProdViewFg) {
 				style["--ff-prod-view-fg"] = meta.ffProdViewFg;
 			}
-			style["--ff-product-aspect"] = css || "1 / 1";
+			/*
+			 * Only set --ff-product-aspect when THIS block owns a setting.
+			 * Otherwise inherit from parent .ff-prod-slider — same as frontend.
+			 */
+			if (local) {
+				style["--ff-product-aspect"] = aspectCss(local);
+			} else if (style["--ff-product-aspect"]) {
+				delete style["--ff-product-aspect"];
+			}
 
 			var className = (props.wrapperProps && props.wrapperProps.className) || "";
 			ASPECT_CLASSES.forEach(function (t) {

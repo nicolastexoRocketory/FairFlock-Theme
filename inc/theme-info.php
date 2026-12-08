@@ -20,6 +20,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.725',
+			'items'   => array(
+				__( 'Produktslider: Woo-Bildformat 1:1 gewinnt wieder gegen vererbtes 2:3/3:4 am äußeren Slider-Wrapper.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.724',
 			'items'   => array(
 				__( 'Produktpopup Desktop: öffnet bündig unter der Navigationsleiste; Navbar bleibt sichtbar und bedienbar.', 'fairflock' ),

@@ -100,11 +100,9 @@
 		return (entry && entry.css) || "";
 	}
 
-	function syncAspectClass(props, aspect) {
-		var className = props.attributes.className || "";
-		var nextAspect = normalizeAspect(aspect);
-		var nextToken = aspectClassName(nextAspect);
-		var parts = String(className)
+	function rewriteAspectClass(className, aspect) {
+		var nextToken = aspectClassName(aspect);
+		var parts = String(className || "")
 			.split(/\s+/)
 			.filter(Boolean)
 			.filter(function (t) {
@@ -113,10 +111,65 @@
 		if (nextToken) {
 			parts.push(nextToken);
 		}
-		var next = parts.join(" ");
+		return parts.join(" ");
+	}
+
+	function syncAspectClass(props, aspect) {
+		var className = props.attributes.className || "";
+		var next = rewriteAspectClass(className, aspect);
 		if (next !== className) {
 			props.setAttributes({ className: next });
 		}
+	}
+
+	/**
+	 * Aspect often lives on the outer .ff-prod-slider while the inspector
+	 * is open on the inner product-collection track — keep both in sync.
+	 */
+	function syncParentSliderAspect(props, aspect) {
+		if (!props.clientId || !wp.data || !wp.data.select || !wp.data.dispatch) {
+			return;
+		}
+		var select = wp.data.select("core/block-editor");
+		var dispatch = wp.data.dispatch("core/block-editor");
+		if (!select || !dispatch || !select.getBlockParents) {
+			return;
+		}
+		var nextAspect = normalizeAspect(aspect);
+		var nextCss = aspectCss(nextAspect);
+		var parents = select.getBlockParents(props.clientId) || [];
+		parents.forEach(function (parentId) {
+			var block = select.getBlock(parentId);
+			if (!block || !block.attributes) {
+				return;
+			}
+			var className = block.attributes.className || "";
+			if (!hasClass(className, "ff-prod-slider")) {
+				return;
+			}
+			var meta = Object.assign({}, block.attributes.metadata || {});
+			meta.ffProdAspect = nextAspect === "1-1" ? "1-1" : nextAspect;
+			var style = Object.assign({}, block.attributes.style || {});
+			if (!style || typeof style !== "object") {
+				style = {};
+			}
+			/* Block supports style as object; also clear leftover CSS var via class. */
+			var nextClass = rewriteAspectClass(className, nextAspect);
+			var patch = {
+				className: nextClass,
+				metadata: meta,
+			};
+			dispatch.updateBlockAttributes(parentId, patch);
+			/* Ensure rendered inline var matches (core group style.spacing etc.). */
+			if (typeof nextCss === "string" && nextCss) {
+				var currentStyle =
+					(block.attributes.style && typeof block.attributes.style === "object"
+						? block.attributes.style
+						: {}) || {};
+				/* Inline --ff-product-aspect is applied via wrapper HOC / PHP, not style JSON. */
+				void currentStyle;
+			}
+		});
 	}
 
 	var withProductCardControls = createHigherOrderComponent(function (BlockEdit) {
@@ -129,6 +182,29 @@
 			var bg = meta.ffProdViewBg || undefined;
 			var fg = meta.ffProdViewFg || undefined;
 			var aspect = normalizeAspect(meta.ffProdAspect);
+
+			/*
+			 * Dropdown defaults to 1:1 when metadata is empty, but a leftover
+			 * ff-prod-aspect--23 class can still force portrait — heal on mount.
+			 */
+			wp.element.useEffect(
+				function () {
+					var className = (props.attributes && props.attributes.className) || "";
+					var hasPortrait =
+						hasClass(className, "ff-prod-aspect--23") ||
+						hasClass(className, "ff-prod-aspect--34");
+					var metaAspect = meta.ffProdAspect;
+					if (
+						hasPortrait &&
+						(metaAspect === "1-1" || metaAspect === "" || metaAspect == null)
+					) {
+						setMeta(props, { ffProdAspect: "1-1" });
+						syncAspectClass(props, "1-1");
+						syncParentSliderAspect(props, "1-1");
+					}
+				},
+				[props.clientId]
+			);
 
 			return el(
 				Fragment,
@@ -170,6 +246,7 @@
 									ffProdAspect: next === "1-1" ? "1-1" : next,
 								});
 								syncAspectClass(props, next);
+								syncParentSliderAspect(props, next);
 							},
 						})
 					),

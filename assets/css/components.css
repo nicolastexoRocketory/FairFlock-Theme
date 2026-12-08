@@ -125,9 +125,9 @@ body,
 }
 
 /*
- * Woo Product Image aspect-ratio-* overrides live near the end of this file
- * (after .ff-pattern-products--woo / .ff-shop__collection card media rules).
- * Early copies lost to equal-specificity `aspect-ratio: var(--ff-product-aspect)`.
+ * Card aspect is per slider/collection via --ff-product-aspect
+ * (ff-prod-aspect--11 / --23 / --34). Woo image aspect-ratio-* classes
+ * must not override that — otherwise every slider collapses to 1:1.
  */
 
 /*
@@ -17210,62 +17210,6 @@ body.ff-product-hover-zoom .ff-prod-card__hover-img {
 	aspect-ratio: auto;
 	background: #e8eceb;
 	box-sizing: border-box;
-}
-
-/*
- * Woo Product Image aspect-ratio-* must win over collection/slider
- * `aspect-ratio: var(--ff-product-aspect)` (same 0,2,0 specificity otherwise
- * left 1:1 images stuck at a parent’s leftover 2:3 / 3:4).
- */
-.ff-pattern-products--woo .wc-block-components-product-image.wc-block-components-product-image--aspect-ratio-1-1,
-.ff-shop__collection .wc-block-components-product-image.wc-block-components-product-image--aspect-ratio-1-1,
-.ff-prod-slider .wc-block-components-product-image.wc-block-components-product-image--aspect-ratio-1-1,
-.ff-product .wc-block-components-product-image.wc-block-components-product-image--aspect-ratio-1-1,
-.ff-pattern-products--woo .ff-prod-card__media.wc-block-components-product-image--aspect-ratio-1-1,
-.ff-shop__collection .ff-prod-card__media.wc-block-components-product-image--aspect-ratio-1-1,
-.ff-prod-slider .ff-prod-card__media.wc-block-components-product-image--aspect-ratio-1-1 {
-	aspect-ratio: 1 / 1;
-}
-
-.ff-pattern-products--woo .wc-block-components-product-image.wc-block-components-product-image--aspect-ratio-2-3,
-.ff-shop__collection .wc-block-components-product-image.wc-block-components-product-image--aspect-ratio-2-3,
-.ff-prod-slider .wc-block-components-product-image.wc-block-components-product-image--aspect-ratio-2-3,
-.ff-product .wc-block-components-product-image.wc-block-components-product-image--aspect-ratio-2-3,
-.ff-pattern-products--woo .ff-prod-card__media.wc-block-components-product-image--aspect-ratio-2-3,
-.ff-shop__collection .ff-prod-card__media.wc-block-components-product-image--aspect-ratio-2-3,
-.ff-prod-slider .ff-prod-card__media.wc-block-components-product-image--aspect-ratio-2-3 {
-	aspect-ratio: 2 / 3;
-}
-
-.ff-pattern-products--woo .wc-block-components-product-image.wc-block-components-product-image--aspect-ratio-3-4,
-.ff-shop__collection .wc-block-components-product-image.wc-block-components-product-image--aspect-ratio-3-4,
-.ff-prod-slider .wc-block-components-product-image.wc-block-components-product-image--aspect-ratio-3-4,
-.ff-product .wc-block-components-product-image.wc-block-components-product-image--aspect-ratio-3-4,
-.ff-pattern-products--woo .ff-prod-card__media.wc-block-components-product-image--aspect-ratio-3-4,
-.ff-shop__collection .ff-prod-card__media.wc-block-components-product-image--aspect-ratio-3-4,
-.ff-prod-slider .ff-prod-card__media.wc-block-components-product-image--aspect-ratio-3-4 {
-	aspect-ratio: 3 / 4;
-}
-
-.ff-pattern-products--woo .wc-block-components-product-image.wc-block-components-product-image--aspect-ratio-4-3,
-.ff-shop__collection .wc-block-components-product-image.wc-block-components-product-image--aspect-ratio-4-3,
-.ff-prod-slider .wc-block-components-product-image.wc-block-components-product-image--aspect-ratio-4-3,
-.ff-product .wc-block-components-product-image.wc-block-components-product-image--aspect-ratio-4-3 {
-	aspect-ratio: 4 / 3;
-}
-
-.ff-pattern-products--woo .wc-block-components-product-image.wc-block-components-product-image--aspect-ratio-16-9,
-.ff-shop__collection .wc-block-components-product-image.wc-block-components-product-image--aspect-ratio-16-9,
-.ff-prod-slider .wc-block-components-product-image.wc-block-components-product-image--aspect-ratio-16-9,
-.ff-product .wc-block-components-product-image.wc-block-components-product-image--aspect-ratio-16-9 {
-	aspect-ratio: 16 / 9;
-}
-
-.ff-pattern-products--woo .wc-block-components-product-image.wc-block-components-product-image--aspect-ratio-auto,
-.ff-shop__collection .wc-block-components-product-image.wc-block-components-product-image--aspect-ratio-auto,
-.ff-prod-slider .wc-block-components-product-image.wc-block-components-product-image--aspect-ratio-auto,
-.ff-product .wc-block-components-product-image.wc-block-components-product-image--aspect-ratio-auto {
-	aspect-ratio: auto;
 }
 
 .ff-pattern-products--woo {

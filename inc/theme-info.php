@@ -20,6 +20,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.726',
+			'items'   => array(
+				__( 'Bildformat pro Slider: FairFlock-Einstellung (1:1/2:3/3:4) steuert jeden Slider einzeln; Woo-1:1 überschreibt nicht mehr alle.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.725',
 			'items'   => array(
 				__( 'Produktslider: Woo-Bildformat 1:1 gewinnt wieder gegen vererbtes 2:3/3:4 am äußeren Slider-Wrapper.', 'fairflock' ),

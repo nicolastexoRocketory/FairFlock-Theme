@@ -1,6 +1,8 @@
 /**
  * Product slider/collection: Ansehen colors + image aspect (1:1 / 2:3 / 3:4).
  * Stored in block metadata (ffProdViewBg / ffProdViewFg / ffProdAspect).
+ * Aspect is per slider shell — outer .ff-prod-slider and inner collection stay in sync,
+ * other sliders on the same page stay independent.
  */
 (function (wp, config) {
 	if (
@@ -29,6 +31,12 @@
 		"ff-prod-slider__track",
 		"ff-shop__collection",
 		"ff-pattern-products__shell",
+	];
+
+	var SHELL_SYNC_CLASSES = [
+		"ff-prod-slider",
+		"ff-prod-slider__track",
+		"ff-shop__collection",
 	];
 
 	var ASPECT_CLASSES = [
@@ -63,6 +71,15 @@
 		return false;
 	}
 
+	function isShellSyncTarget(className) {
+		for (var i = 0; i < SHELL_SYNC_CLASSES.length; i++) {
+			if (hasClass(className, SHELL_SYNC_CLASSES[i])) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	function getMeta(attributes) {
 		return (attributes && attributes.metadata) || {};
 	}
@@ -86,6 +103,29 @@
 	function normalizeAspect(value) {
 		if (value === "2-3" || value === "3-4" || value === "1-1") {
 			return value;
+		}
+		return "1-1";
+	}
+
+	/** Prefer metadata; fall back to leftover aspect class so the UI matches the card. */
+	function resolveAspect(attributes) {
+		var meta = getMeta(attributes);
+		if (
+			meta.ffProdAspect === "2-3" ||
+			meta.ffProdAspect === "3-4" ||
+			meta.ffProdAspect === "1-1"
+		) {
+			return meta.ffProdAspect;
+		}
+		var className = (attributes && attributes.className) || "";
+		if (hasClass(className, "ff-prod-aspect--23")) {
+			return "2-3";
+		}
+		if (hasClass(className, "ff-prod-aspect--34")) {
+			return "3-4";
+		}
+		if (hasClass(className, "ff-prod-aspect--11")) {
+			return "1-1";
 		}
 		return "1-1";
 	}
@@ -114,6 +154,32 @@
 		return parts.join(" ");
 	}
 
+	function patchBlockAspect(blockId, aspect) {
+		if (!blockId || !wp.data || !wp.data.select || !wp.data.dispatch) {
+			return;
+		}
+		var select = wp.data.select("core/block-editor");
+		var dispatch = wp.data.dispatch("core/block-editor");
+		if (!select || !dispatch || !select.getBlock) {
+			return;
+		}
+		var block = select.getBlock(blockId);
+		if (!block || !block.attributes) {
+			return;
+		}
+		var className = block.attributes.className || "";
+		if (!isShellSyncTarget(className)) {
+			return;
+		}
+		var nextAspect = normalizeAspect(aspect);
+		var meta = Object.assign({}, block.attributes.metadata || {});
+		meta.ffProdAspect = nextAspect;
+		dispatch.updateBlockAttributes(blockId, {
+			className: rewriteAspectClass(className, nextAspect),
+			metadata: meta,
+		});
+	}
+
 	function syncAspectClass(props, aspect) {
 		var className = props.attributes.className || "";
 		var next = rewriteAspectClass(className, aspect);
@@ -123,53 +189,40 @@
 	}
 
 	/**
-	 * Aspect often lives on the outer .ff-prod-slider while the inspector
-	 * is open on the inner product-collection track — keep both in sync.
+	 * Keep outer .ff-prod-slider and inner collection/track of THIS shell aligned.
+	 * Does not touch other sliders on the page.
 	 */
-	function syncParentSliderAspect(props, aspect) {
-		if (!props.clientId || !wp.data || !wp.data.select || !wp.data.dispatch) {
+	function syncShellAspect(props, aspect) {
+		syncAspectClass(props, aspect);
+		if (!props.clientId || !wp.data || !wp.data.select) {
 			return;
 		}
 		var select = wp.data.select("core/block-editor");
-		var dispatch = wp.data.dispatch("core/block-editor");
-		if (!select || !dispatch || !select.getBlockParents) {
+		if (!select) {
 			return;
 		}
-		var nextAspect = normalizeAspect(aspect);
-		var nextCss = aspectCss(nextAspect);
-		var parents = select.getBlockParents(props.clientId) || [];
+
+		var parents = (select.getBlockParents && select.getBlockParents(props.clientId)) || [];
 		parents.forEach(function (parentId) {
-			var block = select.getBlock(parentId);
-			if (!block || !block.attributes) {
-				return;
-			}
-			var className = block.attributes.className || "";
-			if (!hasClass(className, "ff-prod-slider")) {
-				return;
-			}
-			var meta = Object.assign({}, block.attributes.metadata || {});
-			meta.ffProdAspect = nextAspect === "1-1" ? "1-1" : nextAspect;
-			var style = Object.assign({}, block.attributes.style || {});
-			if (!style || typeof style !== "object") {
-				style = {};
-			}
-			/* Block supports style as object; also clear leftover CSS var via class. */
-			var nextClass = rewriteAspectClass(className, nextAspect);
-			var patch = {
-				className: nextClass,
-				metadata: meta,
-			};
-			dispatch.updateBlockAttributes(parentId, patch);
-			/* Ensure rendered inline var matches (core group style.spacing etc.). */
-			if (typeof nextCss === "string" && nextCss) {
-				var currentStyle =
-					(block.attributes.style && typeof block.attributes.style === "object"
-						? block.attributes.style
-						: {}) || {};
-				/* Inline --ff-product-aspect is applied via wrapper HOC / PHP, not style JSON. */
-				void currentStyle;
-			}
+			patchBlockAspect(parentId, aspect);
 		});
+
+		var walk = function (id) {
+			var children =
+				(select.getBlocksByClientId && select.getBlocksByClientId([id])) || [];
+			var block = children[0] || (select.getBlock && select.getBlock(id));
+			if (!block || !block.innerBlocks) {
+				return;
+			}
+			block.innerBlocks.forEach(function (child) {
+				if (!child || !child.clientId) {
+					return;
+				}
+				patchBlockAspect(child.clientId, aspect);
+				walk(child.clientId);
+			});
+		};
+		walk(props.clientId);
 	}
 
 	var withProductCardControls = createHigherOrderComponent(function (BlockEdit) {
@@ -181,30 +234,7 @@
 			var meta = getMeta(props.attributes);
 			var bg = meta.ffProdViewBg || undefined;
 			var fg = meta.ffProdViewFg || undefined;
-			var aspect = normalizeAspect(meta.ffProdAspect);
-
-			/*
-			 * Dropdown defaults to 1:1 when metadata is empty, but a leftover
-			 * ff-prod-aspect--23 class can still force portrait — heal on mount.
-			 */
-			wp.element.useEffect(
-				function () {
-					var className = (props.attributes && props.attributes.className) || "";
-					var hasPortrait =
-						hasClass(className, "ff-prod-aspect--23") ||
-						hasClass(className, "ff-prod-aspect--34");
-					var metaAspect = meta.ffProdAspect;
-					if (
-						hasPortrait &&
-						(metaAspect === "1-1" || metaAspect === "" || metaAspect == null)
-					) {
-						setMeta(props, { ffProdAspect: "1-1" });
-						syncAspectClass(props, "1-1");
-						syncParentSliderAspect(props, "1-1");
-					}
-				},
-				[props.clientId]
-			);
+			var aspect = resolveAspect(props.attributes);
 
 			return el(
 				Fragment,
@@ -223,7 +253,7 @@
 							label: i18n.aspectLabel || "Bildformat auf Karten",
 							help:
 								i18n.aspectHelp ||
-								"Standard 1:1. Portrait 2:3 oder 3:4 nur für diese Sammlung.",
+								"Pro Slider/Sammlung. Andere Slider auf der Seite bleiben unverändert.",
 							value: aspect,
 							options: [
 								{
@@ -241,12 +271,8 @@
 							],
 							onChange: function (value) {
 								var next = normalizeAspect(value);
-								/* Keep 1-1 explicit so save/render can clear leftover 2:3/3:4. */
-								setMeta(props, {
-									ffProdAspect: next === "1-1" ? "1-1" : next,
-								});
-								syncAspectClass(props, next);
-								syncParentSliderAspect(props, next);
+								setMeta(props, { ffProdAspect: next });
+								syncShellAspect(props, next);
 							},
 						})
 					),
@@ -287,8 +313,8 @@
 				return el(BlockListBlock, props);
 			}
 
+			var aspect = resolveAspect(props.attributes);
 			var meta = getMeta(props.attributes);
-			var aspect = normalizeAspect(meta.ffProdAspect);
 			var token = aspectClassName(aspect);
 			var css = aspectCss(aspect);
 			var style = Object.assign({}, (props.wrapperProps && props.wrapperProps.style) || {});

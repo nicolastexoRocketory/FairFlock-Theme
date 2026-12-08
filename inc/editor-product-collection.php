@@ -201,11 +201,21 @@ function fairflock_render_products_ansehen_colors( $block_content, $block ) {
 	$fg     = isset( $meta['ffProdViewFg'] ) ? fairflock_sanitize_prod_view_color( $meta['ffProdViewFg'] ) : '';
 	$aspect = isset( $meta['ffProdAspect'] ) ? fairflock_normalize_prod_aspect( $meta['ffProdAspect'] ) : '';
 
-	$has_portrait_class = (bool) preg_match( '/\bff-prod-aspect--(?:23|34)\b/', $class );
-	$wants_square       = ( '' === $aspect || '1-1' === $aspect );
-	$needs_aspect_fix = ( $wants_square && $has_portrait_class );
+	/*
+	 * Per-slider control: if metadata is empty, keep an existing aspect class
+	 * (do not force 1:1). Explicit ffProdAspect always wins and rewrites the class.
+	 */
+	if ( '' === $aspect ) {
+		if ( preg_match( '/\bff-prod-aspect--23\b/', $class ) ) {
+			$aspect = '2-3';
+		} elseif ( preg_match( '/\bff-prod-aspect--34\b/', $class ) ) {
+			$aspect = '3-4';
+		} elseif ( preg_match( '/\bff-prod-aspect--11\b/', $class ) ) {
+			$aspect = '1-1';
+		}
+	}
 
-	if ( '' === $bg && '' === $fg && '' === $aspect && ! $needs_aspect_fix ) {
+	if ( '' === $bg && '' === $fg && '' === $aspect ) {
 		return $block_content;
 	}
 
@@ -220,12 +230,11 @@ function fairflock_render_products_ansehen_colors( $block_content, $block ) {
 		$vars .= '--ff-product-aspect:2 / 3;';
 	} elseif ( '3-4' === $aspect ) {
 		$vars .= '--ff-product-aspect:3 / 4;';
-	} elseif ( '1-1' === $aspect || $needs_aspect_fix ) {
-		/* Explicit 1:1 overwrites leftover inline 2/3 or 3/4. */
+	} elseif ( '1-1' === $aspect ) {
 		$vars .= '--ff-product-aspect:1 / 1;';
 	}
 
-	$aspect_class = ( '2-3' === $aspect || '3-4' === $aspect || '1-1' === $aspect || $needs_aspect_fix )
+	$aspect_class = ( '2-3' === $aspect || '3-4' === $aspect || '1-1' === $aspect )
 		? fairflock_prod_aspect_class( $aspect )
 		: '';
 

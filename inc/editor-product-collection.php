@@ -119,11 +119,11 @@ function fairflock_sanitize_prod_view_color( $color ) {
  * @since 0.9.557
  *
  * @param mixed $raw Raw metadata value.
- * @return string Empty for 1:1, otherwise '2-3' or '3-4'.
+ * @return string '' or '1-1' for square, otherwise '2-3' or '3-4'.
  */
 function fairflock_normalize_prod_aspect( $raw ) {
 	$value = is_string( $raw ) ? $raw : '';
-	if ( '2-3' === $value || '3-4' === $value ) {
+	if ( '2-3' === $value || '3-4' === $value || '1-1' === $value ) {
 		return $value;
 	}
 	return '';
@@ -144,7 +144,11 @@ function fairflock_prod_aspect_class( $aspect ) {
 	if ( '3-4' === $aspect ) {
 		return 'ff-prod-aspect--34';
 	}
-	return '';
+	if ( '1-1' === $aspect ) {
+		return 'ff-prod-aspect--11';
+	}
+	/* Empty = default square; still emit token when cleaning leftovers. */
+	return 'ff-prod-aspect--11';
 }
 
 /**
@@ -197,7 +201,11 @@ function fairflock_render_products_ansehen_colors( $block_content, $block ) {
 	$fg     = isset( $meta['ffProdViewFg'] ) ? fairflock_sanitize_prod_view_color( $meta['ffProdViewFg'] ) : '';
 	$aspect = isset( $meta['ffProdAspect'] ) ? fairflock_normalize_prod_aspect( $meta['ffProdAspect'] ) : '';
 
-	if ( '' === $bg && '' === $fg && '' === $aspect ) {
+	$has_portrait_class = (bool) preg_match( '/\bff-prod-aspect--(?:23|34)\b/', $class );
+	$wants_square       = ( '' === $aspect || '1-1' === $aspect );
+	$needs_aspect_fix = ( $wants_square && $has_portrait_class );
+
+	if ( '' === $bg && '' === $fg && '' === $aspect && ! $needs_aspect_fix ) {
 		return $block_content;
 	}
 
@@ -212,9 +220,14 @@ function fairflock_render_products_ansehen_colors( $block_content, $block ) {
 		$vars .= '--ff-product-aspect:2 / 3;';
 	} elseif ( '3-4' === $aspect ) {
 		$vars .= '--ff-product-aspect:3 / 4;';
+	} elseif ( '1-1' === $aspect || $needs_aspect_fix ) {
+		/* Explicit 1:1 overwrites leftover inline 2/3 or 3/4. */
+		$vars .= '--ff-product-aspect:1 / 1;';
 	}
 
-	$aspect_class = fairflock_prod_aspect_class( $aspect );
+	$aspect_class = ( '2-3' === $aspect || '3-4' === $aspect || '1-1' === $aspect || $needs_aspect_fix )
+		? fairflock_prod_aspect_class( $aspect )
+		: '';
 
 	return (string) preg_replace_callback(
 		'/^(\s*<[a-z0-9:-]+)([^>]*)>/i',
@@ -222,9 +235,9 @@ function fairflock_render_products_ansehen_colors( $block_content, $block ) {
 			$tag   = $matches[1];
 			$attrs = $matches[2];
 
-			if ( '' !== $aspect_class && ! preg_match( '/\b' . preg_quote( $aspect_class, '/' ) . '\b/', $attrs ) ) {
-				/* Drop the other portrait class if present. */
-				$attrs = preg_replace( '/\bff-prod-aspect--(?:23|34)\b/', '', $attrs );
+			/* Always drop portrait/square aspect tokens, then apply the active one. */
+			$attrs = preg_replace( '/\bff-prod-aspect--(?:11|23|34)\b/', '', $attrs );
+			if ( '' !== $aspect_class ) {
 				if ( preg_match( '/\sclass=(["\'])(.*?)\1/i', $attrs, $class_match ) ) {
 					$quote   = $class_match[1];
 					$classes = trim( preg_replace( '/\s+/', ' ', (string) $class_match[2] ) . ' ' . $aspect_class );
@@ -240,11 +253,15 @@ function fairflock_render_products_ansehen_colors( $block_content, $block ) {
 			}
 
 			if ( '' !== $vars ) {
+				/* Replace any previous --ff-product-aspect declaration. */
 				if ( preg_match( '/\sstyle=(["\'])(.*?)\1/i', $attrs, $style_match ) ) {
-					$quote = $style_match[1];
-					$attrs = preg_replace(
+					$quote   = $style_match[1];
+					$style   = (string) $style_match[2];
+					$style   = preg_replace( '/--ff-product-aspect\s*:[^;]*;?/i', '', $style );
+					$style   = $vars . ltrim( (string) $style );
+					$attrs   = preg_replace(
 						'/\sstyle=(["\'])(.*?)\1/i',
-						' style=' . $quote . $vars . $style_match[2] . $quote,
+						' style=' . $quote . $style . $quote,
 						$attrs,
 						1
 					);

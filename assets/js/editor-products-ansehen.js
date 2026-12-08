@@ -31,10 +31,14 @@
 		"ff-pattern-products__shell",
 	];
 
-	var ASPECT_CLASSES = ["ff-prod-aspect--23", "ff-prod-aspect--34"];
+	var ASPECT_CLASSES = [
+		"ff-prod-aspect--11",
+		"ff-prod-aspect--23",
+		"ff-prod-aspect--34",
+	];
 
 	var ASPECT_MAP = {
-		"1-1": { className: "", css: "" },
+		"1-1": { className: "ff-prod-aspect--11", css: "1 / 1" },
 		"2-3": { className: "ff-prod-aspect--23", css: "2 / 3" },
 		"3-4": { className: "ff-prod-aspect--34", css: "3 / 4" },
 	};
@@ -80,7 +84,7 @@
 	}
 
 	function normalizeAspect(value) {
-		if (value === "2-3" || value === "3-4") {
+		if (value === "2-3" || value === "3-4" || value === "1-1") {
 			return value;
 		}
 		return "1-1";
@@ -161,8 +165,9 @@
 							],
 							onChange: function (value) {
 								var next = normalizeAspect(value);
+								/* Keep 1-1 explicit so save/render can clear leftover 2:3/3:4. */
 								setMeta(props, {
-									ffProdAspect: next === "1-1" ? "" : next,
+									ffProdAspect: next === "1-1" ? "1-1" : next,
 								});
 								syncAspectClass(props, next);
 							},
@@ -216,11 +221,16 @@
 			if (meta.ffProdViewFg) {
 				style["--ff-prod-view-fg"] = meta.ffProdViewFg;
 			}
-			if (css) {
-				style["--ff-product-aspect"] = css;
-			}
+			style["--ff-product-aspect"] = css || "1 / 1";
 
 			var className = (props.wrapperProps && props.wrapperProps.className) || "";
+			ASPECT_CLASSES.forEach(function (t) {
+				if (hasClass(className, t) && t !== token) {
+					className = (" " + className + " ")
+						.replace(" " + t + " ", " ")
+						.trim();
+				}
+			});
 			if (token && !hasClass(className, token)) {
 				className = (className ? className + " " : "") + token;
 			}

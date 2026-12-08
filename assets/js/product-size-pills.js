@@ -27,7 +27,8 @@
 		}
 		var max = Math.max(0, track.scrollWidth - track.clientWidth);
 		var left = track.scrollLeft;
-		var eps = 2;
+		/* Etwas großzügiger: Subpixel + End-Padding/Spacer */
+		var eps = 8;
 		var canLeft = left > eps;
 		var canRight = left < max - eps;
 		shell.classList.toggle("is-at-start", !canLeft);

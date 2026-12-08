@@ -20,6 +20,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.724',
+			'items'   => array(
+				__( 'Produktpopup Desktop: öffnet bündig unter der Navigationsleiste; Navbar bleibt sichtbar und bedienbar.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.723',
+			'items'   => array(
+				__( 'Produktsammlung: Bildformat 1:1 greift wieder (Woo-Aspect-Klasse + Aufräumen alter 2:3/3:4-Tokens).', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.722',
+			'items'   => array(
+				__( 'Größen-Slideshow: letzte Größe bleibt voll sichtbar (festes End-Padding, kein Padding-Kollaps am Scroll-Ende).', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.721',
 			'items'   => array(
 				__( 'Mein Konto: Seitenbreite/Abstände wieder über Shell (max. 960px) — auch mit Default-Seiten-Template.', 'fairflock' ),

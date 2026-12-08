@@ -114,6 +114,62 @@ body,
 	--ff-product-aspect: 3 / 4;
 }
 
+.ff-prod-aspect--11,
+.ff-pattern-products--woo.ff-prod-aspect--11,
+.ff-prod-slider.ff-prod-aspect--11,
+.ff-prod-slider__track.ff-prod-aspect--11,
+.ff-shop__collection.ff-prod-aspect--11,
+.wp-block-woocommerce-product-collection.ff-prod-aspect--11,
+.ff-pattern-products__shell.ff-prod-aspect--11 {
+	--ff-product-aspect: 1 / 1;
+}
+
+/*
+ * Woo Product Image aspect-ratio-* wins over FairFlock collection token.
+ * Otherwise 1:1 on the image block stays portrait when a parent still has 2:3/3:4.
+ */
+.ff-pattern-products--woo .wc-block-components-product-image--aspect-ratio-1-1,
+.ff-shop__collection .wc-block-components-product-image--aspect-ratio-1-1,
+.ff-prod-slider .wc-block-components-product-image--aspect-ratio-1-1,
+.ff-product .wc-block-components-product-image--aspect-ratio-1-1 {
+	aspect-ratio: 1 / 1;
+}
+
+.ff-pattern-products--woo .wc-block-components-product-image--aspect-ratio-2-3,
+.ff-shop__collection .wc-block-components-product-image--aspect-ratio-2-3,
+.ff-prod-slider .wc-block-components-product-image--aspect-ratio-2-3,
+.ff-product .wc-block-components-product-image--aspect-ratio-2-3 {
+	aspect-ratio: 2 / 3;
+}
+
+.ff-pattern-products--woo .wc-block-components-product-image--aspect-ratio-3-4,
+.ff-shop__collection .wc-block-components-product-image--aspect-ratio-3-4,
+.ff-prod-slider .wc-block-components-product-image--aspect-ratio-3-4,
+.ff-product .wc-block-components-product-image--aspect-ratio-3-4 {
+	aspect-ratio: 3 / 4;
+}
+
+.ff-pattern-products--woo .wc-block-components-product-image--aspect-ratio-4-3,
+.ff-shop__collection .wc-block-components-product-image--aspect-ratio-4-3,
+.ff-prod-slider .wc-block-components-product-image--aspect-ratio-4-3,
+.ff-product .wc-block-components-product-image--aspect-ratio-4-3 {
+	aspect-ratio: 4 / 3;
+}
+
+.ff-pattern-products--woo .wc-block-components-product-image--aspect-ratio-16-9,
+.ff-shop__collection .wc-block-components-product-image--aspect-ratio-16-9,
+.ff-prod-slider .wc-block-components-product-image--aspect-ratio-16-9,
+.ff-product .wc-block-components-product-image--aspect-ratio-16-9 {
+	aspect-ratio: 16 / 9;
+}
+
+.ff-pattern-products--woo .wc-block-components-product-image--aspect-ratio-auto,
+.ff-shop__collection .wc-block-components-product-image--aspect-ratio-auto,
+.ff-prod-slider .wc-block-components-product-image--aspect-ratio-auto,
+.ff-product .wc-block-components-product-image--aspect-ratio-auto {
+	aspect-ratio: auto;
+}
+
 /*
  * Produktbild-Zoom (Lupe):
  * Desktop: Hover + Cursor-Follow.
@@ -5430,6 +5486,22 @@ body.woocommerce-cart [id^="zoid-paypal-buttons"] iframe {
 	overflow: hidden;
 }
 
+/*
+ * Desktop: Layer + Modal bündig unter der fixed Nav (--ff-menu-top gemessen).
+ * Navbar bleibt sichtbar und bedienbar (Layer unter .ff-header z-index 100).
+ */
+@media (min-width: 961px) {
+	.ff-product-layer {
+		top: var(--ff-menu-top, calc(var(--ff-header-top, 0px) + var(--ff-header-height, 56px)));
+		z-index: 90;
+	}
+
+	.ff-product-modal {
+		height: 100%;
+		max-height: 100%;
+	}
+}
+
 /* Tablet/Mobile: Drawer von rechts, 90% Viewport (wie Warenkorb) */
 @media (max-width: 960px) {
 	.ff-product-modal {
@@ -6019,17 +6091,20 @@ body.is-ff-loading {
 
 .ff-size-pills,
 .ff-product-modal__sizes .ff-size-pills {
+	--ff-size-pills-end-pad: 16px;
 	display: flex;
 	flex-wrap: nowrap;
 	align-items: stretch;
 	gap: 8px;
 	width: 100%;
 	margin: 0;
-	padding: 1px 2px 2px 1px;
+	/* End-Padding bleibt immer — sonst klebt die letzte Größe am Clip-Rand. */
+	padding: 2px var(--ff-size-pills-end-pad) 2px 2px;
 	overflow-x: auto;
 	overflow-y: hidden;
 	overscroll-behavior-x: contain;
 	scroll-snap-type: x proximity;
+	scroll-padding-inline: 2px var(--ff-size-pills-end-pad);
 	-webkit-overflow-scrolling: touch;
 	scrollbar-width: none;
 	/* Mask-Fade nur an Rändern, wo noch Größen folgen (Klassen am Shell) */
@@ -6041,36 +6116,41 @@ body.is-ff-loading {
 	mask-repeat: no-repeat;
 }
 
-/* Rechts ausfaden, wenn noch Inhalt rechts */
+/* Trailing spacer: letzte Pill kann voll in den Viewport scrollen */
+.ff-size-pills::after {
+	content: "";
+	flex: 0 0 var(--ff-size-pills-end-pad);
+	width: var(--ff-size-pills-end-pad);
+	height: 1px;
+	pointer-events: none;
+}
+
+/* Rechts ausfaden, wenn noch Inhalt rechts (Padding nicht umschalten) */
 .ff-size-pills-shell.is-scrollable:not(.is-at-end) .ff-size-pills {
-	padding-right: 36px;
-	-webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 72px), transparent 100%);
-	mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 72px), transparent 100%);
+	-webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 56px), transparent 100%);
+	mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 56px), transparent 100%);
 }
 
 /* Links ausfaden, wenn bereits nach rechts gescrollt */
 .ff-size-pills-shell.is-scrollable:not(.is-at-start) .ff-size-pills {
-	padding-left: 36px;
-	-webkit-mask-image: linear-gradient(to right, transparent 0%, #000 72px, #000 100%);
-	mask-image: linear-gradient(to right, transparent 0%, #000 72px, #000 100%);
+	-webkit-mask-image: linear-gradient(to right, transparent 0%, #000 56px, #000 100%);
+	mask-image: linear-gradient(to right, transparent 0%, #000 56px, #000 100%);
 }
 
 /* Beide Ränder ausfaden */
 .ff-size-pills-shell.is-scrollable:not(.is-at-start):not(.is-at-end) .ff-size-pills {
-	padding-left: 36px;
-	padding-right: 36px;
 	-webkit-mask-image: linear-gradient(
 		to right,
 		transparent 0%,
-		#000 72px,
-		#000 calc(100% - 72px),
+		#000 56px,
+		#000 calc(100% - 56px),
 		transparent 100%
 	);
 	mask-image: linear-gradient(
 		to right,
 		transparent 0%,
-		#000 72px,
-		#000 calc(100% - 72px),
+		#000 56px,
+		#000 calc(100% - 56px),
 		transparent 100%
 	);
 }
@@ -6154,6 +6234,11 @@ body.is-ff-loading {
 	cursor: pointer;
 	scroll-snap-align: start;
 	transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.ff-size-pill:last-of-type,
+.ff-product-modal__sizes .ff-size-pill:last-of-type {
+	scroll-snap-align: end;
 }
 
 .ff-size-pill:hover,

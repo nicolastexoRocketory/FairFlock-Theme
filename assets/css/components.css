@@ -5000,7 +5000,7 @@ body.ff-header-style-edge .ff-menu-layer {
 	height: auto;
 	aspect-ratio: var(--ff-product-aspect, 1 / 1);
 	border-radius: var(--ff-r-sm);
-	background: #e8eceb top center / cover no-repeat;
+	background: var(--wp--preset--color--base, #e8eceb) top center / cover no-repeat;
 	text-decoration: none;
 }
 
@@ -15654,7 +15654,7 @@ body.is-cols-5 { --ff-shop-cols: 4; }
 	aspect-ratio: var(--ff-product-aspect, 1 / 1);
 	overflow: hidden;
 	margin: 0;
-	background: #e8eceb;
+	background: var(--wp--preset--color--base, #e8eceb);
 	border-radius: var(--ff-r-md) var(--ff-r-md) 0 0;
 }
 
@@ -15732,7 +15732,7 @@ body.is-cols-5 { --ff-shop-cols: 4; }
 	object-fit: cover;
 	object-position: top center;
 	aspect-ratio: auto;
-	background: #e8eceb;
+	background: var(--wp--preset--color--base, #e8eceb);
 }
 
 .ff-shop__collection {
@@ -17177,7 +17177,7 @@ body.ff-product-hover-zoom .ff-prod-card__hover-img {
 	aspect-ratio: var(--ff-product-aspect, 1 / 1);
 	overflow: hidden;
 	margin: 0;
-	background: #e8eceb;
+	background: var(--wp--preset--color--base, #e8eceb);
 	border-radius: var(--ff-r-md) var(--ff-r-md) 0 0;
 	box-sizing: border-box;
 }
@@ -17208,7 +17208,7 @@ body.ff-product-hover-zoom .ff-prod-card__hover-img {
 	object-fit: cover;
 	object-position: top center;
 	aspect-ratio: auto;
-	background: #e8eceb;
+	background: var(--wp--preset--color--base, #e8eceb);
 	box-sizing: border-box;
 }
 

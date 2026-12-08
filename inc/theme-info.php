@@ -20,6 +20,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.728',
+			'items'   => array(
+				__( 'Produktbilder: Hintergrund folgt der Sektionsfarbe (Base) statt festem Hellgrau — PNGs wirken auf dunklen Flächen korrekt.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.727',
 			'items'   => array(
 				__( 'Bildformat: Editor-Vorschau erbt wie das Frontend vom äußeren Slider (kein falsches 1:1 an der Collection).', 'fairflock' ),

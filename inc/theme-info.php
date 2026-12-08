@@ -20,6 +20,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.729',
+			'items'   => array(
+				__( 'SEO: Produktkategorien ohne /produktkategorie/ (301 von Alt-URLs); Sitemap ohne Tags/Autoren/Junk/Utility-Seiten.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.728',
 			'items'   => array(
 				__( 'Produktbilder: Hintergrund folgt der Sektionsfarbe (Base) statt festem Hellgrau — PNGs wirken auf dunklen Flächen korrekt.', 'fairflock' ),

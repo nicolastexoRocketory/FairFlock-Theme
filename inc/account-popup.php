@@ -128,10 +128,10 @@ function fairflock_print_account_popup() {
 						<a href="<?php echo esc_url( wp_lostpassword_url( $account_url ) ); ?>">
 							<?php echo esc_html__( 'Passwort vergessen?', 'fairflock' ); ?>
 						</a>
-						<?php if ( 'yes' === get_option( 'woocommerce_enable_myaccount_registration' ) ) : ?>
+						<?php if ( get_option( 'users_can_register' ) || 'yes' === get_option( 'woocommerce_enable_myaccount_registration' ) ) : ?>
 							<span aria-hidden="true">·</span>
-							<a href="<?php echo esc_url( $account_url ); ?>">
-								<?php echo esc_html__( 'Konto erstellen', 'fairflock' ); ?>
+							<a class="ff-account-modal__register" href="<?php echo esc_url( trailingslashit( $account_url ) . '#ff-account-register' ); ?>">
+								<?php echo esc_html__( 'Registrieren', 'fairflock' ); ?>
 							</a>
 						<?php endif; ?>
 					</p>
@@ -142,6 +142,61 @@ function fairflock_print_account_popup() {
 	<?php
 }
 add_action( 'wp_footer', 'fairflock_print_account_popup', 5 );
+
+/**
+ * Anchor + intro above the Woo login/register grid (guest My Account).
+ *
+ * @since 0.9.732
+ *
+ * @return void
+ */
+function fairflock_account_auth_before_login_form() {
+	if ( is_user_logged_in() ) {
+		return;
+	}
+	?>
+	<div class="ff-account-auth">
+		<p class="ff-account-auth__eyebrow"><?php echo esc_html__( 'Willkommen', 'fairflock' ); ?></p>
+		<p class="ff-account-auth__lead">
+			<?php echo esc_html__( 'Melde dich an oder lege in wenigen Schritten ein Konto an — Bestellungen und Tippspiel an einem Ort.', 'fairflock' ); ?>
+		</p>
+	</div>
+	<?php
+}
+add_action( 'woocommerce_before_customer_login_form', 'fairflock_account_auth_before_login_form', 5 );
+
+/**
+ * Scroll target inside the registration form.
+ *
+ * @since 0.9.732
+ *
+ * @return void
+ */
+function fairflock_account_register_anchor() {
+	echo '<span id="ff-account-register" class="ff-account-register-target" tabindex="-1"></span>';
+}
+add_action( 'woocommerce_register_form_start', 'fairflock_account_register_anchor', 1 );
+
+/**
+ * Prefer “Registrieren” as the Woo register column heading.
+ *
+ * @since 0.9.732
+ *
+ * @param string $translation Translated text.
+ * @param string $text        Original text.
+ * @param string $domain      Text domain.
+ * @return string
+ */
+function fairflock_account_register_heading_text( $translation, $text, $domain ) {
+	if ( 'woocommerce' !== $domain || 'Register' !== $text ) {
+		return $translation;
+	}
+	if ( ! is_account_page() || is_user_logged_in() ) {
+		return $translation;
+	}
+	return __( 'Registrieren', 'fairflock' );
+}
+add_filter( 'gettext', 'fairflock_account_register_heading_text', 20, 3 );
 
 /**
  * Markup for the header profile icon button.

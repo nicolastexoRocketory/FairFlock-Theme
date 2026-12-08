@@ -11465,16 +11465,40 @@ body.is-ff-ptable-open {
 	opacity: 0.7;
 }
 
-/* Mobil/Tablet: gleiches Andocken unter dem Profil-Icon (Position via JS) */
+/* Mobil/Tablet: Drawer von rechts, 90% Viewport (wie Warenkorb) */
 @media (max-width: 960px) {
-	.ff-account-modal {
-		width: min(300px, calc(100vw - 16px));
-		border-radius: var(--ff-r-md);
-		box-shadow: 0 16px 40px rgba(14, 17, 20, 0.24);
+	.ff-account-backdrop {
+		background: rgba(14, 17, 20, 0.4);
+		transition: opacity 0.35s var(--ff-ease);
 	}
 
+	.ff-account-modal,
 	.ff-account-modal--guest {
-		width: min(340px, calc(100vw - 16px));
+		top: 0 !important;
+		right: 0 !important;
+		left: auto !important;
+		bottom: 0 !important;
+		width: 90vw !important;
+		max-width: 90vw !important;
+		height: 100% !important;
+		max-height: none !important;
+		border-radius: 0 !important;
+		border-top: 0 !important;
+		border-right: 0 !important;
+		border-bottom: 0 !important;
+		border-left: 1px solid var(--ff-account-modal-line) !important;
+		box-shadow: none !important;
+		opacity: 1;
+		transform: translateX(100%);
+		transform-origin: center right;
+		transition: transform 0.4s var(--ff-ease);
+		padding-bottom: env(safe-area-inset-bottom, 0);
+	}
+
+	.ff-account-layer.is-open .ff-account-modal,
+	.ff-account-layer.is-open .ff-account-modal--guest {
+		opacity: 1;
+		transform: translateX(0);
 	}
 }
 

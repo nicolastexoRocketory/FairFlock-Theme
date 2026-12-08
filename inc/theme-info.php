@@ -20,6 +20,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.732',
+			'items'   => array(
+				__( 'Gast „Registrieren“: springt zu #ff-account-register auf Mein Konto; Login/Registrieren-Karten klarer gestaltet.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.731',
+			'items'   => array(
+				__( 'Account-Pop-up mobil: schiebt sich als Panel von rechts auf 90% Breite ein (wie Warenkorb).', 'fairflock' ),
+				__( 'Account-Pop-up (Gast): Link „Registrieren“ klar sichtbar, wenn Kontoerstellung erlaubt ist.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.730',
 			'items'   => array(
 				__( 'Custom Code: PHP-Module aus wp-content/fairflock-custom/ laden (z. B. Tippspiel), steuerbar unter FairFlock → Custom Code.', 'fairflock' ),

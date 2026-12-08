@@ -1,5 +1,6 @@
 /**
- * Header My Account popup — docks under the account icon, right-aligned.
+ * Header My Account popup — desktop: docks under the account icon;
+ * mobile/tablet (≤960px): full-height drawer sliding in from the right (90vw).
  */
 (function () {
 	function ready(fn) {
@@ -17,6 +18,7 @@
 		var closeBtn = document.getElementById("ffAccountClose");
 		var lastTrigger = null;
 		var GAP = 8;
+		var MOBILE_MQ = "(max-width: 960px)";
 
 		if (!layer || !modal) {
 			return;
@@ -24,6 +26,10 @@
 
 		if (layer.parentElement !== document.body) {
 			document.body.appendChild(layer);
+		}
+
+		function isMobileDrawer() {
+			return window.matchMedia && window.matchMedia(MOBILE_MQ).matches;
 		}
 
 		function accountUrlNeedle(href) {
@@ -66,8 +72,18 @@
 		}
 
 		function positionModal(anchor) {
+			if (!modal) {
+				return;
+			}
+
+			/* Mobile: CSS drawer — no icon docking. */
+			if (isMobileDrawer()) {
+				clearPosition();
+				return;
+			}
+
 			var trigger = anchor || lastTrigger || headerAccountTrigger();
-			if (!trigger || !modal) {
+			if (!trigger) {
 				return;
 			}
 
@@ -96,9 +112,11 @@
 
 		function clearPosition() {
 			if (!modal) return;
-			["top", "right", "left", "bottom", "translate", "max-height"].forEach(function (prop) {
-				modal.style.removeProperty(prop);
-			});
+			["top", "right", "left", "bottom", "translate", "max-height", "width", "height", "transform", "opacity"].forEach(
+				function (prop) {
+					modal.style.removeProperty(prop);
+				}
+			);
 		}
 
 		function closeOthers() {
@@ -154,6 +172,7 @@
 			positionModal(lastTrigger);
 			layer.classList.add("is-open");
 			layer.setAttribute("aria-hidden", "false");
+			document.documentElement.classList.add("is-ff-account-open");
 			document.body.classList.add("is-ff-account-open");
 			setExpanded(true);
 			/* Re-measure after paint (login form height etc.). */
@@ -169,6 +188,7 @@
 		function closeAccount() {
 			layer.classList.remove("is-open");
 			layer.setAttribute("aria-hidden", "true");
+			document.documentElement.classList.remove("is-ff-account-open");
 			document.body.classList.remove("is-ff-account-open");
 			setExpanded(false);
 			clearPosition();
@@ -218,5 +238,40 @@
 			openAccount(null, headerAccountTrigger());
 		};
 		window.fairflockCloseAccount = closeAccount;
+
+		/* Guest: /mein-konto/#ff-account-register → scroll to register card. */
+		function headerClearance() {
+			var raw = getComputedStyle(document.documentElement).getPropertyValue("--ff-header-clearance");
+			var n = parseFloat(raw);
+			return Number.isFinite(n) && n > 0 ? n : 96;
+		}
+
+		function scrollToRegisterHash() {
+			if (window.location.hash !== "#ff-account-register") {
+				return;
+			}
+			var target = document.getElementById("ff-account-register");
+			if (!target) {
+				return;
+			}
+			var card =
+				target.closest(".u-column2, .col-2, .woocommerce-form-register") || target;
+			card.classList.add("is-ff-register-focus");
+			var y = card.getBoundingClientRect().top + window.pageYOffset - headerClearance() - 12;
+			window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+			var field = document.getElementById("reg_email") || target;
+			window.setTimeout(function () {
+				try {
+					field.focus({ preventScroll: true });
+				} catch (err) {
+					field.focus();
+				}
+			}, 350);
+		}
+
+		window.addEventListener("hashchange", scrollToRegisterHash);
+		window.requestAnimationFrame(function () {
+			window.setTimeout(scrollToRegisterHash, 60);
+		});
 	});
 })();

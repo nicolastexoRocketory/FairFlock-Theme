@@ -20,6 +20,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.730',
+			'items'   => array(
+				__( 'Custom Code: PHP-Module aus wp-content/fairflock-custom/ laden (z. B. Tippspiel), steuerbar unter FairFlock → Custom Code.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.729',
 			'items'   => array(
 				__( 'SEO: Produktkategorien ohne /produktkategorie/ (301 von Alt-URLs); Sitemap ohne Tags/Autoren/Junk/Utility-Seiten.', 'fairflock' ),

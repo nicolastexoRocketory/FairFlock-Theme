@@ -34,6 +34,7 @@ require_once FAIRFLOCK_DIR . '/inc/performance.php';
 require_once FAIRFLOCK_DIR . '/inc/woocommerce.php';
 require_once FAIRFLOCK_DIR . '/inc/product-cat-permalinks.php';
 require_once FAIRFLOCK_DIR . '/inc/seo-sitemap.php';
+require_once FAIRFLOCK_DIR . '/inc/custom-code.php';
 require_once FAIRFLOCK_DIR . '/inc/order-number.php';
 require_once FAIRFLOCK_DIR . '/inc/checkout.php';
 require_once FAIRFLOCK_DIR . '/inc/cart.php';

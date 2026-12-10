@@ -20,6 +20,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.735',
+			'items'   => array(
+				__( 'Suchleiste: Hover auf dem ✕ als abgerundetes Quadrat (wie die Leiste), nicht als Vollkreis.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.734',
+			'items'   => array(
+				__( 'Konto-Links: Tippspiel-Share-Menü (.ah-share-item) von Fließtext-Link-Styles ausgenommen (Hover bleibt).', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.733',
 			'items'   => array(
 				__( 'Formen „Abgerundet“: Header-Icons (Suche/Konto/Warenkorb) als abgerundetes Quadrat statt Vollkreis — wie die Suchleiste.', 'fairflock' ),

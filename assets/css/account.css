@@ -315,8 +315,8 @@ body.woocommerce-account .woocommerce-MyAccount-content > p:first-child,
 }
 
 /* Fließtext-Links im Konto-Inhalt: normal, keine Caps */
-body.woocommerce-account .woocommerce-MyAccount-content a:not(.button):not(.woocommerce-button):not(.woocommerce-Button):not(.edit):not(nav a):not(.ff-tippspiel-teaser__cta):not(.ah-btn),
-.ff-account-page .woocommerce-MyAccount-content a:not(.button):not(.woocommerce-button):not(.woocommerce-Button):not(.edit):not(nav a):not(.ff-tippspiel-teaser__cta):not(.ah-btn) {
+body.woocommerce-account .woocommerce-MyAccount-content a:not(.button):not(.woocommerce-button):not(.woocommerce-Button):not(.edit):not(nav a):not(.ff-tippspiel-teaser__cta):not(.ah-btn):not(.ah-share-item),
+.ff-account-page .woocommerce-MyAccount-content a:not(.button):not(.woocommerce-button):not(.woocommerce-Button):not(.edit):not(nav a):not(.ff-tippspiel-teaser__cta):not(.ah-btn):not(.ah-share-item) {
 	display: inline;
 	padding: 0;
 	border: 0;
@@ -333,16 +333,16 @@ body.woocommerce-account .woocommerce-MyAccount-content a:not(.button):not(.wooc
 	white-space: normal;
 }
 
-body.woocommerce-account .woocommerce-MyAccount-content a:not(.button):not(.woocommerce-button):not(.woocommerce-Button):not(.edit):not(.ff-tippspiel-teaser__cta):not(.ah-btn)::after,
-.ff-account-page .woocommerce-MyAccount-content a:not(.button):not(.woocommerce-button):not(.woocommerce-Button):not(.edit):not(.ff-tippspiel-teaser__cta):not(.ah-btn)::after {
+body.woocommerce-account .woocommerce-MyAccount-content a:not(.button):not(.woocommerce-button):not(.woocommerce-Button):not(.edit):not(.ff-tippspiel-teaser__cta):not(.ah-btn):not(.ah-share-item)::after,
+.ff-account-page .woocommerce-MyAccount-content a:not(.button):not(.woocommerce-button):not(.woocommerce-Button):not(.edit):not(.ff-tippspiel-teaser__cta):not(.ah-btn):not(.ah-share-item)::after {
 	content: none !important;
 	display: none !important;
 }
 
-body.woocommerce-account .woocommerce-MyAccount-content a:not(.button):not(.woocommerce-button):not(.woocommerce-Button):not(.edit):not(nav a):not(.ff-tippspiel-teaser__cta):not(.ah-btn):hover,
-body.woocommerce-account .woocommerce-MyAccount-content a:not(.button):not(.woocommerce-button):not(.woocommerce-Button):not(.edit):not(nav a):not(.ff-tippspiel-teaser__cta):not(.ah-btn):focus-visible,
-.ff-account-page .woocommerce-MyAccount-content a:not(.button):not(.woocommerce-button):not(.woocommerce-Button):not(.edit):not(nav a):not(.ff-tippspiel-teaser__cta):not(.ah-btn):hover,
-.ff-account-page .woocommerce-MyAccount-content a:not(.button):not(.woocommerce-button):not(.woocommerce-Button):not(.edit):not(nav a):not(.ff-tippspiel-teaser__cta):not(.ah-btn):focus-visible {
+body.woocommerce-account .woocommerce-MyAccount-content a:not(.button):not(.woocommerce-button):not(.woocommerce-Button):not(.edit):not(nav a):not(.ff-tippspiel-teaser__cta):not(.ah-btn):not(.ah-share-item):hover,
+body.woocommerce-account .woocommerce-MyAccount-content a:not(.button):not(.woocommerce-button):not(.woocommerce-Button):not(.edit):not(nav a):not(.ff-tippspiel-teaser__cta):not(.ah-btn):not(.ah-share-item):focus-visible,
+.ff-account-page .woocommerce-MyAccount-content a:not(.button):not(.woocommerce-button):not(.woocommerce-Button):not(.edit):not(nav a):not(.ff-tippspiel-teaser__cta):not(.ah-btn):not(.ah-share-item):hover,
+.ff-account-page .woocommerce-MyAccount-content a:not(.button):not(.woocommerce-button):not(.woocommerce-Button):not(.edit):not(nav a):not(.ff-tippspiel-teaser__cta):not(.ah-btn):not(.ah-share-item):focus-visible {
 	color: var(--wp--preset--color--brand, #377530);
 }
 

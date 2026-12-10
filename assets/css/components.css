@@ -18568,7 +18568,8 @@ body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-bar .ff-search-close 
 	width: 40px;
 	height: 40px;
 	min-height: 40px;
-	border-radius: 50% !important;
+	/* Wie Suchleiste: abgerundetes Quadrat, kein Vollkreis */
+	border-radius: var(--ff-r-in, var(--ff-r-sm)) !important;
 	color: var(--ff-glass-ink) !important;
 	opacity: 0.6;
 	transform: scale(1);
@@ -18587,9 +18588,8 @@ body :is(.ff-search-layer, .ff-search-layer-ui).is-open .ff-search-bar .ff-searc
 }
 
 /*
- * ✕ + its round hit-area only while fully open. While closing, the pill
- * clips to the lupa circle — without this the glass disc (close’s
- * background) remains as a ghost disc next to the reappearing lupa.
+ * ✕ + hit-area only while fully open. While closing, the pill clips to the
+ * lupa — without this the glass remnant stays next to the reappearing lupa.
  */
 body :is(.ff-search-layer, .ff-search-layer-ui):not(.is-open) .ff-search-bar .ff-search-close,
 body :is(.ff-search-layer, .ff-search-layer-ui):not(.is-open) .ff-search-bar .ff-search-close .wp-block-button__link,

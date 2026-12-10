@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( 'AH_Hwm27_Tippspiel_App', false ) ) {
 
 final class AH_Hwm27_Tippspiel_App {
-	const VERSION         = '0.14.1';
+	const VERSION         = '0.14.3';
 	const ENDPOINT        = 'tippspiel';
 	const OPT_MATCHES     = 'ah_hwm27_matches';
 	const OPT_RESULTS     = 'ah_hwm27_results';
@@ -441,8 +441,9 @@ final class AH_Hwm27_Tippspiel_App {
 	gap:2px;
 }
 .ah-hwm27 .ah-share-menu[hidden]{display:none !important}
-.ah-hwm27 .ah-share-menu a,
-.ah-hwm27 .ah-share-menu button{
+.ah-hwm27 .ah-share-menu .ah-share-item,
+.ah-hwm27 .ah-share-menu a.ah-share-item,
+.ah-hwm27 .ah-share-menu button.ah-share-item{
 	display:flex !important;
 	align-items:center;
 	gap:8px;
@@ -452,20 +453,28 @@ final class AH_Hwm27_Tippspiel_App {
 	border:0 !important;
 	border-radius:var(--ah-radius) !important;
 	background:#25292e !important;
+	background-color:#25292e !important;
 	color:var(--ah-ink) !important;
 	font:inherit;
 	font-weight:600;
 	font-size:.9375rem;
+	letter-spacing:normal !important;
+	text-transform:none !important;
 	text-align:left;
 	text-decoration:none !important;
 	cursor:pointer;
 	box-shadow:none !important;
 }
-.ah-hwm27 .ah-share-menu a:hover,
-.ah-hwm27 .ah-share-menu button:hover,
-.ah-hwm27 .ah-share-menu a:focus-visible,
-.ah-hwm27 .ah-share-menu button:focus-visible{
+body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27 .ah-share-menu .ah-share-item:hover,
+body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27 .ah-share-menu .ah-share-item:focus-visible,
+.ff-account-page .woocommerce-MyAccount-content .ah-hwm27 .ah-share-menu .ah-share-item:hover,
+.ff-account-page .woocommerce-MyAccount-content .ah-hwm27 .ah-share-menu .ah-share-item:focus-visible,
+.ah-hwm27 .ah-share-menu .ah-share-item:hover,
+.ah-hwm27 .ah-share-menu .ah-share-item:focus-visible{
 	background:#30353b !important;
+	background-color:#30353b !important;
+	color:var(--ah-ink) !important;
+	text-decoration:none !important;
 	outline:none;
 }
 .ah-hwm27 .ah-share-menu .ah-icon{opacity:.7;flex:none}
@@ -1295,6 +1304,7 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27 .ah-path-card,
 .ah-hwm27 .ah-score input[type=number]{
 	width:60px !important;
 	min-height:52px !important;
+	height:52px !important;
 	padding:8px 4px !important;
 	text-align:center;
 	font-size:1.25rem !important;
@@ -1303,9 +1313,12 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27 .ah-path-card,
 }
 .ah-hwm27 .ah-score .ah-score-sep{padding:0;margin:0;font-size:1.25rem;font-weight:700;line-height:1;color:var(--ah-muted)}
 .ah-hwm27 .ah-pill{
-	display:inline-block;
+	display:inline-flex;
+	align-items:center;
+	gap:3px;
 	font-size:.75rem;
 	font-weight:700;
+	line-height:1;
 	padding:4px 8px;
 	border-radius:999px;
 	border:1px solid var(--ah-line);
@@ -1313,9 +1326,6 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27 .ah-path-card,
 	background:var(--ah-field);
 }
 .ah-hwm27 .ah-pill.double{
-	display:inline-flex;
-	align-items:center;
-	gap:3px;
 	border-color:color-mix(in srgb, currentColor 28%, transparent);
 	color:var(--ah-ink);
 	background:color-mix(in srgb, currentColor 8%, transparent);
@@ -1332,16 +1342,54 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27 .ah-path-card,
 	font-size:1.0625rem;
 	font-weight:700;
 	font-variant-numeric:tabular-nums;
+	line-height:1.2;
 	color:var(--ah-ink);
 	white-space:nowrap;
 }
-.ah-hwm27 .ah-tip-table td:first-child .ah-pill{margin-top:10px}
-.ah-hwm27 .ah-deadline-date{display:block;margin-top:2px;font-size:.875rem;color:var(--ah-muted)}
-.ah-hwm27 .ah-deadline-state{font-size:.875rem;font-weight:700;color:var(--ah-muted)}
+.ah-hwm27 .ah-tip-table tbody tr{height:96px}
+.ah-hwm27 .ah-tip-table tbody td{
+	height:96px;
+	box-sizing:border-box;
+	vertical-align:middle;
+}
+.ah-hwm27 .ah-tip-match{
+	display:flex;
+	flex-direction:column;
+	justify-content:center;
+	gap:6px;
+	min-height:52px;
+}
+.ah-hwm27 .ah-tip-match > strong{display:block;line-height:1.25}
+.ah-hwm27 .ah-match-meta{
+	display:flex;
+	flex-wrap:wrap;
+	align-items:center;
+	gap:6px 8px;
+	min-height:22px;
+}
+.ah-hwm27 .ah-match-meta .ah-muted{margin:0;line-height:1.2}
+.ah-hwm27 .ah-deadline-cell{
+	line-height:1.25;
+}
+.ah-hwm27 .ah-deadline-date{display:block;margin-top:2px;font-size:.875rem;line-height:1.2;color:var(--ah-muted)}
+.ah-hwm27 .ah-deadline-state{display:block;font-size:.875rem;font-weight:700;line-height:1.2;color:var(--ah-muted)}
 @media(max-width:640px){
 	.ah-hwm27 .ah-tip-table thead{display:none}
-	.ah-hwm27 .ah-tip-table tr{display:grid;grid-template-columns:1fr auto;gap:10px 12px;padding:14px 0;border-bottom:1px solid var(--ah-line)}
-	.ah-hwm27 .ah-tip-table td{padding:0;border:0}
+	.ah-hwm27 .ah-tip-table tbody tr{
+		display:grid;
+		grid-template-columns:1fr auto;
+		align-items:center;
+		gap:10px 12px;
+		height:auto;
+		min-height:96px;
+		padding:14px 0;
+		border-bottom:1px solid var(--ah-line);
+	}
+	.ah-hwm27 .ah-tip-table tbody td{
+		height:auto;
+		padding:0;
+		border:0;
+	}
 	.ah-hwm27 .ah-tip-table td:first-child{grid-column:1 / -1}
 	.ah-hwm27 .ah-tip-table .ah-deadline-cell::before{
 		content:attr(data-label);
@@ -1725,8 +1773,15 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27 .ah-path-card,
           copyText(item.getAttribute('data-ah-copy-text')||'', item);
         });
       });
-      qsa('a[role="menuitem"]', share).forEach(function(a){
-        a.addEventListener('click', function(){ setShareOpen(share, false); });
+      qsa('[data-ah-share-url]', share).forEach(function(item){
+        item.addEventListener('click', function(e){
+          e.preventDefault();
+          var url=item.getAttribute('data-ah-share-url')||'';
+          setShareOpen(share, false);
+          if(!url) return;
+          if(url.indexOf('mailto:')===0){ window.location.href=url; return; }
+          window.open(url, '_blank', 'noopener,noreferrer');
+        });
       });
     });
   }
@@ -3800,12 +3855,12 @@ JS;
 		echo self::icon( 'share' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<span>' . esc_html( $label ) . '</span></button>';
 		echo '<div class="ah-share-menu" role="menu" hidden>';
-		echo '<button type="button" role="menuitem" data-ah-copy-text="' . esc_attr( $data['url'] ) . '">';
+		echo '<button type="button" class="ah-share-item" role="menuitem" data-ah-copy-text="' . esc_attr( $data['url'] ) . '">';
 		echo self::icon( 'link' ) . '<span>Link kopieren</span></button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo '<a role="menuitem" href="' . esc_url( $wa_url ) . '" target="_blank" rel="noopener noreferrer">';
-		echo self::icon( 'whatsapp' ) . '<span>Auf WhatsApp teilen</span></a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo '<a role="menuitem" href="' . esc_url( $mail_url ) . '">';
-		echo self::icon( 'mail' ) . '<span>Per E-Mail versenden</span></a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '<button type="button" class="ah-share-item" role="menuitem" data-ah-share-url="' . esc_url( $wa_url ) . '">';
+		echo self::icon( 'whatsapp' ) . '<span>Auf WhatsApp teilen</span></button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '<button type="button" class="ah-share-item" role="menuitem" data-ah-share-url="' . esc_url( $mail_url ) . '">';
+		echo self::icon( 'mail' ) . '<span>Per E-Mail versenden</span></button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '</div></div>';
 	}
 
@@ -4027,14 +4082,16 @@ JS;
 			$final    = self::tip_is_final( $tip );
 			$locked   = self::match_locked( $match ) || $final;
 			$tbd      = self::is_placeholder_team( $match['home'] ?? '' ) || self::is_placeholder_team( $match['away'] ?? '' );
-			echo '<tr><td><strong>' . esc_html( self::match_label( $match ) ) . '</strong>';
-			echo '<div class="ah-muted">' . esc_html( $ts ? wp_date( 'D d.m.Y H:i', $ts ) : '' ) . '</div>';
+			echo '<tr><td><div class="ah-tip-match"><strong>' . esc_html( self::match_label( $match ) ) . '</strong>';
+			echo '<div class="ah-match-meta">';
+			echo '<span class="ah-muted">' . esc_html( $ts ? wp_date( 'D d.m.Y H:i', $ts ) : '' ) . '</span>';
 			if ( ! empty( $match['double'] ) ) {
-				echo ' ' . self::double_pill(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				echo self::double_pill(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			}
 			if ( $tbd ) {
-				echo ' <span class="ah-pill">Teams noch offen</span>';
+				echo '<span class="ah-pill">Teams noch offen</span>';
 			}
+			echo '</div></div>';
 			$counting = ! $locked && $ts;
 			echo '</td><td class="ah-deadline-cell' . ( $counting ? '' : ' is-closed' ) . '" data-label="Noch tippbar bis">';
 			if ( $final ) {

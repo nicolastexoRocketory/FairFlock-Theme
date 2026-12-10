@@ -2,7 +2,7 @@
 /**
  * Plugin Name: FairFlock Tippspiel Loader
  * Description: One-shot: legt Tippspiel in wp-content/fairflock-custom/ ab. Danach deaktivieren/löschen.
- * Version: 0.14.1
+ * Version: 0.14.3
  * Author: Rocketory
  */
 

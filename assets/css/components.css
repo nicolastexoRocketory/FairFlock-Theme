@@ -4062,7 +4062,7 @@ html.is-ff-mega-open .ff-header {
 }
 
 .ff-search-mega {
-	display: grid;
+	display: none;
 	grid-template-columns: minmax(0, 1fr);
 	gap: 20px !important;
 	align-content: start;
@@ -4077,6 +4077,11 @@ html.is-ff-mega-open .ff-header {
 	background: transparent !important;
 	/* Mehr Luft unter der Suchleiste */
 	padding: 22px 12px 10px !important;
+}
+
+/* Ergebnisliste erst nach Eingabe */
+.ff-search-mega.is-querying {
+	display: grid;
 }
 
 /* WP-Flow-Margins in der Suche kollabieren — Abstand steuert gap */
@@ -4180,11 +4185,11 @@ ul.ff-search-menu-nav {
 	box-sizing: border-box;
 }
 
-/* Search hits: single-column list on every viewport (thumb left, info right). */
+/* Search hits: Liste mit Trennstrichen, ohne Item-Cards. */
 .ff-search-hits {
 	display: flex;
 	flex-direction: column;
-	gap: 8px;
+	gap: 0;
 	min-height: 0;
 	align-items: stretch;
 	width: 100%;
@@ -4210,29 +4215,36 @@ ul.ff-search-menu-nav {
 	display: flex !important;
 	flex-direction: row !important;
 	align-items: center !important;
-	gap: 0;
+	gap: 12px;
 	align-self: stretch;
 	height: auto !important;
 	max-height: none !important;
 	min-width: 0;
 	width: 100%;
-	padding: 0;
+	padding: 12px 0 !important;
 	margin: 0;
-	border: 1px solid color-mix(in srgb, var(--wp--preset--color--contrast, #0e1114) 12%, transparent) !important;
-	border-radius: var(--ff-r-in, var(--ff-r-sm)) !important;
-	background: var(--wp--preset--color--base, #fff) !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	border-bottom: 1px solid color-mix(in srgb, var(--wp--preset--color--contrast, #0e1114) 12%, transparent) !important;
+	background: transparent !important;
+	background-color: transparent !important;
 	color: var(--wp--preset--color--contrast, #0e1114) !important;
 	text-decoration: none;
 	box-sizing: border-box;
-	overflow: hidden;
+	overflow: visible;
 	isolation: isolate;
-	transition: border-color 0.3s var(--ff-ease, cubic-bezier(0.16, 1, 0.3, 1));
+	transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.ff-search-hit:last-child {
+	border-bottom: 0 !important;
 }
 
 .ff-search-hit:hover,
 .ff-search-hit:focus-visible {
-	background: var(--wp--preset--color--base, #fff) !important;
-	border-color: color-mix(in srgb, var(--wp--preset--color--brand, #377530) 25%, transparent) !important;
+	background: color-mix(in srgb, var(--wp--preset--color--contrast, #0e1114) 5%, transparent) !important;
+	background-color: color-mix(in srgb, var(--wp--preset--color--contrast, #0e1114) 5%, transparent) !important;
+	border-color: color-mix(in srgb, var(--wp--preset--color--contrast, #0e1114) 12%, transparent) !important;
 	opacity: 1;
 	transform: none;
 	outline: none;
@@ -4242,17 +4254,15 @@ ul.ff-search-menu-nav {
 .ff-search-hit .ff-prod-card__media {
 	position: relative;
 	display: block;
-	width: 88px;
-	flex: 0 0 88px;
+	width: 64px;
+	flex: 0 0 64px;
 	aspect-ratio: 1 / 1;
 	height: auto;
 	max-height: none;
 	overflow: hidden;
 	margin: 0;
 	background: color-mix(in srgb, var(--wp--preset--color--contrast, #0e1114) 6%, var(--wp--preset--color--base, #fff));
-	border-radius: inherit;
-	border-top-right-radius: 0;
-	border-bottom-right-radius: 0;
+	border-radius: var(--ff-r-sm, 8px);
 }
 
 .ff-search-hit .ff-prod-card__media img {
@@ -4287,8 +4297,8 @@ ul.ff-search-menu-nav {
 	justify-content: center;
 	align-items: flex-start;
 	position: relative;
-	gap: 4px;
-	padding: 10px 14px 10px 12px !important;
+	gap: 2px;
+	padding: 0 !important;
 	text-align: left !important;
 	flex: 1 1 auto;
 	height: auto;
@@ -12334,19 +12344,14 @@ body.is-ff-ptable-open {
 		gap: 8px !important;
 	}
 
-	/* Luft zwischen Beliebt-Links und „Vorgeschlagene Kategorie“ */
-	.ff-search-mega:not(.is-querying) .ff-search-mega-products {
-		margin-top: 12px !important;
-	}
-
 	.ff-search-hit .ff-prod-card__media {
-		width: 72px;
-		flex-basis: 72px;
+		width: 56px;
+		flex-basis: 56px;
 	}
 
 	.ff-search-hit .ff-prod-card__body {
-		padding: 8px 12px 8px 10px !important;
-		gap: 3px;
+		padding: 0 !important;
+		gap: 2px;
 	}
 
 	.ff-search-hit .ff-prod-card__title {
@@ -18699,9 +18704,9 @@ body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-mega.has-background {
 		visibility 0s linear var(--ff-search-dur);
 }
 
-body :is(.ff-search-layer, .ff-search-layer-ui).is-open .ff-search-mega,
-body :is(.ff-search-layer, .ff-search-layer-ui).is-open .ff-search-mega.has-background,
-body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-mega.is-querying {
+/* Panel nur mit Suchbegriff — nicht schon beim Öffnen der Leiste */
+body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-mega.is-querying,
+body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-mega.is-querying.has-background {
 	display: flex !important;
 	flex-direction: column;
 	align-content: stretch;
@@ -18780,10 +18785,7 @@ body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-mega .has-muted-color
 	color: var(--ff-glass-muted) !important;
 }
 
-/*
- * Product cards: same ink as shop/slideshow cards — never inherit
- * glass-ink (esp. white on ff-glass-dark) onto the solid surface.
- */
+/* Treffer als flache Liste (Glas-Ink), ohne Item-Cards */
 body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-mega .ff-search-hit,
 body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-mega .ff-search-hit:hover,
 body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-mega .ff-search-hit:focus-visible,
@@ -18791,9 +18793,19 @@ body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-mega a.ff-search-hit,
 body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-mega a.ff-search-hit:visited,
 body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-mega a.ff-search-hit:hover,
 body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-mega a.ff-search-hit:focus-visible {
-	background: var(--wp--preset--color--base, #fff) !important;
-	background-color: var(--wp--preset--color--base, #fff) !important;
-	color: var(--wp--preset--color--contrast, #0e1114) !important;
+	background: transparent !important;
+	background-color: transparent !important;
+	border-radius: 0 !important;
+	border-color: var(--ff-glass-border) !important;
+	color: var(--ff-glass-ink) !important;
+}
+
+body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-mega .ff-search-hit:hover,
+body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-mega .ff-search-hit:focus-visible,
+body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-mega a.ff-search-hit:hover,
+body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-mega a.ff-search-hit:focus-visible {
+	background: var(--ff-glass-hover) !important;
+	background-color: var(--ff-glass-hover) !important;
 }
 
 body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-mega .ff-search-hit .ff-prod-card__body,
@@ -18802,17 +18814,17 @@ body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-mega .ff-search-hit .
 body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-mega .ff-search-hit .ff-prod-card__delivery,
 body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-mega .ff-search-hit .ff-prod-card__delivery > span,
 body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-mega .ff-search-hit .ff-prod-card__delivery svg {
-	color: var(--wp--preset--color--contrast, #0e1114) !important;
+	color: var(--ff-glass-ink) !important;
 	fill: none;
 	stroke: currentColor;
 }
 
 body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-mega .ff-search-hit .ff-prod-card__tax {
-	color: var(--wp--preset--color--muted, #66707a) !important;
+	color: var(--ff-glass-muted) !important;
 }
 
 body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-mega .ff-search-hit .ff-delivery-info__btn {
-	color: var(--wp--preset--color--contrast, #0e1114) !important;
+	color: var(--ff-glass-ink) !important;
 }
 
 @media (max-width: 960px) {
@@ -18918,7 +18930,6 @@ body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-mega .ff-search-hit .
 		border-top-right-radius: 0 !important;
 	}
 
-	body :is(.ff-search-layer, .ff-search-layer-ui).is-open .ff-search-mega,
 	body :is(.ff-search-layer, .ff-search-layer-ui) .ff-search-mega.is-querying {
 		max-height: none;
 		height: auto;

@@ -20,6 +20,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.737',
+			'items'   => array(
+				__( 'Mein Konto (Gäste): Login und Registrierung in einem Verlaufs-Panel mit Auswahl „Für wiederkehrende Nutzer“ / „Neu anmelden“; das gewählte Formular klappt animiert auf. Nach dem Login zurück zur aufgerufenen Konto-Seite (z. B. Tippspiel).', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.736',
+			'items'   => array(
+				__( 'Suche: Beim Öffnen nur Suchleiste; Produkte erst nach Eingabe; Treffer als Liste mit Trennstrichen statt Cards.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.735',
 			'items'   => array(
 				__( 'Suchleiste: Hover auf dem ✕ als abgerundetes Quadrat (wie die Leiste), nicht als Vollkreis.', 'fairflock' ),

@@ -439,7 +439,6 @@
     }
 
     var catalog = Array.isArray(window.fairflockSearchCatalog) ? window.fairflockSearchCatalog : [];
-    var defaults = catalog.slice(0, 4);
     var home = window.fairflockSearchHome || "/";
     var shop = window.fairflockSearchShop || home;
     var api = window.fairflockSearchApi || "";
@@ -634,7 +633,7 @@
 
     function filterLocalCatalog(q) {
       var needle = String(q || "").toLowerCase();
-      if (!needle) return defaults;
+      if (!needle) return [];
       return catalog
         .filter(function (item) {
           var hay = (item.name + " " + (item.tags || "") + " " + (item.q || "")).toLowerCase();
@@ -1047,10 +1046,10 @@
       var raw = (input.value || "").trim();
       var querying = raw.length > 0;
       mega.classList.toggle("is-querying", querying);
-      if (titleEl) titleEl.textContent = querying ? "Suchergebnisse" : "Vorgeschlagene Kategorie: T-Shirt's";
+      if (titleEl) titleEl.textContent = querying ? "Suchergebnisse" : "";
       if (footLink) {
         footLink.href = querying ? productSearchUrl(raw) : shop;
-        footLink.textContent = querying ? "Alle Ergebnisse anzeigen" : "Alle Produkte anzeigen";
+        footLink.textContent = "Alle Ergebnisse anzeigen";
       }
       wireShopLinks();
 
@@ -1059,7 +1058,11 @@
         if (activeController && typeof activeController.abort === "function") {
           activeController.abort();
         }
-        renderHits(defaults);
+        renderHits([]);
+        if (emptyEl) {
+          emptyEl.hidden = true;
+          emptyEl.setAttribute("aria-hidden", "true");
+        }
         return;
       }
 

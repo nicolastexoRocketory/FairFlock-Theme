@@ -238,40 +238,96 @@
 			openAccount(null, headerAccountTrigger());
 		};
 		window.fairflockCloseAccount = closeAccount;
+	});
 
-		/* Guest: /mein-konto/#ff-account-register → scroll to register card. */
-		function headerClearance() {
-			var raw = getComputedStyle(document.documentElement).getPropertyValue("--ff-header-clearance");
-			var n = parseFloat(raw);
-			return Number.isFinite(n) && n > 0 ? n : 96;
+	/* Guest My Account: choose login / register, chosen form slides open. */
+	ready(function () {
+		var root = document.querySelector("[data-ff-auth]");
+		if (!root) {
+			return;
 		}
 
-		function scrollToRegisterHash() {
-			if (window.location.hash !== "#ff-account-register") {
+		var choices = root.querySelectorAll("[data-ff-auth-choice]");
+		var panels = root.querySelectorAll("[data-ff-auth-panel]");
+		var reduceMotion =
+			window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+		if (!choices.length) {
+			return;
+		}
+
+		function focusFirstField(panel) {
+			var field = panel.querySelector("input:not([type='hidden']):not([type='checkbox'])");
+			if (!field) {
 				return;
 			}
-			var target = document.getElementById("ff-account-register");
-			if (!target) {
-				return;
-			}
-			var card =
-				target.closest(".u-column2, .col-2, .woocommerce-form-register") || target;
-			card.classList.add("is-ff-register-focus");
-			var y = card.getBoundingClientRect().top + window.pageYOffset - headerClearance() - 12;
-			window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
-			var field = document.getElementById("reg_email") || target;
-			window.setTimeout(function () {
-				try {
-					field.focus({ preventScroll: true });
-				} catch (err) {
-					field.focus();
+			window.setTimeout(
+				function () {
+					try {
+						field.focus({ preventScroll: true });
+					} catch (err) {
+						field.focus();
+					}
+					var rect = panel.getBoundingClientRect();
+					var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+					if (rect.bottom > vh) {
+						panel.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
+					}
+				},
+				reduceMotion ? 0 : 380
+			);
+		}
+
+		function open(name, focus) {
+			var opened = null;
+			panels.forEach(function (panel) {
+				var isMatch = name !== null && panel.getAttribute("data-ff-auth-panel") === name;
+				panel.classList.toggle("is-open", isMatch);
+				if (isMatch) {
+					panel.removeAttribute("inert");
+					panel.removeAttribute("aria-hidden");
+					opened = panel;
+				} else {
+					panel.setAttribute("inert", "");
+					panel.setAttribute("aria-hidden", "true");
 				}
-			}, 350);
+			});
+			choices.forEach(function (btn) {
+				btn.setAttribute(
+					"aria-expanded",
+					btn.getAttribute("data-ff-auth-choice") === name ? "true" : "false"
+				);
+			});
+			root.classList.toggle("has-open", !!opened);
+			if (opened && focus) {
+				focusFirstField(opened);
+			}
 		}
 
-		window.addEventListener("hashchange", scrollToRegisterHash);
+		choices.forEach(function (btn) {
+			btn.addEventListener("click", function () {
+				var name = btn.getAttribute("data-ff-auth-choice");
+				var isOpen = btn.getAttribute("aria-expanded") === "true";
+				open(isOpen ? null : name, !isOpen);
+			});
+		});
+
+		function fromHash() {
+			if (window.location.hash === "#ff-account-register") {
+				open("register", true);
+				return true;
+			}
+			return false;
+		}
+
+		var initial = root.getAttribute("data-ff-auth-open");
+		if (!fromHash()) {
+			open(initial || null, false);
+		}
+		window.addEventListener("hashchange", fromHash);
+
 		window.requestAnimationFrame(function () {
-			window.setTimeout(scrollToRegisterHash, 60);
+			root.classList.add("is-ready");
 		});
 	});
 })();

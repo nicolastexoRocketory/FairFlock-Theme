@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( 'AH_Hwm27_Tippspiel_App', false ) ) {
 
 final class AH_Hwm27_Tippspiel_App {
-	const VERSION         = '0.14.3';
+	const VERSION         = '0.14.6';
 	const ENDPOINT        = 'tippspiel';
 	const OPT_MATCHES     = 'ah_hwm27_matches';
 	const OPT_RESULTS     = 'ah_hwm27_results';
@@ -831,6 +831,12 @@ html body.ff-account-page .woocommerce:has(.ah-hwm27) > .woocommerce-notices-wra
 	border-radius:var(--ah-radius-md);
 	padding:18px 18px 20px;
 }
+.ah-hwm27 .ah-shell.is-bare{
+	background:transparent;
+	border:0;
+	border-radius:0;
+	padding:0;
+}
 .ah-hwm27 #ah-hwm27-panel{min-height:120px;transition:opacity .15s ease;scroll-margin-top:96px}
 .ah-hwm27 #ah-hwm27-panel.is-loading,
 .ah-hwm27 #ah-hwm27-nav.is-loading{opacity:.5;pointer-events:none}
@@ -1571,6 +1577,14 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27 .ah-path-card,
 }
 .ah-hwm27 .ah-ms-nav .ah-ms-next,
 .ah-hwm27 .ah-ms-nav .ah-ms-submit{margin-left:auto}
+.ah-hwm27 .ah-ms-nav .ah-ms-next,
+.ah-hwm27 .ah-ms-nav .ah-ms-submit.is-done{
+	display:inline-flex !important;
+	align-items:center;
+	gap:8px;
+}
+.ah-hwm27 .ah-ms-nav .ah-ms-next .ah-icon,
+.ah-hwm27 .ah-ms-nav .ah-ms-submit .ah-icon{flex:none}
 .ah-hwm27 .ah-step-body{min-width:0;padding-top:2px}
 .ah-hwm27 .ah-step-body strong{font-size:.9375rem}
 .ah-hwm27 .ah-step-body p{margin:2px 0 0;color:var(--ah-muted);font-size:.9375rem;line-height:1.45}
@@ -1852,6 +1866,8 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27 .ah-path-card,
       a.classList.toggle('is-active', on);
       if(on) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
     });
+    var shell=qs('[data-ah-shell]');
+    if(shell) shell.classList.toggle('is-bare', (view||'')==='start');
   }
   function isStacked(){
     return window.matchMedia && window.matchMedia('(max-width: 960px)').matches;
@@ -2344,7 +2360,12 @@ JS;
 	 */
 	public static function wc_login_redirect( $redirect, $user ) {
 		if ( $user instanceof WP_User && self::user_should_use_my_account( $user ) ) {
-			return wc_get_page_permalink( 'myaccount' );
+			$account = wc_get_page_permalink( 'myaccount' );
+			// Endpoints like /mein-konto/tippspiel/ keep their target after login.
+			if ( is_string( $redirect ) && '' !== $redirect && 0 === strpos( $redirect, $account ) ) {
+				return $redirect;
+			}
+			return $account;
 		}
 		return $redirect;
 	}
@@ -2762,7 +2783,7 @@ JS;
 		self::render_side_nav( $uid, $base, $view );
 		echo '</aside>';
 
-		echo '<div class="ah-shell">';
+		echo '<div class="ah-shell' . ( 'start' === $view ? ' is-bare' : '' ) . '" data-ah-shell>';
 		echo '<div id="ah-hwm27-panel">';
 		self::render_panel( $uid, $base, $view );
 		echo '</div>';
@@ -3232,6 +3253,7 @@ JS;
 			'link'      => '<path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7.1-7.1l-1.2 1.2"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7.1 7.1l1.2-1.2"/>',
 			'mail'      => '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/>',
 			'whatsapp'  => '<path d="M20.5 11.6A8.5 8.5 0 0 1 7.1 19.2L3.5 20.5l1.4-3.5A8.5 8.5 0 1 1 20.5 11.6Z"/><path d="M9.2 9.8c.3-.6.5-.6.8-.6h.6c.2 0 .4 0 .5.4l.8 2c.1.2 0 .4-.1.6l-.4.5c-.1.1-.2.3 0 .5.3.5 1 1.4 2 2 .7.4 1 .3 1.3.2l1-.5c.2-.1.4 0 .5.1l1.6 1c.2.1.3.3.2.5-.3.9-1.5 1.5-2.3 1.4-2.2-.2-5.4-2-7-4.8-1-1.6-1.2-2.8-1.1-3.5.1-.7.8-1.6 1.5-1.8Z"/>',
+			'arrow-right' => '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
 		);
 		if ( ! isset( $paths[ $name ] ) ) {
 			return '';
@@ -3585,7 +3607,8 @@ JS;
 		$tips_btn     = $joined ? 'Jetzt tippen' : ( self::is_pending( $uid ) ? 'Zur Bestätigung' : 'Jetzt mitmachen' );
 		$jerseys_btn  = '' !== $team ? 'Freunde einladen' : 'Mannschaft wählen';
 
-		echo '<h2>Wähle:</h2>';
+		echo '<section class="ah-section ah-start-paths" aria-labelledby="ah-choose-title">';
+		echo '<h2 id="ah-choose-title">Wähle:</h2>';
 		echo '<div class="ah-path-grid" role="list">';
 
 		echo '<article class="ah-path-card' . ( $tips_done ? ' is-done' : '' ) . '" role="listitem">';
@@ -3620,7 +3643,7 @@ JS;
 		echo '<a class="ah-btn" href="' . esc_url( $jerseys_url ) . '">' . esc_html( $jerseys_btn ) . '</a>';
 		echo '</div></article>';
 
-		echo '</div>';
+		echo '</div></section>';
 	}
 
 	/**
@@ -4052,6 +4075,15 @@ JS;
 				$rows[] = $match;
 			}
 		}
+		$can_edit_tips = false;
+		foreach ( $rows as $match ) {
+			$tip = $tips[ $match['id'] ] ?? array();
+			if ( ! self::tip_is_final( $tip ) && ! self::match_locked( $match ) ) {
+				$can_edit_tips = true;
+				break;
+			}
+		}
+		$can_save    = $can_edit_tips || ! $b_lock;
 		$results_url = add_query_arg( 'view', 'ergebnisse', self::base_url() );
 
 		echo '<div class="ah-card"><h2>Deine Tipps</h2>';
@@ -4124,8 +4156,9 @@ JS;
 			echo '</tbody></table>';
 		}
 		echo '<div class="ah-ms-nav">';
-		echo '<button type="button" class="ah-btn ah-ms-next" data-ah-ms-go="bonus">Weiter zu Bonusfragen</button>';
-		echo '</div></div>';
+		echo '<button type="button" class="ah-btn ah-ms-next" data-ah-ms-go="bonus"><span>Weiter</span>';
+		echo self::icon( 'arrow-right' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '</button></div></div>';
 
 		echo '<div class="ah-ms-panel" data-ah-ms-panel="bonus" role="tabpanel" hidden>';
 		echo '<div class="ah-bonus">';
@@ -4171,7 +4204,11 @@ JS;
 		echo '</div>';
 		echo '<div class="ah-ms-nav">';
 		echo '<button type="button" class="ah-btn secondary" data-ah-ms-go="tippen">Zurück</button>';
-		echo '<button class="ah-btn ah-ms-submit" type="submit">Tipps speichern</button>';
+		if ( $can_save ) {
+			echo '<button class="ah-btn ah-ms-submit" type="submit">Tipps speichern</button>';
+		} else {
+			echo '<button class="ah-btn ah-ms-submit is-done" type="button" disabled>Bereits abgegeben</button>';
+		}
 		echo '</div></div>';
 
 		echo '</div></form></div>';

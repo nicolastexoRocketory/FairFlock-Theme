@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( 'AH_Hwm27_Tippspiel_App', false ) ) {
 
 final class AH_Hwm27_Tippspiel_App {
-	const VERSION         = '0.14.8';
+	const VERSION         = '0.14.9';
 	const ENDPOINT        = 'tippspiel';
 	const OPT_MATCHES     = 'ah_hwm27_matches';
 	const OPT_RESULTS     = 'ah_hwm27_results';
@@ -4794,8 +4794,55 @@ JS;
 			'Viele Grüße',
 			'Amateurhandball',
 		);
-		$headers = array( 'Content-Type: text/plain; charset=UTF-8' );
-		return (bool) wp_mail( $email, $subject, implode( "\n", $lines ), $headers );
+		list( $from_email, $from_name ) = self::confirm_mail_from();
+		$headers = array(
+			'Content-Type: text/plain; charset=UTF-8',
+			'From: ' . $from_name . ' <' . $from_email . '>',
+		);
+		$force_from = static function ( $phpmailer ) use ( $from_email, $from_name ) {
+			try {
+				$phpmailer->setFrom( $from_email, $from_name, false );
+				$phpmailer->Sender = $from_email;
+			} catch ( \Exception $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch
+				unset( $e );
+			}
+		};
+		add_action( 'phpmailer_init', $force_from, 9999 );
+		$sent = (bool) wp_mail( $email, $subject, implode( "\n", $lines ), $headers );
+		remove_action( 'phpmailer_init', $force_from, 9999 );
+		return $sent;
+	}
+
+	/**
+	 * Absender der Bestätigungsmail.
+	 *
+	 * Nutzt FairFlock → Formular, wenn dort ein Name steht.
+	 * Sonst „Amateurhandball“, nie den WordPress-Standard.
+	 *
+	 * @return array{0:string,1:string} E-Mail, Name.
+	 */
+	private static function confirm_mail_from() {
+		$name  = 'Amateurhandball';
+		$email = sanitize_email( (string) get_option( 'admin_email' ) );
+
+		if ( function_exists( 'fairflock_form_get_opts' ) && function_exists( 'fairflock_form_get_from' ) ) {
+			list( $opt_email, $opt_name ) = fairflock_form_get_from( fairflock_form_get_opts() );
+			if ( is_email( $opt_email ) ) {
+				$email = $opt_email;
+			}
+			$opt_name = trim( str_replace( array( "\r", "\n", '<', '>' ), '', wp_strip_all_tags( (string) $opt_name ) ) );
+			if ( '' !== $opt_name && 'WordPress' !== $opt_name ) {
+				$name = $opt_name;
+			}
+		}
+
+		if ( ! is_email( $email ) ) {
+			$host = wp_parse_url( home_url(), PHP_URL_HOST );
+			$host = is_string( $host ) ? preg_replace( '/^www\./', '', strtolower( $host ) ) : '';
+			$email = 'info@' . ( $host ? $host : 'localhost' );
+		}
+
+		return array( $email, $name );
 	}
 
 	/**

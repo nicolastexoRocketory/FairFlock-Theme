@@ -20,6 +20,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.738',
+			'items'   => array(
+				__( 'Mein Konto (Gäste): Login und Registrierung als Akkordeon untereinander in einer Verlaufs-Card („Einloggen“ / „Konto erstellen“); Felder klappen erst nach Klick auf.', 'fairflock' ),
+				__( 'Build: Ordner woocommerce/ (Template-Overrides) wird jetzt mit ins Theme-ZIP gepackt.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.737',
 			'items'   => array(
 				__( 'Mein Konto (Gäste): Login und Registrierung in einem Verlaufs-Panel mit Auswahl „Für wiederkehrende Nutzer“ / „Neu anmelden“; das gewählte Formular klappt animiert auf. Nach dem Login zurück zur aufgerufenen Konto-Seite (z. B. Tippspiel).', 'fairflock' ),

@@ -2,8 +2,8 @@
 /**
  * Login / Register — FairFlock override.
  *
- * Ein Panel im Theme-Verlauf: Auswahl „Für wiederkehrende Nutzer“ / „Neu anmelden“,
- * das gewählte Formular klappt animiert auf. Hooks, Nonces und Feldnamen
+ * Eine Card im Theme-Verlauf, darin zwei Akkordeon-Items („Einloggen“ / „Konto erstellen“);
+ * die Felder klappen erst nach Klick animiert auf. Hooks, Nonces und Feldnamen
  * entsprechen dem WooCommerce-Original (9.9.0).
  *
  * @see     https://woocommerce.com/document/template-structure/
@@ -49,20 +49,20 @@ do_action( 'woocommerce_before_customer_login_form' );
 		</p>
 	</div>
 
+	<div class="ff-auth__item">
 	<?php if ( $ff_can_register ) : ?>
-		<div class="ff-auth__choices">
-			<button type="button" class="ff-auth__choice" data-ff-auth-choice="login" aria-controls="ff-auth-login" aria-expanded="<?php echo 'login' === $ff_open ? 'true' : 'false'; ?>">
-				<span class="ff-auth__choice-title"><?php esc_html_e( 'Für wiederkehrende Nutzer', 'fairflock' ); ?></span>
-				<span class="ff-auth__choice-sub"><?php esc_html_e( 'Ich habe schon ein Konto', 'fairflock' ); ?></span>
+		<h3 class="ff-auth__item-head">
+			<button type="button" class="ff-auth__trigger" id="ff-auth-login-trigger" data-ff-auth-choice="login" aria-controls="ff-auth-login" aria-expanded="<?php echo 'login' === $ff_open ? 'true' : 'false'; ?>">
+				<span class="ff-auth__trigger-text">
+					<span class="ff-auth__trigger-title"><?php esc_html_e( 'Einloggen', 'fairflock' ); ?></span>
+					<span class="ff-auth__trigger-sub"><?php esc_html_e( 'Für wiederkehrende Nutzer', 'fairflock' ); ?></span>
+				</span>
+				<span class="ff-auth__chevron" aria-hidden="true"></span>
 			</button>
-			<button type="button" class="ff-auth__choice" data-ff-auth-choice="register" aria-controls="ff-auth-register" aria-expanded="<?php echo 'register' === $ff_open ? 'true' : 'false'; ?>">
-				<span class="ff-auth__choice-title"><?php esc_html_e( 'Neu anmelden', 'fairflock' ); ?></span>
-				<span class="ff-auth__choice-sub"><?php esc_html_e( 'Konto kostenlos anlegen', 'fairflock' ); ?></span>
-			</button>
-		</div>
+		</h3>
 	<?php endif; ?>
 
-	<div class="ff-auth__panel<?php echo 'login' === $ff_open ? ' is-open' : ''; ?>" id="ff-auth-login" data-ff-auth-panel="login">
+	<div class="ff-auth__panel<?php echo 'login' === $ff_open ? ' is-open' : ''; ?>" id="ff-auth-login" data-ff-auth-panel="login"<?php echo $ff_can_register ? ' role="region" aria-labelledby="ff-auth-login-trigger"' : ''; ?>>
 		<div class="ff-auth__panel-inner">
 
 			<form class="woocommerce-form woocommerce-form-login login" method="post" novalidate>
@@ -90,7 +90,7 @@ do_action( 'woocommerce_before_customer_login_form' );
 				<p class="form-row ff-auth__submit">
 					<?php wp_nonce_field( 'woocommerce-login', 'woocommerce-login-nonce' ); ?>
 					<input type="hidden" name="redirect" value="<?php echo esc_url( $ff_return_url ); ?>" />
-					<button type="submit" class="woocommerce-button button woocommerce-form-login__submit<?php echo esc_attr( $ff_button_class ); ?>" name="login" value="<?php esc_attr_e( 'Log in', 'woocommerce' ); ?>"><?php esc_html_e( 'Log in', 'woocommerce' ); ?></button>
+					<button type="submit" class="woocommerce-button button woocommerce-form-login__submit<?php echo esc_attr( $ff_button_class ); ?>" name="login" value="<?php esc_attr_e( 'Log in', 'woocommerce' ); ?>"><?php esc_html_e( 'Einloggen', 'fairflock' ); ?></button>
 				</p>
 
 				<?php do_action( 'woocommerce_login_form_end' ); ?>
@@ -99,9 +99,21 @@ do_action( 'woocommerce_before_customer_login_form' );
 
 		</div>
 	</div>
+	</div>
 
 	<?php if ( $ff_can_register ) : ?>
-		<div class="ff-auth__panel<?php echo 'register' === $ff_open ? ' is-open' : ''; ?>" id="ff-auth-register" data-ff-auth-panel="register">
+	<div class="ff-auth__item">
+		<h3 class="ff-auth__item-head">
+			<button type="button" class="ff-auth__trigger" id="ff-auth-register-trigger" data-ff-auth-choice="register" aria-controls="ff-auth-register" aria-expanded="<?php echo 'register' === $ff_open ? 'true' : 'false'; ?>">
+				<span class="ff-auth__trigger-text">
+					<span class="ff-auth__trigger-title"><?php esc_html_e( 'Konto erstellen', 'fairflock' ); ?></span>
+					<span class="ff-auth__trigger-sub"><?php esc_html_e( 'Neu hier? Kostenlos registrieren', 'fairflock' ); ?></span>
+				</span>
+				<span class="ff-auth__chevron" aria-hidden="true"></span>
+			</button>
+		</h3>
+
+		<div class="ff-auth__panel<?php echo 'register' === $ff_open ? ' is-open' : ''; ?>" id="ff-auth-register" data-ff-auth-panel="register" role="region" aria-labelledby="ff-auth-register-trigger">
 			<div class="ff-auth__panel-inner">
 				<span id="ff-account-register" class="ff-account-register-target" tabindex="-1"></span>
 
@@ -140,7 +152,7 @@ do_action( 'woocommerce_before_customer_login_form' );
 
 					<p class="woocommerce-form-row form-row ff-auth__submit">
 						<?php wp_nonce_field( 'woocommerce-register', 'woocommerce-register-nonce' ); ?>
-						<button type="submit" class="woocommerce-Button woocommerce-button button<?php echo esc_attr( $ff_button_class ); ?> woocommerce-form-register__submit" name="register" value="<?php esc_attr_e( 'Register', 'woocommerce' ); ?>"><?php esc_html_e( 'Konto anlegen', 'fairflock' ); ?></button>
+						<button type="submit" class="woocommerce-Button woocommerce-button button<?php echo esc_attr( $ff_button_class ); ?> woocommerce-form-register__submit" name="register" value="<?php esc_attr_e( 'Register', 'woocommerce' ); ?>"><?php esc_html_e( 'Konto erstellen', 'fairflock' ); ?></button>
 					</p>
 
 					<?php do_action( 'woocommerce_register_form_end' ); ?>
@@ -149,9 +161,10 @@ do_action( 'woocommerce_before_customer_login_form' );
 
 			</div>
 		</div>
+	</div>
 	<?php endif; ?>
 
-	<noscript><style>.ff-auth__panel{grid-template-rows:1fr!important}.ff-auth__panel-inner{opacity:1!important;transform:none!important}.ff-auth__choices{display:none!important}</style></noscript>
+	<noscript><style>.ff-auth__panel{grid-template-rows:1fr!important}.ff-auth__panel-inner{opacity:1!important;transform:none!important}.ff-auth__chevron{display:none!important}</style></noscript>
 
 </div>
 

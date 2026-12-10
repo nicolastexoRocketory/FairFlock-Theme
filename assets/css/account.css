@@ -1704,91 +1704,94 @@ body.woocommerce-account .ff-auth__lead {
 	color: var(--ff-auth-muted);
 }
 
-/* Chooser */
-body.woocommerce-account .ff-auth__choices {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 8px;
+/* Accordion items — divider lines only, no nested cards */
+body.woocommerce-account .ff-auth__item {
+	border-top: 1px solid var(--ff-auth-line);
 }
 
-body.woocommerce-account .ff-auth .ff-auth__choice {
-	position: relative;
-	display: grid;
-	align-content: center;
-	gap: 2px;
+body.woocommerce-account .ff-auth .ff-auth__item-head {
+	margin: 0;
+	font: inherit;
+}
+
+body.woocommerce-account .ff-auth .ff-auth__trigger {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	width: 100%;
 	min-height: 64px;
 	margin: 0;
-	padding: 12px 36px 12px 14px;
-	border: 1px solid var(--ff-auth-line);
-	border-radius: var(--ff-r-in, var(--ff-r-sm));
-	background: rgba(255, 255, 255, 0.1);
+	padding: 14px 4px;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
 	color: var(--ff-auth-ink);
 	font: inherit;
 	text-align: left;
 	cursor: pointer;
 	box-shadow: none;
-	transition:
-		background-color 0.25s var(--ff-auth-ease),
-		border-color 0.25s var(--ff-auth-ease),
-		color 0.25s var(--ff-auth-ease),
-		transform 0.2s var(--ff-auth-ease);
 }
 
-body.woocommerce-account .ff-auth .ff-auth__choice::after {
-	content: "";
-	position: absolute;
-	top: 50%;
-	right: 14px;
-	width: 8px;
-	height: 8px;
-	margin-top: -6px;
-	border-right: 2px solid currentColor;
-	border-bottom: 2px solid currentColor;
-	transform: rotate(45deg);
-	opacity: 0.8;
-	transition: transform 0.35s var(--ff-auth-ease), margin 0.35s var(--ff-auth-ease);
-}
-
-body.woocommerce-account .ff-auth .ff-auth__choice:hover {
-	background: rgba(255, 255, 255, 0.18);
-	border-color: rgba(255, 255, 255, 0.5);
-}
-
-body.woocommerce-account .ff-auth .ff-auth__choice:active {
-	transform: scale(0.98);
-}
-
-body.woocommerce-account .ff-auth .ff-auth__choice:focus-visible {
+body.woocommerce-account .ff-auth .ff-auth__trigger:focus-visible {
 	outline: 2px solid #fff;
 	outline-offset: 2px;
+	border-radius: var(--ff-r-in, var(--ff-r-sm));
 }
 
-body.woocommerce-account .ff-auth .ff-auth__choice[aria-expanded="true"] {
-	background: #fff;
-	border-color: #fff;
-	color: var(--wp--preset--color--brand, #377530);
+body.woocommerce-account .ff-auth__trigger-text {
+	display: grid;
+	gap: 2px;
 }
 
-body.woocommerce-account .ff-auth .ff-auth__choice[aria-expanded="true"]::after {
-	margin-top: -2px;
-	transform: rotate(-135deg);
-}
-
-body.woocommerce-account .ff-auth__choice-title {
-	font-size: 0.9375rem;
+body.woocommerce-account .ff-auth__trigger-title {
+	font-size: 1.0625rem;
 	font-weight: 700;
 	line-height: 1.25;
 }
 
-body.woocommerce-account .ff-auth__choice-sub {
+body.woocommerce-account .ff-auth__trigger-sub {
 	font-size: 0.8125rem;
 	line-height: 1.3;
-	opacity: 0.85;
+	color: var(--ff-auth-muted);
 }
 
-body.woocommerce-account .ff-auth .ff-auth__choice[aria-expanded="true"] .ff-auth__choice-sub {
-	color: #3f3f46;
-	opacity: 1;
+body.woocommerce-account .ff-auth__chevron {
+	position: relative;
+	flex: 0 0 auto;
+	width: 32px;
+	height: 32px;
+	border-radius: var(--ff-r-in, var(--ff-r-sm));
+	background: rgba(255, 255, 255, 0.14);
+	transition: background-color 0.25s var(--ff-auth-ease), color 0.25s var(--ff-auth-ease);
+}
+
+body.woocommerce-account .ff-auth__chevron::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 8px;
+	height: 8px;
+	margin: -6px 0 0 -4px;
+	border-right: 2px solid currentColor;
+	border-bottom: 2px solid currentColor;
+	transform: rotate(45deg);
+	transition: transform 0.4s var(--ff-auth-ease), margin 0.4s var(--ff-auth-ease);
+}
+
+body.woocommerce-account .ff-auth .ff-auth__trigger:hover .ff-auth__chevron {
+	background: rgba(255, 255, 255, 0.26);
+}
+
+body.woocommerce-account .ff-auth .ff-auth__trigger[aria-expanded="true"] .ff-auth__chevron {
+	background: #fff;
+	color: var(--wp--preset--color--brand, #377530);
+}
+
+body.woocommerce-account .ff-auth .ff-auth__trigger[aria-expanded="true"] .ff-auth__chevron::before {
+	margin-top: -2px;
+	transform: rotate(-135deg);
 }
 
 /* Slide-down panels */
@@ -1831,8 +1834,8 @@ body.woocommerce-account .ff-auth.is-ready .ff-auth__panel.is-open .ff-auth__pan
 @media (prefers-reduced-motion: reduce) {
 	body.woocommerce-account .ff-auth.is-ready .ff-auth__panel,
 	body.woocommerce-account .ff-auth.is-ready .ff-auth__panel-inner,
-	body.woocommerce-account .ff-auth .ff-auth__choice,
-	body.woocommerce-account .ff-auth .ff-auth__choice::after {
+	body.woocommerce-account .ff-auth__chevron,
+	body.woocommerce-account .ff-auth__chevron::before {
 		transition: none;
 	}
 }
@@ -1842,7 +1845,7 @@ body.woocommerce-account .ff-auth form.woocommerce-form {
 	display: grid;
 	gap: 12px;
 	margin: 0 -4px;
-	padding: 20px 4px 4px;
+	padding: 4px 4px 22px;
 	border: 0;
 	background: none;
 	box-shadow: none;
@@ -1876,6 +1879,17 @@ body.woocommerce-account .ff-auth :is(input.input-text, input[type="text"], inpu
 	outline: 2px solid #fff;
 	outline-offset: 2px;
 	border-color: transparent;
+}
+
+body.woocommerce-account .ff-auth .password-input {
+	position: relative;
+	display: block;
+	width: 100%;
+}
+
+body.woocommerce-account .ff-auth .show-password-input {
+	color: #5f6368;
+	background-color: transparent;
 }
 
 body.woocommerce-account .ff-auth input:-webkit-autofill,
@@ -1966,14 +1980,4 @@ body.woocommerce-account .ff-auth .ff-auth__submit .button:active {
 body.woocommerce-account .ff-auth .ff-auth__submit .button:focus-visible {
 	outline: 2px solid #fff;
 	outline-offset: 3px;
-}
-
-@media (max-width: 420px) {
-	body.woocommerce-account .ff-auth__choices {
-		grid-template-columns: 1fr;
-	}
-
-	body.woocommerce-account .ff-auth .ff-auth__choice {
-		min-height: 56px;
-	}
 }

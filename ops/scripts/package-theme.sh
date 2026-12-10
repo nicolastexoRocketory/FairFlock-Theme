@@ -39,6 +39,8 @@ rsync -a \
   --include='templates/***' \
   --include='languages/' \
   --include='languages/***' \
+  --include='woocommerce/' \
+  --include='woocommerce/***' \
   --exclude='*' \
   "$ROOT/" "$STAGE/fairflock/"
 

@@ -165,6 +165,89 @@ function fairflock_account_register_heading_text( $translation, $text, $domain )
 add_filter( 'gettext', 'fairflock_account_register_heading_text', 20, 3 );
 
 /**
+ * Customers choose their password on the form. Woo must not generate one.
+ *
+ * @since 0.9.740
+ *
+ * @return string
+ */
+function fairflock_registration_password_option() {
+	return 'no';
+}
+add_filter( 'pre_option_woocommerce_registration_generate_password', 'fairflock_registration_password_option' );
+
+/**
+ * Link in the welcome mail: the one-time set-password link when Woo generated
+ * a password, otherwise the normal “lost password” page. Never a password.
+ *
+ * @since 0.9.740
+ *
+ * @param bool   $password_generated Whether Woo generated the password.
+ * @param string $set_password_url   One-time link from the new-account email.
+ * @return string
+ */
+function fairflock_account_set_password_url( $password_generated, $set_password_url ) {
+	if ( $password_generated && is_string( $set_password_url ) && '' !== $set_password_url ) {
+		return $set_password_url;
+	}
+	return wp_lostpassword_url();
+}
+
+/**
+ * Require a chosen password and a matching repeat. No generated password.
+ *
+ * @since 0.9.740
+ *
+ * @param WP_Error $errors   Registration errors.
+ * @param string   $username Username.
+ * @param string   $password Posted password.
+ * @param string   $email    Email.
+ * @return WP_Error
+ */
+function fairflock_validate_registration_password( $errors, $username, $password, $email ) {
+	unset( $username, $email );
+	if ( ! $errors instanceof WP_Error ) {
+		$errors = new WP_Error();
+	}
+	$password = (string) $password;
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Woo already checked the register nonce.
+	$confirm = isset( $_POST['password2'] ) ? (string) wp_unslash( $_POST['password2'] ) : '';
+	$length  = function_exists( 'mb_strlen' ) ? mb_strlen( $password ) : strlen( $password );
+
+	if ( '' === $password ) {
+		$errors->add( 'registration-error-missing-password', __( 'Bitte lege ein Passwort fest.', 'fairflock' ) );
+	} elseif ( $length < 8 ) {
+		$errors->add( 'registration-error-short-password', __( 'Das Passwort muss mindestens 8 Zeichen haben.', 'fairflock' ) );
+	} elseif ( ! hash_equals( $password, $confirm ) ) {
+		$errors->add( 'registration-error-password-mismatch', __( 'Die beiden Passwörter stimmen nicht überein.', 'fairflock' ) );
+	}
+	return $errors;
+}
+add_filter( 'woocommerce_process_registration_errors', 'fairflock_validate_registration_password', 10, 4 );
+
+/**
+ * The success notice must not claim that a password was emailed.
+ *
+ * @since 0.9.740
+ *
+ * @param string $translation Translated text.
+ * @param string $text        Original text.
+ * @param string $domain      Text domain.
+ * @return string
+ */
+function fairflock_registration_success_text( $translation, $text, $domain ) {
+	if ( 'woocommerce' !== $domain || is_admin() ) {
+		return $translation;
+	}
+	if ( 'Your account was created successfully. Your login details have been sent to your email address.' === $text
+		|| 'Your account was created successfully and a password has been sent to your email address.' === $text ) {
+		return __( 'Dein Konto ist angelegt. Du meldest dich mit dem Passwort an, das du gerade festgelegt hast. In der E-Mail steht kein Passwort, nur ein Link, falls du es neu festlegen musst.', 'fairflock' );
+	}
+	return $translation;
+}
+add_filter( 'gettext', 'fairflock_registration_success_text', 20, 3 );
+
+/**
  * Markup for the header profile icon button.
  *
  * @since 0.9.447

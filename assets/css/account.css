@@ -1662,14 +1662,12 @@ body.woocommerce-account .ff-auth {
 	border-radius: var(--ff-r-md);
 	overflow: hidden;
 	color: var(--ff-auth-ink);
-	background:
-		radial-gradient(80% 70% at 0% 100%, color-mix(in srgb, var(--wp--preset--color--brand, #377530) 35%, transparent), transparent 55%),
-		linear-gradient(
-			160deg,
-			var(--wp--preset--color--brand, #377530),
-			var(--wp--preset--color--brand-soft, #4a8f42)
-		);
-	box-shadow: 0 18px 44px color-mix(in srgb, var(--wp--preset--color--brand, #377530) 22%, transparent);
+	background: linear-gradient(
+		180deg,
+		var(--wp--preset--color--brand, #377530),
+		var(--wp--preset--color--base, #f3f5f4)
+	);
+	box-shadow: 0 18px 44px color-mix(in srgb, var(--wp--preset--color--contrast, #0e1114) 16%, transparent);
 }
 
 body.woocommerce-account .ff-auth__head {

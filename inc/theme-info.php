@@ -20,6 +20,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.740',
+			'items'   => array(
+				__( 'Konto erstellen: Passwort und Wiederholung sind Pflicht. Die Willkommens-Mail enthält keinen Zugang, nur einen Link zum Festlegen oder Neu-Setzen des Passworts.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.739',
+			'items'   => array(
+				__( 'Mein Konto (Gäste): Anmelde-Card verläuft von der Theme-Akzentfarbe (Brand) zur eingestellten Hintergrundfarbe (Base).', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.738',
 			'items'   => array(
 				__( 'Mein Konto (Gäste): Login und Registrierung als Akkordeon untereinander in einer Verlaufs-Card („Einloggen“ / „Konto erstellen“); Felder klappen erst nach Klick auf.', 'fairflock' ),

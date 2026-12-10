@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( 'AH_Hwm27_Tippspiel_App', false ) ) {
 
 final class AH_Hwm27_Tippspiel_App {
-	const VERSION         = '0.14.6';
+	const VERSION         = '0.14.8';
 	const ENDPOINT        = 'tippspiel';
 	const OPT_MATCHES     = 'ah_hwm27_matches';
 	const OPT_RESULTS     = 'ah_hwm27_results';
@@ -27,6 +27,7 @@ final class AH_Hwm27_Tippspiel_App {
 	const OPT_BONUS       = 'ah_hwm27_bonus_results';
 	const OPT_HEROES      = 'ah_hwm27_heroes';
 	const OPT_TERMS       = 'ah_hwm27_terms';
+	const OPT_NATIONS     = 'ah_hwm27_nations';
 	const META_PROFILE    = 'ah_hwm27_profile';
 	const META_TIPS       = 'ah_hwm27_tips';
 	const META_TEAM       = 'ah_hwm27_team';
@@ -866,20 +867,28 @@ html body.ff-account-page .woocommerce:has(.ah-hwm27) > .woocommerce-notices-wra
 		align-items:center;
 		justify-content:space-between;
 		gap:12px;
-		width:100%;
-		min-height:56px;
-		margin:0;
-		padding:10px 16px !important;
-		border:1px solid var(--ah-field-line, var(--ah-line)) !important;
-		border-radius:var(--ah-radius-md) !important;
-		background:var(--ah-panel) !important;
+		position:sticky;
+		top:var(--ff-menu-top, calc(var(--ff-header-top, 16px) + var(--ff-header-height, 56px)));
+		z-index:30;
+		width:100vw;
+		max-width:100vw;
+		min-height:52px;
+		margin:0 0 0 calc(50% - 50vw);
+		padding:12px 16px !important;
+		border:0 !important;
+		border-bottom:1px solid var(--ah-line) !important;
+		border-radius:0 !important;
+		background:var(--ff-account-panel, var(--ff-trust-surface, #1c1c1c)) !important;
 		color:var(--ah-ink) !important;
 		font:inherit;
+		font-weight:700;
+		font-size:1rem;
 		text-align:left;
 		text-transform:none;
 		letter-spacing:normal;
 		box-shadow:none !important;
 		cursor:pointer;
+		box-sizing:border-box;
 	}
 	.ah-hwm27.ah-js .ah-toc-toggle:focus-visible{outline:2px solid var(--ah-accent-ring, currentColor);outline-offset:2px}
 	.ah-hwm27 .ah-toc-toggle-text{display:flex;flex-direction:column;min-width:0}
@@ -896,11 +905,15 @@ html body.ff-account-page .woocommerce:has(.ah-hwm27) > .woocommerce-notices-wra
 	.ah-hwm27.ah-js .ah-toc-body{display:none}
 	.ah-hwm27.ah-js #ah-hwm27-nav.is-open .ah-toc-body{
 		display:block;
-		margin-top:8px;
-		padding:14px 12px;
-		border:1px solid var(--ah-line);
-		border-radius:var(--ah-radius-md);
-		background:var(--ah-panel);
+		width:100vw;
+		max-width:100vw;
+		margin:0 0 0 calc(50% - 50vw);
+		padding:14px 16px 16px;
+		border:0;
+		border-bottom:1px solid var(--ah-line);
+		border-radius:0;
+		background:var(--ff-account-panel, var(--ff-trust-surface, #1c1c1c));
+		box-sizing:border-box;
 	}
 }
 @media(max-width:960px) and (prefers-reduced-motion:reduce){
@@ -1063,10 +1076,12 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27 .ah-path-card,
 }
 .ah-hwm27 .ah-semi-list label:hover{border-color:color-mix(in srgb, currentColor 32%, transparent)}
 .ah-hwm27 .ah-semi-list label:has(input:checked){
-	border-color:color-mix(in srgb, currentColor 55%, transparent);
-	background:color-mix(in srgb, currentColor 10%, transparent);
+	border-color:#fff;
+	background:transparent;
+	color:#fff;
 	font-weight:700;
 }
+.ah-hwm27 .ah-semi-list label:has(input:checked) .ah-semi-name{color:#fff}
 .ah-hwm27 .ah-semi-list label:has(input:disabled),
 .ah-hwm27 .ah-semi-list label:has(input.is-capped){cursor:not-allowed;opacity:.6}
 .ah-hwm27 .ah-semi-list input.is-capped{pointer-events:none}
@@ -1365,7 +1380,15 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27 .ah-path-card,
 	gap:6px;
 	min-height:52px;
 }
-.ah-hwm27 .ah-tip-match > strong{display:block;line-height:1.25}
+.ah-hwm27 .ah-tip-name{
+	display:flex;
+	flex-wrap:wrap;
+	align-items:center;
+	gap:8px;
+}
+.ah-hwm27 .ah-tip-name > strong{line-height:1.25}
+.ah-hwm27 .ah-tip-name .ah-pill{flex:none}
+.ah-hwm27 .ah-deadline-until{display:none}
 .ah-hwm27 .ah-match-meta{
 	display:flex;
 	flex-wrap:wrap;
@@ -1383,11 +1406,11 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27 .ah-path-card,
 	.ah-hwm27 .ah-tip-table thead{display:none}
 	.ah-hwm27 .ah-tip-table tbody tr{
 		display:grid;
-		grid-template-columns:1fr auto;
+		grid-template-columns:1fr;
 		align-items:center;
-		gap:10px 12px;
+		gap:10px;
 		height:auto;
-		min-height:96px;
+		min-height:0;
 		padding:14px 0;
 		border-bottom:1px solid var(--ah-line);
 	}
@@ -1396,18 +1419,21 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27 .ah-path-card,
 		padding:0;
 		border:0;
 	}
-	.ah-hwm27 .ah-tip-table td:first-child{grid-column:1 / -1}
-	.ah-hwm27 .ah-tip-table .ah-deadline-cell::before{
-		content:attr(data-label);
-		display:block;
-		margin-bottom:2px;
+	.ah-hwm27 .ah-tip-table td:first-child{order:1}
+	.ah-hwm27 .ah-tip-table td[data-label="Dein Tipp"]{order:2}
+	.ah-hwm27 .ah-tip-table .ah-deadline-cell{order:3}
+	.ah-hwm27 .ah-tip-table .ah-countdown{display:none}
+	.ah-hwm27 .ah-tip-table .ah-deadline-cell::before{content:none}
+	.ah-hwm27 .ah-tip-table .ah-deadline-until{display:inline}
+	.ah-hwm27 .ah-tip-table .ah-deadline-date{
+		margin:0;
 		font-size:.6875rem;
-		font-weight:700;
-		letter-spacing:.04em;
+		font-weight:400;
+		letter-spacing:.06em;
+		line-height:1.3;
 		text-transform:uppercase;
 		color:var(--ah-muted);
 	}
-	.ah-hwm27 .ah-tip-table .ah-deadline-cell.is-closed::before{content:none}
 }
 .ah-hwm27 .ah-suggest{position:relative}
 .ah-hwm27 .ah-suggest-list{
@@ -1830,13 +1856,25 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27 .ah-path-card,
           tab.classList.toggle('is-active', on);
           tab.setAttribute('aria-selected', on?'true':'false');
         });
-        try{ root.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(e){}
+      }
+      function scrollToTabs(){
+        var track=qs('.ah-ms-track', root)||root;
+        var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var offset=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ff-menu-top'));
+        if(!isFinite(offset)||offset<0) offset=fixedTopOffset();
+        var toggle=qs('.ah-toc-toggle');
+        if(toggle&&getComputedStyle(toggle).display!=='none') offset+=toggle.getBoundingClientRect().height;
+        var y=track.getBoundingClientRect().top+window.pageYOffset-offset;
+        window.scrollTo({top:Math.max(0,y), behavior:reduce?'auto':'smooth'});
       }
       qsa('[data-ah-ms-tab]', root).forEach(function(tab){
         tab.addEventListener('click', function(){ show(tab.getAttribute('data-ah-ms-tab')||'tippen'); });
       });
       qsa('[data-ah-ms-go]', root).forEach(function(btn){
-        btn.addEventListener('click', function(){ show(btn.getAttribute('data-ah-ms-go')||'tippen'); });
+        btn.addEventListener('click', function(){
+          show(btn.getAttribute('data-ah-ms-go')||'tippen');
+          scrollToTabs();
+        });
       });
     });
   }
@@ -2075,6 +2113,9 @@ JS;
 		echo '<div class="ah-suggest-list" hidden></div></span>';
 		echo '<span class="description">' . esc_html__( 'Für die Mannschaftswertung. Bestehende Mannschaft wählen oder neuen Namen eintippen.', 'ah-hwm27' ) . '</span>';
 		echo '</div>';
+		if ( '' !== $team ) {
+			echo '<p class="ah-row"><a class="ah-btn" href="' . esc_url( add_query_arg( 'view', 'einladen', self::base_url() ) ) . '">' . esc_html__( 'Freunde einladen', 'ah-hwm27' ) . '</a></p>';
+		}
 		if ( $teams ) {
 			echo '<div class="ah-chips">';
 			foreach ( array_slice( (array) $teams, 0, 8 ) as $item ) {
@@ -2575,19 +2616,54 @@ JS;
 	}
 
 	/**
-	 * Nationalmannschaften für Bonusfragen (aus echten Spielgegnern).
+	 * Nationalmannschaften für Bonusfragen.
+	 * Gespeicherte Liste aus dem Backend, sonst die echten Gegner aus den Spielen.
 	 *
 	 * @return string[]
 	 */
 	public static function tournament_nations() {
+		$stored = get_option( self::OPT_NATIONS, null );
+		if ( is_array( $stored ) ) {
+			$names = self::clean_nation_list( $stored );
+			if ( $names ) {
+				return $names;
+			}
+		}
+		return self::nations_from_matches();
+	}
+
+	/**
+	 * Mannschaftsnamen aus den angelegten Spielen.
+	 *
+	 * @return string[]
+	 */
+	private static function nations_from_matches() {
 		$names = array();
 		foreach ( (array) get_option( self::OPT_MATCHES, array() ) as $match ) {
 			foreach ( array( 'home', 'away' ) as $side ) {
-				$name = self::normalize_team( (string) ( $match[ $side ] ?? '' ) );
-				if ( '' === $name || self::is_placeholder_team( $name ) ) {
-					continue;
-				}
-				$names[ self::team_key( $name ) ] = $name;
+				$names[] = (string) ( $match[ $side ] ?? '' );
+			}
+		}
+		return self::clean_nation_list( $names );
+	}
+
+	/**
+	 * @param array<int,mixed> $raw Roh-Namen.
+	 * @return string[]
+	 */
+	private static function clean_nation_list( $raw ) {
+		$names = array();
+		foreach ( (array) $raw as $item ) {
+			$name = self::normalize_team( sanitize_text_field( (string) $item ) );
+			if ( '' === $name || self::is_placeholder_team( $name ) ) {
+				continue;
+			}
+			if ( function_exists( 'mb_substr' ) ) {
+				$name = mb_substr( $name, 0, 80 );
+			}
+			$names[ self::team_key( $name ) ] = $name;
+			if ( count( $names ) >= 64 ) {
+				break;
 			}
 		}
 		$names = array_values( $names );
@@ -3151,19 +3227,8 @@ JS;
 			),
 		);
 
-		$area_label = '';
-		foreach ( self::hero_areas() as $area ) {
-			if ( in_array( $view, $area['views'], true ) ) {
-				$area_label = $area['label'];
-				break;
-			}
-		}
 		echo '<button type="button" class="ah-toc-toggle" aria-expanded="false" aria-controls="ah-toc-body">';
-		echo '<span class="ah-toc-toggle-text">';
-		if ( '' !== $area_label ) {
-			echo '<span class="ah-toc-toggle-area">' . esc_html( $area_label ) . '</span>';
-		}
-		echo '<span class="ah-toc-toggle-current">' . esc_html( self::view_title( $view, $uid ) ) . '</span></span>';
+		echo '<span class="ah-toc-toggle-text">Gewinnspiel Menü</span>';
 		echo '<svg class="ah-toc-chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 		echo '<span class="screen-reader-text"> – Inhaltsverzeichnis öffnen</span></button>';
 		echo '<div class="ah-toc-body" id="ah-toc-body">';
@@ -3374,7 +3439,12 @@ JS;
 					echo '<span class="ah-suggest" style="display:block;position:relative">';
 					echo '<input type="text" name="ah_hwm27_team" id="ah-team-input" value="' . esc_attr( $team ) . '" autocomplete="off" placeholder="z. B. TuS Bünde" />';
 					echo '<div class="ah-suggest-list" hidden></div></span></div>';
+					echo '<div class="ah-row">';
 					echo '<button class="ah-btn' . ( $has_team ? ' secondary' : '' ) . '" type="submit">' . esc_html( $has_team ? 'Mannschaft ändern' : 'Mannschaft speichern' ) . '</button>';
+					if ( $has_team ) {
+						echo '<a class="ah-btn" href="' . esc_url( add_query_arg( 'view', 'einladen', $base ) ) . '">Freunde einladen</a>';
+					}
+					echo '</div>';
 					echo '</form>';
 				}
 			} else {
@@ -3784,7 +3854,12 @@ JS;
 		echo '<span class="ah-suggest" style="display:block;position:relative">';
 		echo '<input type="text" name="ah_hwm27_team" id="ah-team-input" value="' . esc_attr( $my ) . '" autocomplete="off" placeholder="z. B. TuS Bünde" />';
 		echo '<div class="ah-suggest-list" hidden></div></span></div>';
-		echo '<button class="ah-btn" type="submit">' . esc_html( '' !== $my ? 'Mannschaft speichern' : 'Mannschaft eintragen' ) . '</button>';
+		echo '<div class="ah-row">';
+		echo '<button class="ah-btn' . ( '' !== $my ? ' secondary' : '' ) . '" type="submit">' . esc_html( '' !== $my ? 'Mannschaft speichern' : 'Mannschaft eintragen' ) . '</button>';
+		if ( '' !== $my ) {
+			echo '<a class="ah-btn" href="' . esc_url( add_query_arg( 'view', 'einladen', $base ) ) . '">Freunde einladen</a>';
+		}
+		echo '</div>';
 		echo '</form>';
 
 		if ( ! $teams ) {
@@ -4114,12 +4189,12 @@ JS;
 			$final    = self::tip_is_final( $tip );
 			$locked   = self::match_locked( $match ) || $final;
 			$tbd      = self::is_placeholder_team( $match['home'] ?? '' ) || self::is_placeholder_team( $match['away'] ?? '' );
-			echo '<tr><td><div class="ah-tip-match"><strong>' . esc_html( self::match_label( $match ) ) . '</strong>';
-			echo '<div class="ah-match-meta">';
-			echo '<span class="ah-muted">' . esc_html( $ts ? wp_date( 'D d.m.Y H:i', $ts ) : '' ) . '</span>';
+			echo '<tr><td><div class="ah-tip-match"><div class="ah-tip-name"><strong>' . esc_html( self::match_label( $match ) ) . '</strong>';
 			if ( ! empty( $match['double'] ) ) {
 				echo self::double_pill(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			}
+			echo '</div><div class="ah-match-meta">';
+			echo '<span class="ah-muted">' . esc_html( $ts ? wp_date( 'D d.m.Y H:i', $ts ) : '' ) . '</span>';
 			if ( $tbd ) {
 				echo '<span class="ah-pill">Teams noch offen</span>';
 			}
@@ -4133,7 +4208,7 @@ JS;
 			} elseif ( $ts ) {
 				$deadline = $ts - self::TIP_LOCK_BEFORE;
 				printf(
-					'<time class="ah-countdown" datetime="%1$s" data-ah-deadline="%2$s">%3$s</time><span class="ah-deadline-date">%4$s Uhr</span>',
+					'<time class="ah-countdown" datetime="%1$s" data-ah-deadline="%2$s">%3$s</time><span class="ah-deadline-date"><span class="ah-deadline-until">Noch tippbar bis </span>%4$s Uhr</span>',
 					esc_attr( wp_date( 'c', $deadline ) ),
 					esc_attr( (string) $deadline ),
 					esc_html( self::countdown_label( $deadline - time() ) ),
@@ -4398,6 +4473,7 @@ JS;
 		echo '<div class="ah-row" style="margin:12px 0">';
 		echo '<a class="ah-btn button" href="' . esc_url( self::admin_page_url( 'ergebnisse' ) ) . '">Ergebnisse eintragen</a>';
 		echo '<a class="ah-btn secondary" href="' . esc_url( self::admin_page_url( 'spiele' ) ) . '">Spiele bearbeiten</a>';
+		echo '<a class="ah-btn secondary" href="' . esc_url( self::admin_page_url( 'laender' ) ) . '">Länder bearbeiten</a>';
 		echo '<a class="ah-btn secondary" href="' . esc_url( self::admin_page_url( 'bestand' ) ) . '">Trikot-Bestand</a>';
 		echo '<a class="ah-btn secondary" href="' . esc_url( self::admin_page_url( 'teilnehmer' ) ) . '">Teilnehmerliste</a>';
 		echo '</div>';
@@ -5300,6 +5376,19 @@ JS;
 				$msg = 'Die Titelbilder wurden gespeichert.';
 				$tab = 'titelbilder';
 				break;
+			case 'save_nations':
+				$raw   = isset( $_POST['ah_nations'] ) ? wp_unslash( $_POST['ah_nations'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+				$lines = preg_split( '/\R/u', is_string( $raw ) ? $raw : '' );
+				$names = self::clean_nation_list( is_array( $lines ) ? $lines : array() );
+				if ( ! $names ) {
+					delete_option( self::OPT_NATIONS );
+					$msg = 'Länderliste geleert. Die Bonusfragen nutzen wieder die Mannschaften aus den Spielen.';
+				} else {
+					update_option( self::OPT_NATIONS, $names, false );
+					$msg = sprintf( '%d Länder gespeichert.', count( $names ) );
+				}
+				$tab = 'laender';
+				break;
 			case 'save_terms':
 				$raw = isset( $_POST['ah_terms'] ) ? wp_unslash( $_POST['ah_terms'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 				$html = is_string( $raw ) ? trim( wp_kses_post( $raw ) ) : '';
@@ -5584,6 +5673,7 @@ JS;
 			'uebersicht'    => 'Übersicht',
 			'gewinner'      => 'Gewinner',
 			'spiele'        => 'Spiele',
+			'laender'       => 'Länder',
 			'ergebnisse'    => 'Ergebnisse',
 			'bestand'       => 'Trikots &amp; T-Shirts',
 			'teilnehmer'    => 'Teilnehmer',
@@ -5609,6 +5699,9 @@ JS;
 			case 'spiele':
 				self::admin_tab_matches();
 				break;
+			case 'laender':
+				self::admin_tab_nations();
+				break;
 			case 'ergebnisse':
 				self::admin_tab_results();
 				break;
@@ -5631,6 +5724,25 @@ JS;
 				self::admin_tab_overview();
 		}
 		echo '</div>';
+	}
+
+	/**
+	 * Backend „Länder“: Liste für Turniersieger und Halbfinale.
+	 */
+	private static function admin_tab_nations() {
+		$stored = get_option( self::OPT_NATIONS, null );
+		$list   = is_array( $stored ) && $stored ? self::clean_nation_list( $stored ) : self::nations_from_matches();
+		$value  = implode( "\n", $list );
+
+		echo '<form method="post" action="' . esc_url( self::admin_page_url( 'laender' ) ) . '">';
+		wp_nonce_field( self::NONCE, 'ah_nonce' );
+		echo '<input type="hidden" name="ah_hwm27_admin" value="save_nations" />';
+		echo '<div class="ah-admin-panel"><h2>Teilnehmende Länder</h2>';
+		echo '<p class="description">Ein Land pro Zeile. Diese Liste erscheint bei den Bonusfragen (Turniersieger und Halbfinale). Platzhalter wie „Sieger“ oder „TBD“ werden ignoriert. Leer speichern stellt die automatische Liste aus den Spielen wieder her.</p>';
+		echo '<textarea name="ah_nations" rows="18" class="large-text code" maxlength="8000">' . esc_textarea( $value ) . '</textarea>';
+		echo '</div>';
+		echo '<p><button type="submit" class="button button-primary">Länder speichern</button></p>';
+		echo '</form>';
 	}
 
 	/**
@@ -6279,6 +6391,7 @@ JS;
 			false
 		);
 		self::ensure_ko_placeholder_matches();
+		delete_option( self::OPT_NATIONS );
 		update_option( self::OPT_RESULTS, array(), false );
 		update_option( self::OPT_BONUS, array( 'winner' => '', 'semis' => array() ), false );
 		update_option(

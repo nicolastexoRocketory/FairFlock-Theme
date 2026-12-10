@@ -2882,8 +2882,8 @@ body:not(.block-editor-iframe__body) .ff-submenu-slot {
 
 body.ff-shape-rounded .ff-header__icons,
 body.ff-shape-rounded .ff-header__actions {
-	/* Volle Kreise — Hover-Fläche von Suche/Warenkorb wie das Profil-Icon */
-	--ff-icon-radius: 50%;
+	/* Abgerundetes Quadrat — wie Suchleiste (--ff-r-in), kein Vollkreis */
+	--ff-icon-radius: var(--ff-r-in, var(--ff-r-sm));
 }
 
 /*
@@ -3320,7 +3320,7 @@ body.ff-shape-rounded .ff-header__actions {
 }
 
 /*
- * Profil-Icon (Button, wie Suche/Warenkorb): hellgrauer Kreis, feine Border, ganz rechts.
+ * Profil-Icon (Button, wie Suche/Warenkorb): hellgrauer Chip, feine Border, ganz rechts.
  * Kein Woo-customer-account-Block — der war im Frontend oft unsichtbar.
  */
 .ff-header__icons .ff-account,
@@ -3355,7 +3355,7 @@ body.ff-shape-rounded .ff-header__actions {
 	min-height: 40px !important;
 	padding: 0 !important;
 	margin: 0 !important;
-	border-radius: 50% !important;
+	border-radius: var(--ff-icon-radius, var(--ff-r-sm)) !important;
 	border-style: solid !important;
 	border-width: 1px !important;
 	box-shadow: none !important;
@@ -3417,22 +3417,10 @@ body.ff-shape-rounded .ff-header__actions {
 		transform: scale(1.1) translateY(-1px);
 		opacity: 1;
 		filter: none;
-		border-radius: 50% !important;
+		border-radius: var(--ff-icon-radius, var(--ff-r-sm)) !important;
 		background: #e4e7ea !important;
 		background-color: #e4e7ea !important;
 		box-shadow: 0 6px 16px color-mix(in srgb, #0e1114 14%, transparent);
-	}
-
-	/* Formen „Abgerundet“: Hover immer als Kreis */
-	body.ff-shape-rounded .ff-header__icons .ff-search-toggle .wp-block-button__link,
-	body.ff-shape-rounded .ff-header__icons .ff-cart .wp-block-button__link,
-	body.ff-shape-rounded .ff-header__actions .ff-search-toggle .wp-block-button__link,
-	body.ff-shape-rounded .ff-header__actions .ff-cart .wp-block-button__link,
-	body.ff-shape-rounded .ff-header__icons .ff-search-toggle .wp-block-button__link:hover,
-	body.ff-shape-rounded .ff-header__icons .ff-cart .wp-block-button__link:hover,
-	body.ff-shape-rounded .ff-header__actions .ff-search-toggle .wp-block-button__link:hover,
-	body.ff-shape-rounded .ff-header__actions .ff-cart .wp-block-button__link:hover {
-		border-radius: 50% !important;
 	}
 }
 
@@ -3444,7 +3432,7 @@ body.ff-shape-rounded .ff-header__actions {
 	place-items: center;
 	width: 40px !important;
 	height: 40px !important;
-	border-radius: 50% !important;
+	border-radius: var(--ff-icon-radius, var(--ff-r-sm)) !important;
 	border: 1px solid color-mix(in srgb, var(--wp--preset--color--contrast, #0e1114) 16%, transparent) !important;
 	background: #eceff1 !important;
 	overflow: hidden !important;
@@ -18019,7 +18007,7 @@ body.ff-product-hover-zoom .ff-prod-card__hover-img {
 	max-width: 36px !important;
 	height: 36px !important;
 	min-height: 36px !important;
-	border-radius: 50% !important;
+	border-radius: var(--ff-icon-radius, var(--ff-r-sm)) !important;
 	border-width: 1px !important;
 	overflow: hidden !important;
 }
@@ -18106,20 +18094,13 @@ html.is-ff-mega-open .ff-header .ff-nav-burger .wp-block-button__link.wp-element
 		border-radius: var(--ff-icon-radius, var(--ff-r-sm)) !important;
 	}
 
-	body.ff-shape-rounded .ff-header .ff-header__icons .ff-search-toggle.wp-block-button .wp-block-button__link.wp-element-button,
-	body.ff-shape-rounded .ff-header .ff-header__icons .ff-cart.wp-block-button .wp-block-button__link.wp-element-button,
-	body.ff-shape-rounded .ff-header .ff-header__icons .ff-search-toggle.wp-block-button .wp-block-button__link.wp-element-button:hover,
-	body.ff-shape-rounded .ff-header .ff-header__icons .ff-cart.wp-block-button .wp-block-button__link.wp-element-button:hover {
-		border-radius: 50% !important;
-	}
-
 	.ff-header .ff-header__icons .ff-account.wp-block-button .wp-block-button__link.wp-element-button:hover {
 		background: #e4e7ea !important;
 		background-color: #e4e7ea !important;
 		opacity: 1 !important;
 		transform: scale(1.1) translateY(-1px) !important;
 		filter: none !important;
-		border-radius: 50% !important;
+		border-radius: var(--ff-icon-radius, var(--ff-r-sm)) !important;
 	}
 
 	/*

@@ -158,6 +158,34 @@ body.woocommerce-account .woocommerce:has(.woocommerce-MyAccount-navigation),
 	clear: both;
 }
 
+/* Tippspiel-Endpoint: Tippspiel vollbreit oben, Account-Nav darunter */
+body.woocommerce-account.ah-hwm27-endpoint .woocommerce:has(.woocommerce-MyAccount-navigation),
+.ff-account-page.ah-hwm27-endpoint .woocommerce:has(.woocommerce-MyAccount-navigation),
+body.woocommerce-account .woocommerce:has(.woocommerce-MyAccount-navigation):has(.ah-hwm27),
+.ff-account-page .woocommerce:has(.woocommerce-MyAccount-navigation):has(.ah-hwm27) {
+	grid-template-columns: minmax(0, 1fr) !important;
+	grid-template-rows: auto auto;
+}
+body.woocommerce-account.ah-hwm27-endpoint .woocommerce > .woocommerce-MyAccount-content,
+.ff-account-page.ah-hwm27-endpoint .woocommerce > .woocommerce-MyAccount-content,
+body.woocommerce-account .woocommerce:has(.ah-hwm27) > .woocommerce-MyAccount-content,
+.ff-account-page .woocommerce:has(.ah-hwm27) > .woocommerce-MyAccount-content {
+	grid-column: 1 / -1 !important;
+	grid-row: 1 !important;
+	width: 100% !important;
+	max-width: none !important;
+}
+body.woocommerce-account.ah-hwm27-endpoint .woocommerce > .woocommerce-MyAccount-navigation,
+.ff-account-page.ah-hwm27-endpoint .woocommerce > .woocommerce-MyAccount-navigation,
+body.woocommerce-account .woocommerce:has(.ah-hwm27) > .woocommerce-MyAccount-navigation,
+.ff-account-page .woocommerce:has(.ah-hwm27) > .woocommerce-MyAccount-navigation {
+	grid-column: 1 / -1 !important;
+	grid-row: 2 !important;
+	width: 100% !important;
+	max-width: none !important;
+	position: static !important;
+}
+
 /* —— Logged-out login / register —— */
 body.woocommerce-account .woocommerce:not(:has(.woocommerce-MyAccount-navigation)),
 .ff-account-page .woocommerce:not(:has(.woocommerce-MyAccount-navigation)) {

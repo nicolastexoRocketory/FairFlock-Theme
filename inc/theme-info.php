@@ -20,6 +20,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.733',
+			'items'   => array(
+				__( 'Formen „Abgerundet“: Header-Icons (Suche/Konto/Warenkorb) als abgerundetes Quadrat statt Vollkreis — wie die Suchleiste.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.732',
 			'items'   => array(
 				__( 'Gast „Registrieren“: springt zu #ff-account-register auf Mein Konto; Login/Registrieren-Karten klarer gestaltet.', 'fairflock' ),

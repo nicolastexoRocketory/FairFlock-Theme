@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( 'AH_Hwm27_Tippspiel_App', false ) ) {
 
 final class AH_Hwm27_Tippspiel_App {
-	const VERSION         = '0.14.21';
+	const VERSION         = '0.14.26';
 	const ENDPOINT        = 'tippspiel';
 	const OPT_MATCHES     = 'ah_hwm27_matches';
 	const OPT_RESULTS     = 'ah_hwm27_results';
@@ -441,109 +441,428 @@ final class AH_Hwm27_Tippspiel_App {
 	public static function css() {
 		return '
 .ah-hwm27.ah-hwm27-embed{
-	width:min(1180px, 100%);
-	margin-inline:auto;
-}
-body.ah-hwm27-embed-page .ff-header,
-body.ah-hwm27-embed-page .ff-page__title,
-body.ah-hwm27-embed-page .wp-block-post-title{
-	display:none !important;
-}
-body.ah-hwm27-embed-page:not(.home):not(.front-page) .wp-site-blocks > main,
-body.ah-hwm27-embed-page:not(.home):not(.front-page) .wp-site-blocks main.ff-page{
-	padding-top:0 !important;
-}
-body.ah-hwm27-embed-page .ah-hwm27.ah-hwm27-embed{
 	width:100%;
 	max-width:none;
 	margin:0;
+	padding-top:0;
+}
+body.ah-hwm27-embed-page .ff-header,
+body.ah-hwm27-embed-page .ff-page__title,
+body.ah-hwm27-embed-page .wp-block-post-title,
+body.ah-hwm27-embed-page .ff-legal-page__title,
+body.ah-hwm27-embed-page .elementor-page-title,
+body.ah-hwm27-embed-page .elementor-widget-theme-page-title,
+body.ah-hwm27-embed-page main.ff-page > h1,
+body.ah-hwm27-embed-page main.ff-page > h2{
+	display:none !important;
+}
+html body.ah-hwm27-embed-page:not(.home):not(.front-page) .wp-site-blocks main.wp-block-group.ff-page,
+html body.ah-hwm27-embed-page .ff-page,
+html body.ah-hwm27-embed-page .wp-block-group.ff-page{
+	padding-top:96px !important;
+	margin-top:0 !important;
+}
+html body.admin-bar.ah-hwm27-embed-page:not(.home):not(.front-page) .wp-site-blocks main.wp-block-group.ff-page,
+html body.admin-bar.ah-hwm27-embed-page .ff-page,
+html body.admin-bar.ah-hwm27-embed-page .wp-block-group.ff-page{
+	padding-top:128px !important;
+}
+@media (max-width:782px){
+	html body.admin-bar.ah-hwm27-embed-page:not(.home):not(.front-page) .wp-site-blocks main.wp-block-group.ff-page,
+	html body.admin-bar.ah-hwm27-embed-page .ff-page,
+	html body.admin-bar.ah-hwm27-embed-page .wp-block-group.ff-page{
+		padding-top:142px !important;
+	}
+}
+body.ah-hwm27-embed-page .wp-block-post-content,
+body.ah-hwm27-embed-page .entry-content,
+body.ah-hwm27-embed-page .elementor-section,
+body.ah-hwm27-embed-page .elementor-container,
+body.ah-hwm27-embed-page .elementor-widget-wrap,
+body.ah-hwm27-embed-page .elementor-widget-container,
+body.ah-hwm27-embed-page .e-con{
+	margin-top:0 !important;
+	padding-top:0 !important;
 }
 body.ah-hwm27-embed-page .ah-hwm27-layout{
 	display:block !important;
-}
-body.ah-hwm27-embed-page .ah-hwm27 .ah-shell{
 	width:min(1180px, calc(100% - 32px));
 	margin-inline:auto;
 }
-body.ah-hwm27-embed-page .ah-hwm27.ah-js #ah-hwm27-nav,
 body.ah-hwm27-embed-page .ah-embed-bar{
-	position:sticky;
+	position:fixed;
 	top:0;
-	z-index:200;
-	margin:0 0 24px;
-}
-body.admin-bar.ah-hwm27-embed-page .ah-hwm27.ah-js #ah-hwm27-nav,
-body.admin-bar.ah-hwm27-embed-page .ah-embed-bar{
-	top:32px;
-}
-@media (max-width:782px){
-	body.admin-bar.ah-hwm27-embed-page .ah-hwm27.ah-js #ah-hwm27-nav,
-	body.admin-bar.ah-hwm27-embed-page .ah-embed-bar{
-		top:46px;
-	}
-}
-body.ah-hwm27-embed-page .ah-hwm27.ah-js .ah-toc-toggle--bar,
-body.ah-hwm27-embed-page .ah-embed-bar{
-	display:flex !important;
+	left:0;
+	right:0;
+	z-index:500;
+	display:flex;
 	align-items:center;
-	justify-content:space-between;
-	gap:12px;
-	width:100vw;
-	max-width:100vw;
-	min-height:56px;
-	margin:0 0 0 calc(50% - 50vw);
-	padding:0 20px !important;
-	border:0 !important;
-	border-bottom:1px solid var(--ah-line) !important;
-	border-radius:0 !important;
-	background:var(--ff-account-panel, var(--ff-trust-surface, #1c1c1c)) !important;
-	color:#fff !important;
-	font:inherit;
-	font-weight:700;
-	font-size:1.05rem;
-	letter-spacing:normal;
-	text-transform:none;
-	box-shadow:none !important;
-	cursor:pointer;
+	justify-content:center;
+	min-height:64px;
+	margin:0;
+	padding:8px 16px;
+	border:0;
+	border-bottom:1px solid var(--ah-line, rgba(255,255,255,.14));
+	background:var(--ff-account-panel, var(--ff-trust-surface, #1c1c1c));
 	box-sizing:border-box;
 }
-body.ah-hwm27-embed-page .ah-embed-bar{cursor:default}
-body.ah-hwm27-embed-page .ah-hwm27 .ah-burger{
+body.admin-bar.ah-hwm27-embed-page .ah-embed-bar{top:32px}
+@media (max-width:782px){
+	body.admin-bar.ah-hwm27-embed-page .ah-embed-bar{top:46px}
+}
+body.ah-hwm27-embed-page .ah-embed-logo{
+	display:flex;
+	align-items:center;
+	line-height:0;
+	text-decoration:none;
+}
+body.ah-hwm27-embed-page .ah-embed-logo img{
+	display:block;
+	height:45px;
+	width:auto;
+	max-width:160px;
+	object-fit:contain;
+}
+body.ah-hwm27-embed-page .ah-embed-logo-text{
+	color:#fff;
+	font-weight:700;
+	font-size:1.05rem;
+	line-height:1.2;
+}
+body.ah-hwm27-embed-page .ah-embed-shop{
+	display:none;
+	align-items:center;
+	position:absolute;
+	right:16px;
+	top:50%;
+	transform:translateY(-50%);
+	z-index:3;
+	min-height:36px;
+	padding:0 14px;
+	border:1px solid rgba(255,255,255,.35);
+	border-radius:8px;
+	color:#fff !important;
+	font-size:.875rem;
+	font-weight:700;
+	line-height:1;
+	text-decoration:none !important;
+	white-space:nowrap;
+}
+body.ah-hwm27-embed-page .ah-embed-shop:hover,
+body.ah-hwm27-embed-page .ah-embed-shop:focus-visible{
+	background:rgba(255,255,255,.1);
+	color:#fff !important;
+	text-decoration:none !important;
+}
+body.ah-hwm27-embed-page .ah-embed-burger{
+	display:none;
+	position:absolute;
+	right:12px;
+	top:50%;
+	transform:translateY(-50%);
+	width:44px;
+	height:44px;
+	margin:0;
+	padding:0;
+	border:0;
+	border-radius:0;
+	background:transparent;
+	color:#fff;
+	cursor:pointer;
+	place-items:center;
+}
+body.ah-hwm27-embed-page .ah-burger{
 	display:inline-grid;
 	gap:5px;
 	width:22px;
-	flex:none;
 }
-body.ah-hwm27-embed-page .ah-hwm27 .ah-burger i{
+body.ah-hwm27-embed-page .ah-burger i{
 	display:block;
 	height:2px;
 	background:currentColor;
 	border-radius:2px;
 	transition:transform .2s ease, opacity .2s ease;
 }
-body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav.is-open .ah-burger i:nth-child(1){
+body.ah-hwm27-embed-page:has(#ah-hwm27-nav.is-open) .ah-burger i:nth-child(1){
 	transform:translateY(7px) rotate(45deg);
 }
-body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav.is-open .ah-burger i:nth-child(2){
+body.ah-hwm27-embed-page:has(#ah-hwm27-nav.is-open) .ah-burger i:nth-child(2){
 	opacity:0;
 }
-body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav.is-open .ah-burger i:nth-child(3){
+body.ah-hwm27-embed-page:has(#ah-hwm27-nav.is-open) .ah-burger i:nth-child(3){
 	transform:translateY(-7px) rotate(-45deg);
 }
-body.ah-hwm27-embed-page .ah-hwm27.ah-js .ah-toc-body{display:none}
-body.ah-hwm27-embed-page .ah-hwm27.ah-js #ah-hwm27-nav.is-open .ah-toc-body{
-	display:block;
-	width:100vw;
-	max-width:100vw;
-	max-height:calc(100vh - 88px);
-	margin:0 0 0 calc(50% - 50vw);
-	padding:14px 20px 18px;
-	overflow:auto;
+body.ah-hwm27-embed-page .ah-hwm27.ah-js .ah-toc-toggle{display:none !important}
+@media (max-width:960px){
+	body.ah-hwm27-embed-page .ah-embed-burger{display:grid}
+	body.ah-hwm27-embed-page .ah-embed-bar:not(:has(.ah-embed-burger)) .ah-embed-shop{display:inline-flex}
+	body.ah-hwm27-embed-page .ah-hwm27.ah-js #ah-hwm27-nav{
+		display:none;
+		position:fixed;
+		top:64px;
+		left:0;
+		right:0;
+		z-index:490;
+		max-height:calc(100vh - 64px);
+		margin:0;
+		padding:14px 20px 18px;
+		overflow:auto;
+		background:var(--ff-account-panel, var(--ff-trust-surface, #1c1c1c));
+		border-bottom:1px solid var(--ah-line, rgba(255,255,255,.14));
+		box-sizing:border-box;
+	}
+	body.admin-bar.ah-hwm27-embed-page .ah-hwm27.ah-js #ah-hwm27-nav{top:96px}
+	body.ah-hwm27-embed-page .ah-hwm27.ah-js #ah-hwm27-nav.is-open{display:block}
+	body.ah-hwm27-embed-page .ah-hwm27.ah-js #ah-hwm27-nav .ah-toc-body{display:block}
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc a,
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc-parent{
+		transition:color .2s ease;
+	}
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc a:hover,
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc a:focus-visible,
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc a.is-active,
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc a.is-active:hover,
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc-parent:hover,
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc-parent:focus-visible{
+		background:color-mix(in srgb, #fff 8%, transparent) !important;
+		box-shadow:none !important;
+		color:#fff !important;
+		text-decoration:none !important;
+		border-radius:8px;
+	}
+}
+@media (max-width:782px){
+	body.admin-bar.ah-hwm27-embed-page .ah-hwm27.ah-js #ah-hwm27-nav{top:110px}
+}
+body.ah-hwm27-embed-page .ah-toc-parent{
+	display:flex;
+	align-items:center;
+	width:100%;
+	margin:0 0 8px;
+	padding:0;
 	border:0;
-	border-bottom:1px solid var(--ah-line);
-	border-radius:0;
-	background:var(--ff-account-panel, var(--ff-trust-surface, #1c1c1c));
-	box-sizing:border-box;
+	background:transparent;
+	color:var(--ah-muted, rgba(255,255,255,.68));
+	font:inherit;
+	font-size:.75rem;
+	font-weight:700;
+	letter-spacing:.04em;
+	line-height:1.3;
+	text-align:left;
+	text-transform:uppercase;
+	cursor:pointer;
+}
+@media (min-width:961px){
+	body.ah-hwm27-embed-page .ah-embed-bar{overflow:visible}
+	body.ah-hwm27-embed-page .ah-embed-logo{
+		position:relative;
+		z-index:2;
+	}
+	body.ah-hwm27-embed-page #ah-hwm27-nav{
+		position:absolute;
+		top:0;
+		bottom:0;
+		left:0;
+		z-index:1;
+		display:flex;
+		width:calc(50% - 96px);
+		margin:0;
+		background:transparent !important;
+	}
+	body.ah-hwm27-embed-page .ah-embed-shop{display:inline-flex}
+	body.ah-hwm27-embed-page .ah-toc-shop{display:none !important}
+	body.ah-hwm27-embed-page .ah-toc-body{
+		display:flex !important;
+		align-items:stretch;
+		width:100%;
+		height:100%;
+		padding:0 12px;
+	}
+	body.ah-hwm27-embed-page .ah-toc-group,
+	body.ah-hwm27-embed-page .ah-toc{
+		display:contents;
+	}
+	body.ah-hwm27-embed-page .ah-toc-title{display:none}
+	body.ah-hwm27-embed-page .ah-toc > li{
+		position:relative;
+		display:flex;
+		align-items:stretch;
+	}
+	body.ah-hwm27-embed-page .ah-toc > li:has(.ah-toc-sub)::after{
+		content:"";
+		position:absolute;
+		left:0;
+		right:0;
+		top:100%;
+		height:10px;
+	}
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc > li > a,
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc-parent{
+		position:relative;
+		display:inline-flex !important;
+		align-items:stretch;
+		align-self:stretch;
+		gap:7px;
+		width:auto;
+		height:100%;
+		margin:0;
+		padding:0 16px !important;
+		border:0 !important;
+		border-radius:0;
+		background:transparent !important;
+		box-shadow:none !important;
+		color:rgba(255,255,255,.62) !important;
+		font-size:.9375rem;
+		font-weight:600;
+		letter-spacing:normal;
+		line-height:1;
+		text-decoration:none !important;
+		text-transform:none;
+		white-space:nowrap;
+		cursor:pointer;
+		transition:color .18s ease;
+	}
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc > li > a > .ah-icon{display:none}
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc > li > a > span,
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc-parent > span{
+		position:relative;
+		display:inline-flex;
+		align-items:center;
+		height:auto;
+		align-self:stretch;
+	}
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc > li > a > span::after,
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc-parent > span::after{
+		content:"";
+		position:absolute;
+		left:0;
+		right:0;
+		bottom:0;
+		height:2px;
+		border-radius:2px 2px 0 0;
+		background:#fff;
+		transform:scaleX(0);
+		transform-origin:center;
+		transition:transform .2s ease;
+		pointer-events:none;
+	}
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc > li > a:hover,
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc > li > a:focus-visible,
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc > li > a.is-active,
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc > li > a.is-active:hover,
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc > li:hover > a,
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc > li:focus-within > a,
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc-parent:hover,
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc-parent:focus-visible,
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc > li:hover > .ah-toc-parent,
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc > li:focus-within > .ah-toc-parent{
+		background:transparent !important;
+		box-shadow:none !important;
+		color:#fff !important;
+		text-decoration:none !important;
+	}
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc > li > a:focus-visible,
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc-parent:focus-visible{
+		outline:2px solid rgba(255,255,255,.7);
+		outline-offset:-6px;
+	}
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc > li > a.is-active > span::after,
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc > li:hover > a > span::after,
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc > li:focus-within > a > span::after,
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc-parent:hover > span::after,
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc-parent:focus-visible > span::after,
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc > li:hover > .ah-toc-parent > span::after,
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc > li:focus-within > .ah-toc-parent > span::after{
+		transform:scaleX(1);
+	}
+	body.ah-hwm27-embed-page .ah-toc > li:has(.ah-toc-sub) > a::after,
+	body.ah-hwm27-embed-page .ah-toc-parent::after{
+		content:"";
+		align-self:center;
+		flex:none;
+		width:6px;
+		height:6px;
+		margin:0 0 1px 1px;
+		border:0;
+		border-right:1.5px solid currentColor;
+		border-bottom:1.5px solid currentColor;
+		transform:translateY(-1px) rotate(45deg);
+		opacity:.75;
+		transition:transform .2s ease, opacity .2s ease;
+	}
+	body.ah-hwm27-embed-page .ah-toc > li:hover > a::after,
+	body.ah-hwm27-embed-page .ah-toc > li:focus-within > a::after,
+	body.ah-hwm27-embed-page .ah-toc > li:hover > .ah-toc-parent::after,
+	body.ah-hwm27-embed-page .ah-toc > li:focus-within > .ah-toc-parent::after{
+		transform:translateY(2px) rotate(225deg);
+		opacity:1;
+	}
+	body.ah-hwm27-embed-page .ah-toc-sub{
+		display:grid;
+		gap:2px;
+		position:absolute;
+		top:calc(100% + 10px);
+		left:8px;
+		min-width:248px;
+		margin:0;
+		padding:8px;
+		border:1px solid rgba(255,255,255,.12);
+		border-radius:12px;
+		background:#141414;
+		box-shadow:0 18px 44px rgba(0,0,0,.45);
+		z-index:6;
+		opacity:0;
+		visibility:hidden;
+		transform:translateY(4px);
+		pointer-events:none;
+		transition:opacity .16s ease, transform .16s ease, visibility .16s ease;
+	}
+	body.ah-hwm27-embed-page .ah-toc > li:hover > .ah-toc-sub,
+	body.ah-hwm27-embed-page .ah-toc > li:focus-within > .ah-toc-sub{
+		opacity:1;
+		visibility:visible;
+		transform:translateY(0);
+		pointer-events:auto;
+	}
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc-sub a{
+		display:flex !important;
+		align-items:center;
+		gap:10px;
+		min-height:40px;
+		margin:0;
+		padding:8px 12px !important;
+		border-radius:8px;
+		background:transparent !important;
+		color:rgba(255,255,255,.78) !important;
+		font-size:.9375rem;
+		font-weight:500;
+		line-height:1.3;
+		white-space:nowrap;
+		text-decoration:none !important;
+		transition:background .15s ease, color .15s ease;
+	}
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc-sub a .ah-icon{
+		width:16px;
+		height:16px;
+		opacity:.7;
+	}
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc-sub a:hover,
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc-sub a:focus-visible{
+		background:rgba(255,255,255,.08) !important;
+		box-shadow:none !important;
+		color:#fff !important;
+		text-decoration:none !important;
+	}
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc-sub a.is-active,
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc-sub a.is-active:hover{
+		background:rgba(255,255,255,.12) !important;
+		box-shadow:none !important;
+		color:#fff !important;
+		font-weight:600;
+		text-decoration:none !important;
+	}
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc-sub a.is-active .ah-icon,
+	body.ah-hwm27-embed-page .ah-hwm27 #ah-hwm27-nav .ah-toc-sub a:hover .ah-icon{opacity:1}
 }
 .ah-hwm27{
 	/* Neutrale UI – keine Theme-/Brand-Farben. Nur Statusmeldungen sind farbig. */
@@ -2285,14 +2604,18 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27 h2.ah-hero-tit
     nav.classList.toggle('is-open', open);
     var btn=qs('.ah-toc-toggle', nav);
     if(btn) btn.setAttribute('aria-expanded', open?'true':'false');
+    var burger=qs('.ah-embed-burger');
+    if(burger) burger.setAttribute('aria-expanded', open?'true':'false');
   }
   function bindTocDropdown(){
     qsa('.ah-hwm27').forEach(function(r){ r.classList.add('ah-js'); });
     document.addEventListener('click', function(e){
       var nav=qs('#ah-hwm27-nav');
       if(nav){
+        var burger=e.target.closest&&e.target.closest('.ah-embed-burger');
         var btn=e.target.closest&&e.target.closest('.ah-toc-toggle');
-        if(btn&&nav.contains(btn)){ setTocOpen(nav, !nav.classList.contains('is-open')); }
+        if(burger){ setTocOpen(nav, !nav.classList.contains('is-open')); }
+        else if(btn&&nav.contains(btn)){ setTocOpen(nav, !nav.classList.contains('is-open')); }
         else if(!nav.contains(e.target) || (e.target.closest&&e.target.closest('a'))) setTocOpen(nav, false);
       }
       qsa('[data-ah-share].is-open').forEach(function(share){
@@ -2304,7 +2627,7 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27 h2.ah-hero-tit
       var nav=qs('#ah-hwm27-nav');
       if(nav&&nav.classList.contains('is-open')){
         setTocOpen(nav, false);
-        var tbtn=qs('.ah-toc-toggle', nav); if(tbtn) tbtn.focus();
+        var tbtn=qs('.ah-embed-burger')||qs('.ah-toc-toggle', nav); if(tbtn) tbtn.focus();
       }
       qsa('[data-ah-share].is-open').forEach(function(share){
         setShareOpen(share, false);
@@ -3076,7 +3399,7 @@ JS;
 		if ( ! is_user_logged_in() ) {
 			$here  = self::clean_own_url( get_permalink() );
 			$login = add_query_arg( 'ah_tippspiel_return', $here, wc_get_page_permalink( 'myaccount' ) );
-			return '<div class="ah-hwm27 ah-hwm27-embed"><div class="ah-embed-bar"><span>Tippspiel</span></div><div class="ah-card"><h2>HEIM WM 27 Tippspiel</h2>'
+			return '<div class="ah-hwm27 ah-hwm27-embed">' . self::embed_bar_html( false ) . '<div class="ah-card"><h2>HEIM WM 27 Tippspiel</h2>'
 				. '<p class="ah-muted">Melde dich mit deinem Shop-Konto an, um mitzutippen. Danach geht es auf dieser Seite weiter.</p>'
 				. '<p><a class="ah-btn" href="' . esc_url( $login ) . '">Anmelden oder Konto erstellen</a></p></div></div>';
 		}
@@ -3142,14 +3465,26 @@ JS;
 		$uid  = get_current_user_id();
 		$view = self::normalize_view( $view, $uid );
 
-		$embed = '' !== self::$base_override ? ' ah-hwm27-embed' : '';
-		echo '<div class="ah-hwm27' . $embed . '" data-ah-ajax="1" data-ah-base="' . esc_url( $base ) . '">';
+		$is_embed = '' !== self::$base_override;
+		echo '<div class="ah-hwm27' . ( $is_embed ? ' ah-hwm27-embed' : '' ) . '" data-ah-ajax="1" data-ah-base="' . esc_url( $base ) . '">';
+		if ( $is_embed ) {
+			echo '<div class="ah-embed-bar">';
+			echo self::embed_logo_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo '<aside id="ah-hwm27-nav" aria-label="' . esc_attr__( 'Tippspiel Navigation', 'ah-hwm27' ) . '">';
+			self::render_side_nav( $uid, $base, $view );
+			echo '</aside>';
+			echo self::embed_shop_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo self::embed_burger_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo '</div>';
+		}
 		self::render_notices( $uid );
 
 		echo '<div class="ah-hwm27-layout">';
-		echo '<aside id="ah-hwm27-nav" aria-label="' . esc_attr__( 'Tippspiel Navigation', 'ah-hwm27' ) . '">';
-		self::render_side_nav( $uid, $base, $view );
-		echo '</aside>';
+		if ( ! $is_embed ) {
+			echo '<aside id="ah-hwm27-nav" aria-label="' . esc_attr__( 'Tippspiel Navigation', 'ah-hwm27' ) . '">';
+			self::render_side_nav( $uid, $base, $view );
+			echo '</aside>';
+		}
 
 		echo '<div class="ah-shell' . ( 'start' === $view ? ' is-bare' : '' ) . '" data-ah-shell>';
 		echo '<div id="ah-hwm27-panel">';
@@ -3537,6 +3872,70 @@ JS;
 	}
 
 	/**
+	 * Feste Leiste der Shortcode-Seite: Logo mittig, Burger nur im Markup für schmale Fenster.
+	 *
+	 * @param bool $with_burger Burger-Button ausgeben.
+	 * @return string
+	 */
+	private static function embed_logo_html() {
+		$logo_id = (int) get_option( 'site_logo' );
+		if ( $logo_id <= 0 ) {
+			$logo_id = (int) get_theme_mod( 'custom_logo' );
+		}
+		$logo = '';
+		if ( $logo_id > 0 ) {
+			$logo = wp_get_attachment_image(
+				$logo_id,
+				'medium',
+				false,
+				array(
+					'class' => 'ah-embed-logo-img',
+					'alt'   => get_bloginfo( 'name' ),
+				)
+			);
+		}
+		if ( '' === $logo ) {
+			$logo = '<span class="ah-embed-logo-text">' . esc_html( get_bloginfo( 'name' ) ) . '</span>';
+		}
+		return '<a class="ah-embed-logo" href="' . esc_url( home_url( '/' ) ) . '">' . $logo . '</a>';
+	}
+
+	private static function embed_burger_html() {
+		return '<button type="button" class="ah-embed-burger" aria-expanded="false" aria-controls="ah-hwm27-nav">'
+			. '<span class="ah-burger" aria-hidden="true"><i></i><i></i><i></i></span>'
+			. '<span class="screen-reader-text">Menü</span></button>';
+	}
+
+	private static function embed_shop_url() {
+		$shop = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : '';
+		if ( ! is_string( $shop ) || '' === $shop ) {
+			$shop = home_url( '/' );
+		}
+		return $shop;
+	}
+
+	private static function embed_shop_html() {
+		return '<a class="ah-embed-shop" href="' . esc_url( self::embed_shop_url() ) . '">Zurück zum Shop</a>';
+	}
+
+	/**
+	 * Feste Leiste der Shortcode-Seite: Logo mittig, Burger nur im Markup für schmale Fenster.
+	 *
+	 * @param bool $with_burger Burger-Button ausgeben.
+	 * @return string
+	 */
+	private static function embed_bar_html( $with_burger ) {
+		$html  = '<div class="ah-embed-bar">';
+		$html .= self::embed_logo_html();
+		$html .= self::embed_shop_html();
+		if ( $with_burger ) {
+			$html .= self::embed_burger_html();
+		}
+		$html .= '</div>';
+		return $html;
+	}
+
+	/**
 	 * Linke Inhaltsverzeichnis-Navigation.
 	 *
 	 * @param int    $uid  User ID.
@@ -3565,14 +3964,9 @@ JS;
 			),
 		);
 
-		$embed_nav = '' !== self::$base_override;
-		echo '<button type="button" class="ah-toc-toggle' . ( $embed_nav ? ' ah-toc-toggle--bar' : '' ) . '" aria-expanded="false" aria-controls="ah-toc-body">';
-		echo '<span class="ah-toc-toggle-text">' . ( $embed_nav ? 'Tippspiel' : 'Gewinnspiel Menü' ) . '</span>';
-		if ( $embed_nav ) {
-			echo '<span class="ah-burger" aria-hidden="true"><i></i><i></i><i></i></span>';
-		} else {
-			echo '<svg class="ah-toc-chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-		}
+		echo '<button type="button" class="ah-toc-toggle" aria-expanded="false" aria-controls="ah-toc-body">';
+		echo '<span class="ah-toc-toggle-text">Gewinnspiel Menü</span>';
+		echo '<svg class="ah-toc-chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 		echo '<span class="screen-reader-text"> – Inhaltsverzeichnis öffnen</span></button>';
 		echo '<div class="ah-toc-body" id="ah-toc-body">';
 
@@ -3599,9 +3993,16 @@ JS;
 		}
 		echo '</ul></div>';
 
+		$embed_nav = '' !== self::$base_override;
 		echo '<div class="ah-toc-group">';
-		echo '<p class="ah-toc-title">Mehr</p>';
-		echo '<ul class="ah-toc">';
+		if ( $embed_nav ) {
+			echo '<ul class="ah-toc"><li>';
+			echo '<button type="button" class="ah-toc-parent"><span>Mehr</span></button>';
+			echo '<ul class="ah-toc-sub">';
+		} else {
+			echo '<p class="ah-toc-title">Mehr</p>';
+			echo '<ul class="ah-toc">';
+		}
 		echo '<li>';
 		self::toc_anchor( $base, 'anmeldung', self::is_joined( $uid ) ? 'Meine Daten' : 'Mitmachen', $view, 'user' );
 		echo '</li><li>';
@@ -3612,7 +4013,14 @@ JS;
 			self::toc_anchor( $base, 'admin', 'Verwaltung', $view, 'sliders' );
 			echo '</li>';
 		}
-		echo '</ul></div>';
+		if ( $embed_nav ) {
+			echo '</ul></li></ul></div>';
+			echo '<div class="ah-toc-group ah-toc-shop"><ul class="ah-toc"><li>';
+			echo '<a href="' . esc_url( self::embed_shop_url() ) . '">Zurück zum Shop</a>';
+			echo '</li></ul></div>';
+		} else {
+			echo '</ul></div>';
+		}
 		echo '</div>';
 	}
 

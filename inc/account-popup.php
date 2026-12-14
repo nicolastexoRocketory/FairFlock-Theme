@@ -226,26 +226,27 @@ function fairflock_validate_registration_password( $errors, $username, $password
 add_filter( 'woocommerce_process_registration_errors', 'fairflock_validate_registration_password', 10, 4 );
 
 /**
- * Name from the “Konto erstellen” form, or empty when this is not that form.
+ * One name part from “Konto erstellen”, or empty when this is not that form.
  *
- * @since 0.9.743
+ * @since 0.9.744
  *
+ * @param string $key Posted field name.
  * @return string
  */
-function fairflock_posted_account_name() {
+function fairflock_posted_account_name_part( $key ) {
 	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Woo already checked the register nonce.
-	if ( empty( $_POST['register'] ) || ! isset( $_POST['account_name'] ) || ! is_string( $_POST['account_name'] ) ) {
+	if ( empty( $_POST['register'] ) || ! isset( $_POST[ $key ] ) || ! is_string( $_POST[ $key ] ) ) {
 		return '';
 	}
-	$name = sanitize_text_field( wp_unslash( $_POST['account_name'] ) );
+	$name = sanitize_text_field( wp_unslash( $_POST[ $key ] ) );
 	$name = trim( (string) preg_replace( '/\s+/u', ' ', $name ) );
 	return is_string( $name ) ? $name : '';
 }
 
 /**
- * “Konto erstellen” requires a real name. Checkout account creation is unchanged.
+ * “Konto erstellen” requires Vorname and Nachname. Checkout stays unchanged.
  *
- * @since 0.9.743
+ * @since 0.9.744
  *
  * @param WP_Error $errors   Registration errors.
  * @param string   $username Username.
@@ -262,36 +263,51 @@ function fairflock_validate_registration_name( $errors, $username, $password, $e
 	if ( empty( $_POST['register'] ) ) {
 		return $errors;
 	}
-	$name   = fairflock_posted_account_name();
-	$length = function_exists( 'mb_strlen' ) ? mb_strlen( $name ) : strlen( $name );
-	if ( '' === $name ) {
-		$errors->add( 'registration-error-missing-name', __( 'Bitte gib deinen Namen an.', 'fairflock' ) );
-	} elseif ( $length < 2 || ! preg_match( '/\p{L}/u', $name ) ) {
-		$errors->add( 'registration-error-invalid-name', __( 'Bitte gib deinen Namen an.', 'fairflock' ) );
-	} elseif ( $length > 80 ) {
-		$errors->add( 'registration-error-long-name', __( 'Der Name darf höchstens 80 Zeichen haben.', 'fairflock' ) );
+	$parts = array(
+		'account_first_name' => array(
+			'value'   => fairflock_posted_account_name_part( 'account_first_name' ),
+			'missing' => __( 'Bitte gib deinen Vornamen an.', 'fairflock' ),
+			'invalid' => __( 'Bitte gib deinen Vornamen an.', 'fairflock' ),
+			'long'    => __( 'Der Vorname darf höchstens 40 Zeichen haben.', 'fairflock' ),
+		),
+		'account_last_name'  => array(
+			'value'   => fairflock_posted_account_name_part( 'account_last_name' ),
+			'missing' => __( 'Bitte gib deinen Nachnamen an.', 'fairflock' ),
+			'invalid' => __( 'Bitte gib deinen Nachnamen an.', 'fairflock' ),
+			'long'    => __( 'Der Nachname darf höchstens 40 Zeichen haben.', 'fairflock' ),
+		),
+	);
+	foreach ( $parts as $code => $part ) {
+		$length = function_exists( 'mb_strlen' ) ? mb_strlen( $part['value'] ) : strlen( $part['value'] );
+		if ( '' === $part['value'] ) {
+			$errors->add( 'registration-error-missing-' . $code, $part['missing'] );
+		} elseif ( $length < 2 || ! preg_match( '/\p{L}/u', $part['value'] ) ) {
+			$errors->add( 'registration-error-invalid-' . $code, $part['invalid'] );
+		} elseif ( $length > 40 ) {
+			$errors->add( 'registration-error-long-' . $code, $part['long'] );
+		}
 	}
 	return $errors;
 }
 add_filter( 'woocommerce_process_registration_errors', 'fairflock_validate_registration_name', 10, 4 );
 
 /**
- * Store the name on the new customer: display name, first name, last name.
+ * Store Vorname and Nachname on the new customer.
  *
- * @since 0.9.743
+ * @since 0.9.744
  *
  * @param array<string,mixed> $data Customer data for wp_insert_user.
  * @return array<string,mixed>
  */
 function fairflock_registration_customer_name( $data ) {
-	$name = fairflock_posted_account_name();
-	if ( '' === $name || ! is_array( $data ) ) {
+	$first = fairflock_posted_account_name_part( 'account_first_name' );
+	$last  = fairflock_posted_account_name_part( 'account_last_name' );
+	if ( '' === $first || '' === $last || ! is_array( $data ) ) {
 		return $data;
 	}
-	$parts              = preg_split( '/\s+/u', $name, 2 );
-	$data['first_name'] = is_array( $parts ) && isset( $parts[0] ) ? $parts[0] : $name;
-	$data['last_name']  = is_array( $parts ) && isset( $parts[1] ) ? $parts[1] : '';
-	$data['display_name'] = $name;
+	$data['first_name']    = $first;
+	$data['last_name']     = $last;
+	$data['display_name']  = trim( $first . ' ' . $last );
 	return $data;
 }
 add_filter( 'woocommerce_new_customer_data', 'fairflock_registration_customer_name' );

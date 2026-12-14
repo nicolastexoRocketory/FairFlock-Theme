@@ -130,10 +130,30 @@ do_action( 'woocommerce_before_customer_login_form' );
 
 					<?php endif; ?>
 
-					<p class="woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide">
-						<label for="reg_account_name"><?php esc_html_e( 'Name', 'fairflock' ); ?>&nbsp;<span class="required" aria-hidden="true">*</span><span class="screen-reader-text"><?php esc_html_e( 'Required', 'woocommerce' ); ?></span></label>
-						<input type="text" class="woocommerce-Input woocommerce-Input--text input-text" name="account_name" id="reg_account_name" autocomplete="name" maxlength="80" value="<?php echo ( ! empty( $_POST['account_name'] ) && isset( $_POST['register'] ) && is_string( $_POST['account_name'] ) ) ? esc_attr( sanitize_text_field( wp_unslash( $_POST['account_name'] ) ) ) : ''; ?>" required aria-required="true" />
-					</p>
+					<?php
+					$ff_reg_first = '';
+					$ff_reg_last  = '';
+					// phpcs:disable WordPress.Security.NonceVerification.Missing -- repopulate after a failed register post.
+					if ( isset( $_POST['register'] ) ) {
+						if ( isset( $_POST['account_first_name'] ) && is_string( $_POST['account_first_name'] ) ) {
+							$ff_reg_first = sanitize_text_field( wp_unslash( $_POST['account_first_name'] ) );
+						}
+						if ( isset( $_POST['account_last_name'] ) && is_string( $_POST['account_last_name'] ) ) {
+							$ff_reg_last = sanitize_text_field( wp_unslash( $_POST['account_last_name'] ) );
+						}
+					}
+					// phpcs:enable WordPress.Security.NonceVerification.Missing
+					?>
+					<div class="ff-auth__names">
+						<p class="woocommerce-form-row form-row">
+							<label for="reg_account_first_name"><?php esc_html_e( 'Vorname', 'fairflock' ); ?>&nbsp;<span class="required" aria-hidden="true">*</span><span class="screen-reader-text"><?php esc_html_e( 'Required', 'woocommerce' ); ?></span></label>
+							<input type="text" class="woocommerce-Input woocommerce-Input--text input-text" name="account_first_name" id="reg_account_first_name" autocomplete="given-name" maxlength="40" value="<?php echo esc_attr( $ff_reg_first ); ?>" required aria-required="true" />
+						</p>
+						<p class="woocommerce-form-row form-row">
+							<label for="reg_account_last_name"><?php esc_html_e( 'Nachname', 'fairflock' ); ?>&nbsp;<span class="required" aria-hidden="true">*</span><span class="screen-reader-text"><?php esc_html_e( 'Required', 'woocommerce' ); ?></span></label>
+							<input type="text" class="woocommerce-Input woocommerce-Input--text input-text" name="account_last_name" id="reg_account_last_name" autocomplete="family-name" maxlength="40" value="<?php echo esc_attr( $ff_reg_last ); ?>" required aria-required="true" />
+						</p>
+					</div>
 
 					<p class="woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide">
 						<label for="reg_email"><?php esc_html_e( 'Email address', 'woocommerce' ); ?>&nbsp;<span class="required" aria-hidden="true">*</span><span class="screen-reader-text"><?php esc_html_e( 'Required', 'woocommerce' ); ?></span></label>

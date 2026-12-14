@@ -20,6 +20,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.744',
+			'items'   => array(
+				__( 'Konto erstellen: Vorname und Nachname stehen nebeneinander und sind beide Pflicht.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.743',
 			'items'   => array(
 				__( 'Konto erstellen: Der Name ist Pflicht und wird direkt am Konto gespeichert.', 'fairflock' ),

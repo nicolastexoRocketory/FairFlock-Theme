@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( 'AH_Hwm27_Tippspiel_App', false ) ) {
 
 final class AH_Hwm27_Tippspiel_App {
-	const VERSION         = '0.15.5';
+	const VERSION         = '0.15.6';
 	const ENDPOINT        = 'tippspiel';
 	const OPT_MATCHES     = 'ah_hwm27_matches';
 	const OPT_RESULTS     = 'ah_hwm27_results';
@@ -4720,11 +4720,6 @@ JS;
 		echo '</form>';
 		}
 
-		if ( ! $teams ) {
-			self::echo_banner( 'info', 'Noch keine weiteren Mannschaften mit Mitspielern.' );
-			echo '</div>';
-			return;
-		}
 		$rows = array();
 		foreach ( $teams as $team ) {
 			$n = self::team_count( $team );
@@ -4742,25 +4737,90 @@ JS;
 				return ( $b['n'] <=> $a['n'] ) ?: strcasecmp( $a['team'], $b['team'] );
 			}
 		);
-		if ( ! $rows ) {
-			self::echo_banner( 'info', 'Noch keine Mannschaft mit Mitspielern.' );
+		if ( $rows ) {
+			echo '<h3 class="ah-subhead">Andere Mannschaften</h3>';
+			echo '<div class="ah-chips">';
+			foreach ( $rows as $row ) {
+				$team = $row['team'];
+				$n    = $row['n'];
+				$mine = '' !== $my_lc && strtolower( $team ) === $my_lc;
+				echo '<span class="ah-chip"' . ( $mine ? ' style="border-color:color-mix(in srgb,currentColor 40%,transparent);background:color-mix(in srgb,currentColor 10%,transparent);color:inherit;font-weight:700"' : '' ) . '>';
+				echo '<strong>' . esc_html( $team ) . '</strong> · ' . esc_html( self::people_label( $n ) );
+				if ( $mine ) {
+					echo ' · Du';
+				}
+				echo '</span>';
+			}
 			echo '</div>';
+		}
+
+		self::render_joined_people( $uid );
+		echo '</div>';
+	}
+
+	/**
+	 * Bestätigte Mitspieler, Spielername und Mannschaft. Keine E-Mail, kein voller Name.
+	 *
+	 * @param int $uid Current user.
+	 */
+	private static function render_joined_people( $uid ) {
+		$rows = array();
+		foreach ( self::joined_users_sorted() as $id ) {
+			$profile = self::get_profile( $id );
+			$nick    = trim( (string) ( $profile['nickname'] ?? '' ) );
+			if ( '' === $nick ) {
+				$nick = trim( (string) ( $profile['name'] ?? '' ) );
+			}
+			if ( '' === $nick ) {
+				$nick = 'Mitspieler';
+			}
+			$team   = self::normalize_team( $profile['team'] ?? '' );
+			$rows[] = array(
+				'name' => $nick,
+				'team' => $team,
+				'you'  => (int) $id === (int) $uid,
+				'lead' => '' !== $team && self::team_lead_id( $team ) === (int) $id,
+			);
+		}
+		usort(
+			$rows,
+			static function ( $a, $b ) {
+				$team = strcasecmp( (string) $a['team'], (string) $b['team'] );
+				if ( 0 !== $team ) {
+					if ( '' === $a['team'] ) {
+						return 1;
+					}
+					if ( '' === $b['team'] ) {
+						return -1;
+					}
+					return $team;
+				}
+				return strcasecmp( (string) $a['name'], (string) $b['name'] );
+			}
+		);
+
+		echo '<h3 class="ah-subhead">Wer schon dabei ist</h3>';
+		if ( ! $rows ) {
+			echo '<p class="ah-muted">Noch niemand nimmt teil.</p>';
 			return;
 		}
-		echo '<h3 class="ah-subhead">Andere Mannschaften</h3>';
-		echo '<div class="ah-chips">';
+		echo '<table><thead><tr><th>Spielername</th><th>Mannschaft</th></tr></thead><tbody>';
 		foreach ( $rows as $row ) {
-			$team  = $row['team'];
-			$n     = $row['n'];
-			$mine  = '' !== $my_lc && strtolower( $team ) === $my_lc;
-			echo '<span class="ah-chip"' . ( $mine ? ' style="border-color:color-mix(in srgb,currentColor 40%,transparent);background:color-mix(in srgb,currentColor 10%,transparent);color:inherit;font-weight:700"' : '' ) . '>';
-			echo '<strong>' . esc_html( $team ) . '</strong> · ' . esc_html( self::people_label( $n ) );
-			if ( $mine ) {
-				echo ' · Du';
+			$marks = array();
+			if ( $row['lead'] ) {
+				$marks[] = 'Teamlead';
 			}
-			echo '</span>';
+			if ( $row['you'] ) {
+				$marks[] = 'Du';
+			}
+			$label = $row['name'];
+			if ( $marks ) {
+				$label .= ' · ' . implode( ' · ', $marks );
+			}
+			$team_label = '' !== $row['team'] ? $row['team'] : 'ohne Mannschaft';
+			echo '<tr><td>' . esc_html( $label ) . '</td><td>' . esc_html( $team_label ) . '</td></tr>';
 		}
-		echo '</div></div>';
+		echo '</tbody></table>';
 	}
 
 	/**

@@ -1853,6 +1853,17 @@ body.woocommerce-account .ff-auth form .form-row {
 	margin: 0 !important;
 }
 
+body.woocommerce-account .ff-auth .ff-auth__names {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: 12px;
+}
+
+body.woocommerce-account .ff-auth .ff-auth__names .form-row {
+	width: auto !important;
+	min-width: 0;
+}
+
 body.woocommerce-account .ff-auth form label {
 	margin-bottom: 6px;
 	color: var(--ff-auth-ink);

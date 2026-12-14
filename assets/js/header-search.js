@@ -150,6 +150,18 @@
      */
     var searchUi = layer && layer.querySelector(".ff-search-layer-ui");
 
+    if (searchUi && !searchUi.dataset.ffResultClose) {
+      searchUi.dataset.ffResultClose = "1";
+      searchUi.addEventListener("click", function (e) {
+        if (e.target.closest(".ff-delivery-info__btn, .ff-search-close, [data-ff-search-close]")) {
+          return;
+        }
+        var link = e.target.closest("a[href]");
+        if (!link || !searchUi.contains(link)) return;
+        closeSearch();
+      });
+    }
+
     function placeSearchUi() {
       if (!layer || !searchUi) return;
       var header = document.querySelector(".ff-header");

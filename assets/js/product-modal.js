@@ -221,6 +221,9 @@
 				a.closest(".ff-cart-layer") ||
 				a.closest(".ff-cart-drawer") ||
 				a.closest(".ff-search-layer") ||
+				a.closest(".ff-search-layer-ui") ||
+				a.closest(".ff-search-shell") ||
+				a.classList.contains("ff-search-hit") ||
 				a.classList.contains("ff-cart-line__title") ||
 				a.classList.contains("ff-cart-line__thumb") ||
 				a.hasAttribute("data-ff-cart-product")

@@ -226,6 +226,77 @@ function fairflock_validate_registration_password( $errors, $username, $password
 add_filter( 'woocommerce_process_registration_errors', 'fairflock_validate_registration_password', 10, 4 );
 
 /**
+ * Name from the “Konto erstellen” form, or empty when this is not that form.
+ *
+ * @since 0.9.743
+ *
+ * @return string
+ */
+function fairflock_posted_account_name() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Woo already checked the register nonce.
+	if ( empty( $_POST['register'] ) || ! isset( $_POST['account_name'] ) || ! is_string( $_POST['account_name'] ) ) {
+		return '';
+	}
+	$name = sanitize_text_field( wp_unslash( $_POST['account_name'] ) );
+	$name = trim( (string) preg_replace( '/\s+/u', ' ', $name ) );
+	return is_string( $name ) ? $name : '';
+}
+
+/**
+ * “Konto erstellen” requires a real name. Checkout account creation is unchanged.
+ *
+ * @since 0.9.743
+ *
+ * @param WP_Error $errors   Registration errors.
+ * @param string   $username Username.
+ * @param string   $password Posted password.
+ * @param string   $email    Email.
+ * @return WP_Error
+ */
+function fairflock_validate_registration_name( $errors, $username, $password, $email ) {
+	unset( $username, $password, $email );
+	if ( ! $errors instanceof WP_Error ) {
+		$errors = new WP_Error();
+	}
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- same request as the register nonce check.
+	if ( empty( $_POST['register'] ) ) {
+		return $errors;
+	}
+	$name   = fairflock_posted_account_name();
+	$length = function_exists( 'mb_strlen' ) ? mb_strlen( $name ) : strlen( $name );
+	if ( '' === $name ) {
+		$errors->add( 'registration-error-missing-name', __( 'Bitte gib deinen Namen an.', 'fairflock' ) );
+	} elseif ( $length < 2 || ! preg_match( '/\p{L}/u', $name ) ) {
+		$errors->add( 'registration-error-invalid-name', __( 'Bitte gib deinen Namen an.', 'fairflock' ) );
+	} elseif ( $length > 80 ) {
+		$errors->add( 'registration-error-long-name', __( 'Der Name darf höchstens 80 Zeichen haben.', 'fairflock' ) );
+	}
+	return $errors;
+}
+add_filter( 'woocommerce_process_registration_errors', 'fairflock_validate_registration_name', 10, 4 );
+
+/**
+ * Store the name on the new customer: display name, first name, last name.
+ *
+ * @since 0.9.743
+ *
+ * @param array<string,mixed> $data Customer data for wp_insert_user.
+ * @return array<string,mixed>
+ */
+function fairflock_registration_customer_name( $data ) {
+	$name = fairflock_posted_account_name();
+	if ( '' === $name || ! is_array( $data ) ) {
+		return $data;
+	}
+	$parts              = preg_split( '/\s+/u', $name, 2 );
+	$data['first_name'] = is_array( $parts ) && isset( $parts[0] ) ? $parts[0] : $name;
+	$data['last_name']  = is_array( $parts ) && isset( $parts[1] ) ? $parts[1] : '';
+	$data['display_name'] = $name;
+	return $data;
+}
+add_filter( 'woocommerce_new_customer_data', 'fairflock_registration_customer_name' );
+
+/**
  * The success notice must not claim that a password was emailed.
  *
  * @since 0.9.740

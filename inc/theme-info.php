@@ -20,6 +20,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.743',
+			'items'   => array(
+				__( 'Konto erstellen: Der Name ist Pflicht und wird direkt am Konto gespeichert.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.742',
+			'items'   => array(
+				__( 'Suche: Ein Klick auf einen Treffer oder „Alle Ergebnisse“ schließt die Produktsuche.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.741',
 			'items'   => array(
 				__( 'Hero-Slider: Pfeile, Punkte und automatischer Wechsel laufen wieder, auch wenn der Site Editor die Navigation aus dem Hero entfernt hat.', 'fairflock' ),

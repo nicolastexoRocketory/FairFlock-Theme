@@ -131,6 +131,11 @@ do_action( 'woocommerce_before_customer_login_form' );
 					<?php endif; ?>
 
 					<p class="woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide">
+						<label for="reg_account_name"><?php esc_html_e( 'Name', 'fairflock' ); ?>&nbsp;<span class="required" aria-hidden="true">*</span><span class="screen-reader-text"><?php esc_html_e( 'Required', 'woocommerce' ); ?></span></label>
+						<input type="text" class="woocommerce-Input woocommerce-Input--text input-text" name="account_name" id="reg_account_name" autocomplete="name" maxlength="80" value="<?php echo ( ! empty( $_POST['account_name'] ) && isset( $_POST['register'] ) && is_string( $_POST['account_name'] ) ) ? esc_attr( sanitize_text_field( wp_unslash( $_POST['account_name'] ) ) ) : ''; ?>" required aria-required="true" />
+					</p>
+
+					<p class="woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide">
 						<label for="reg_email"><?php esc_html_e( 'Email address', 'woocommerce' ); ?>&nbsp;<span class="required" aria-hidden="true">*</span><span class="screen-reader-text"><?php esc_html_e( 'Required', 'woocommerce' ); ?></span></label>
 						<input type="email" class="woocommerce-Input woocommerce-Input--text input-text" name="email" id="reg_email" autocomplete="email" value="<?php echo ( ! empty( $_POST['email'] ) ) ? esc_attr( wp_unslash( $_POST['email'] ) ) : ''; ?>" required aria-required="true" /><?php // @codingStandardsIgnoreLine ?>
 					</p>

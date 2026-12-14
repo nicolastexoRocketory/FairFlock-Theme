@@ -20,6 +20,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.741',
+			'items'   => array(
+				__( 'Hero-Slider: Pfeile, Punkte und automatischer Wechsel laufen wieder, auch wenn der Site Editor die Navigation aus dem Hero entfernt hat.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.740',
 			'items'   => array(
 				__( 'Konto erstellen: Passwort und Wiederholung sind Pflicht. Die Willkommens-Mail enthält keinen Zugang, nur einen Link zum Festlegen oder Neu-Setzen des Passworts.', 'fairflock' ),

@@ -7,21 +7,57 @@
     }
   }
 
-  ready(function () {
-    if (document.body.classList.contains("block-editor-iframe__body")) {
-      return;
+  function chevron(dir) {
+    return '<svg class="ff-chevron ff-chevron--' + dir + '" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+
+  /* Site-Editor speichert den Hero oft ohne das HTML-Block-Menü. Dann fehlen
+     Punkte und Pfeile, und der Slider darf nicht stillstehen. */
+  function ensureNav(root) {
+    var dotsWrap = root.querySelector("[data-fs-dots]");
+    if (dotsWrap) {
+      return dotsWrap;
     }
+    var nav = document.createElement("div");
+    nav.className = "fs-nav";
+    var prev = document.createElement("button");
+    prev.type = "button";
+    prev.className = "slider-btn";
+    prev.setAttribute("data-fs-prev", "");
+    prev.setAttribute("aria-label", "Vorheriger Slide");
+    prev.innerHTML = chevron("left");
+    var next = document.createElement("button");
+    next.type = "button";
+    next.className = "slider-btn";
+    next.setAttribute("data-fs-next", "");
+    next.setAttribute("aria-label", "Nächster Slide");
+    next.innerHTML = chevron("right");
+    dotsWrap = document.createElement("div");
+    dotsWrap.className = "fs-dots";
+    dotsWrap.setAttribute("data-fs-dots", "");
+    dotsWrap.setAttribute("role", "tablist");
+    dotsWrap.setAttribute("aria-label", "Slides");
+    nav.appendChild(prev);
+    nav.appendChild(dotsWrap);
+    nav.appendChild(next);
+    root.appendChild(nav);
+    return dotsWrap;
+  }
 
-    var root = document.querySelector(".fs-slider");
-    if (!root) return;
+  function initSlider(root) {
+    var slides = Array.prototype.filter.call(root.querySelectorAll(".fs-slide"), function (slide) {
+      return slide.closest(".fs-slider") === root;
+    });
+    if (!slides.length) return;
 
-    var slides = Array.prototype.slice.call(root.querySelectorAll(".fs-slide"));
+    var dotsWrap = ensureNav(root);
     var prev = root.querySelector("[data-fs-prev]");
     var next = root.querySelector("[data-fs-next]");
-    var dotsWrap = root.querySelector("[data-fs-dots]");
-    if (!slides.length || !dotsWrap) return;
 
     var index = 0;
+    slides.forEach(function (slide, i) {
+      if (slide.classList.contains("is-active")) index = i;
+    });
     var timer = null;
     var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -83,7 +119,15 @@
       if (e.key === "ArrowRight") go(index + 1);
     });
 
-    restart();
+    go(index);
+  }
+
+  ready(function () {
+    if (document.body.classList.contains("block-editor-iframe__body")) {
+      return;
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll(".fs-slider"), initSlider);
   });
 
   /* Trust-Strip: Inhalte einmal klonen für nahtlose Marquee (Editor bleibt bei Original-Blöcken). */

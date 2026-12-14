@@ -135,3 +135,67 @@ function fairflock_restore_slider_nav_button( $content, $block ) {
 	);
 }
 add_filter( 'render_block_core/button', 'fairflock_restore_slider_nav_button', 20, 2 );
+
+/**
+ * Hero-Navigation, wenn der Site Editor den HTML-Block mit Pfeilen und Punkten verworfen hat.
+ *
+ * Ohne [data-fs-dots] startet hero-slider.js nicht: kein Wechsel, kein Autoplay.
+ *
+ * @since 0.9.741
+ *
+ * @return string
+ */
+function fairflock_hero_slider_nav_html() {
+	$prev = fairflock_chevron_svg(
+		array(
+			'dir'  => 'left',
+			'size' => 16,
+		)
+	);
+	$next = fairflock_chevron_svg(
+		array(
+			'dir'  => 'right',
+			'size' => 16,
+		)
+	);
+
+	return '<div class="fs-nav">'
+		. '<button type="button" class="slider-btn" data-fs-prev aria-label="' . esc_attr__( 'Vorheriger Slide', 'fairflock' ) . '">' . $prev . '</button>'
+		. '<div class="fs-dots" data-fs-dots role="tablist" aria-label="' . esc_attr__( 'Slides', 'fairflock' ) . '"></div>'
+		. '<button type="button" class="slider-btn" data-fs-next aria-label="' . esc_attr__( 'Nächster Slide', 'fairflock' ) . '">' . $next . '</button>'
+		. '</div>';
+}
+
+/**
+ * @since 0.9.741
+ *
+ * @param string              $content Block HTML.
+ * @param array<string,mixed> $block   Parsed block.
+ * @return string
+ */
+function fairflock_ensure_hero_slider_nav( $content, $block ) {
+	if ( ! is_string( $content ) || '' === $content ) {
+		return $content;
+	}
+	if ( is_admin() ) {
+		return $content;
+	}
+
+	$attrs = isset( $block['attrs'] ) && is_array( $block['attrs'] ) ? $block['attrs'] : array();
+	$class = isset( $attrs['className'] ) ? (string) $attrs['className'] : '';
+	if ( ! preg_match( '/(?:^|\s)fs-slider(?:\s|$)/', $class ) ) {
+		return $content;
+	}
+	if ( false !== strpos( $content, 'data-fs-dots' ) || false !== strpos( $content, 'data-fs-prev' ) ) {
+		return $content;
+	}
+
+	$nav = fairflock_hero_slider_nav_html();
+	$pos = strrpos( $content, '</div>' );
+	if ( false === $pos ) {
+		return $content . $nav;
+	}
+
+	return substr( $content, 0, $pos ) . $nav . substr( $content, $pos );
+}
+add_filter( 'render_block_core/group', 'fairflock_ensure_hero_slider_nav', 20, 2 );

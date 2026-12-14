@@ -1842,8 +1842,9 @@ body.woocommerce-account .ff-auth.is-ready .ff-auth__panel.is-open .ff-auth__pan
 body.woocommerce-account .ff-auth form.woocommerce-form {
 	display: grid;
 	gap: 12px;
-	margin: 0 -4px;
-	padding: 4px 4px 22px;
+	margin: 0;
+	/* Room for the focus ring (2px outline + 2px offset) inside the clipped panel. */
+	padding: 8px 8px 22px;
 	border: 0;
 	background: none;
 	box-shadow: none;

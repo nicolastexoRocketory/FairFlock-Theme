@@ -479,7 +479,7 @@ function fairflock_product_layout_after_add_to_cart( $content, $block ) {
 
 	$desc = fairflock_product_description_markup( $product );
 	if ( $desc ) {
-		$acc_items .= '<details class="ff-product-excerpt-acc ff-product-buy__details-acc">'
+		$acc_items .= '<details class="ff-product-excerpt-acc ff-product-buy__details-acc" open>'
 			. '<summary class="ff-product-excerpt-acc__summary">'
 			. '<span class="ff-product-excerpt-acc__title">' . esc_html__( 'Produktdetails', 'fairflock' ) . '</span>'
 			. '<span class="ff-product-excerpt-acc__icon" aria-hidden="true"></span>'

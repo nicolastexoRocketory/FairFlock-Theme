@@ -774,7 +774,6 @@ function fairflock_header_style_handle_admin_save() {
 		$g_defaults = fairflock_google_rating_defaults();
 		$g_enabled  = isset( $_POST['fairflock_google_rating_enabled'] ) ? 1 : 0;
 		$g_seal     = isset( $_POST['fairflock_google_rating_show_seal'] ) ? 1 : 0;
-		$g_product  = isset( $_POST['fairflock_google_rating_show_product'] ) ? 1 : 0;
 		$g_name     = isset( $_POST['fairflock_google_rating_name'] )
 			? sanitize_text_field( wp_unslash( (string) $_POST['fairflock_google_rating_name'] ) )
 			: $g_defaults['name'];
@@ -803,7 +802,6 @@ function fairflock_header_style_handle_admin_save() {
 
 		update_option( 'fairflock_google_rating_enabled', $g_enabled, false );
 		update_option( 'fairflock_google_rating_show_seal', $g_seal, false );
-		update_option( 'fairflock_google_rating_show_product', $g_product, false );
 		update_option( 'fairflock_google_rating_name', $g_name, false );
 		update_option( 'fairflock_google_rating_score', $g_rating, false );
 		update_option( 'fairflock_google_rating_count', $g_count, false );
@@ -1082,19 +1080,15 @@ function fairflock_header_style_render_admin_page() {
 					<th scope="row"><?php esc_html_e( 'Google-Bewertung', 'fairflock' ); ?></th>
 					<td>
 						<p class="description" style="margin-top:0;">
-							<?php esc_html_e( 'Steuert das runde Google-Siegel (unten links) und die Trust-Zeile auf jeder Produktseite. Das Google-Logo ist im Theme enthalten.', 'fairflock' ); ?>
+							<?php esc_html_e( 'Steuert das runde Google-Siegel (unten links). Das Google-Logo ist im Theme enthalten.', 'fairflock' ); ?>
 						</p>
 						<label style="display:block;margin:0 0 10px;">
 							<input type="checkbox" name="fairflock_google_rating_enabled" value="1" <?php checked( ! empty( $g_data['enabled'] ) ); ?> />
 							<?php esc_html_e( 'Google-Bewertung anzeigen', 'fairflock' ); ?>
 						</label>
-						<label style="display:block;margin:0 0 10px;">
+						<label style="display:block;margin:0 0 16px;">
 							<input type="checkbox" name="fairflock_google_rating_show_seal" value="1" <?php checked( ! empty( $g_data['show_seal'] ) ); ?> />
 							<?php esc_html_e( 'Schwimmendes Siegel (unten links)', 'fairflock' ); ?>
-						</label>
-						<label style="display:block;margin:0 0 16px;">
-							<input type="checkbox" name="fairflock_google_rating_show_product" value="1" <?php checked( ! empty( $g_data['show_product'] ) ); ?> />
-							<?php esc_html_e( 'Zeile auf Produktseiten (unter „In den Warenkorb“)', 'fairflock' ); ?>
 						</label>
 						<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px 20px;max-width:720px;">
 							<label style="display:flex;flex-direction:column;gap:6px;">

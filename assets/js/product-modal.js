@@ -937,9 +937,9 @@
 					? '<p class="ff-product-modal__note">Varianten und Optionen wählst du auf der Produktseite.</p>'
 					: "";
 
-			/* Langbeschreibung als Akkordeon „Produktdetails“, standardmäßig eingeklappt */
+			/* Langbeschreibung als Akkordeon „Produktdetails“, standardmäßig ausgeklappt */
 			var detailsHtmlAcc = longPlain
-				? '<details class="ff-product-excerpt-acc ff-product-buy__details-acc ff-product-modal__details-acc">' +
+				? '<details class="ff-product-excerpt-acc ff-product-buy__details-acc ff-product-modal__details-acc" open>' +
 				  '<summary class="ff-product-excerpt-acc__summary">' +
 				  '<span class="ff-product-excerpt-acc__title">Produktdetails</span>' +
 				  '<span class="ff-product-excerpt-acc__icon" aria-hidden="true"></span>' +

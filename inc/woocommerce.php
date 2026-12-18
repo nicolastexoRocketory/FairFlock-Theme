@@ -136,23 +136,77 @@ function fairflock_remove_sale_flash( $html ) {
 add_filter( 'woocommerce_sale_flash', 'fairflock_remove_sale_flash', 10, 1 );
 
 /**
- * Product breadcrumb reads as a faded path label.
+ * Disable WooCommerce, core, and Yoast SEO breadcrumbs globally.
  *
- * @since 0.9.264
+ * Covers both default templates and customized Site Editor DB templates.
+ *
+ * @since 0.9.747
+ *
+ * @return void
+ */
+function fairflock_disable_classic_breadcrumbs() {
+	if ( ! apply_filters( 'fairflock_disable_breadcrumbs', true ) ) {
+		return;
+	}
+	remove_action( 'woocommerce_before_main_content', 'woocommerce_breadcrumb', 20 );
+}
+add_action( 'wp', 'fairflock_disable_classic_breadcrumbs', 20 );
+
+/**
+ * Return no breadcrumb items when WooCommerce queries them.
+ *
+ * @since 0.9.747
  *
  * @param array<int, array{0:string,1:string}> $crumbs Crumbs.
  * @return array<int, array{0:string,1:string}>
  */
-function fairflock_product_breadcrumb_label( $crumbs ) {
-	if ( ! function_exists( 'is_product' ) || ! is_product() ) {
+function fairflock_empty_woocommerce_breadcrumb( $crumbs ) {
+	if ( ! apply_filters( 'fairflock_disable_breadcrumbs', true ) ) {
 		return $crumbs;
 	}
-
-	return array(
-		array( __( 'Zurückgelegter Weg', 'fairflock' ), '' ),
-	);
+	return array();
 }
-add_filter( 'woocommerce_get_breadcrumb', 'fairflock_product_breadcrumb_label' );
+add_filter( 'woocommerce_get_breadcrumb', 'fairflock_empty_woocommerce_breadcrumb', 999 );
+
+/**
+ * Suppress breadcrumb blocks globally on the frontend.
+ *
+ * @since 0.9.747
+ *
+ * @param string $content Rendered block HTML.
+ * @param array  $block   Block data.
+ * @return string
+ */
+function fairflock_hide_breadcrumb_blocks( $content, $block ) {
+	if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		return $content;
+	}
+	$name = $block['blockName'] ?? '';
+	if ( ! in_array( $name, array( 'woocommerce/breadcrumbs', 'yoast-seo/breadcrumbs', 'core/breadcrumbs' ), true ) ) {
+		return $content;
+	}
+	if ( ! apply_filters( 'fairflock_disable_breadcrumbs', true ) ) {
+		return $content;
+	}
+	return '';
+}
+add_filter( 'render_block', 'fairflock_hide_breadcrumb_blocks', 99, 2 );
+
+/**
+ * Suppress Yoast SEO breadcrumb HTML output globally.
+ *
+ * @since 0.9.747
+ *
+ * @param string $output Rendered breadcrumb HTML.
+ * @return string
+ */
+function fairflock_empty_yoast_breadcrumb( $output ) {
+	if ( ! apply_filters( 'fairflock_disable_breadcrumbs', true ) ) {
+		return $output;
+	}
+	return '';
+}
+add_filter( 'wpseo_breadcrumb_output', 'fairflock_empty_yoast_breadcrumb', 999 );
 
 /**
  * Prevents Woo from auto-inserting customer-account after Navigation.
@@ -975,33 +1029,6 @@ function fairflock_shop_columns_script() {
 		} else if (typeof mobileMq.addListener === "function") {
 			mobileMq.addListener(placeShopToolbar);
 		}
-
-		/* Breadcrumbs: hero → left sidebar (covers customized templates). */
-		document.querySelectorAll(".ff-shop").forEach(function (shop) {
-			var layout = shop.querySelector(".ff-shop__layout");
-			var filters = layout && layout.querySelector(".ff-shop__filters");
-			if (!layout || !filters) return;
-
-			var crumbs = shop.querySelector(
-				".ff-shop__sidebar .ff-shop__crumbs, .ff-shop__sidebar .wp-block-woocommerce-breadcrumbs, .ff-shop__sidebar .wc-block-breadcrumbs, .ff-shop__sidebar .woocommerce-breadcrumb"
-			);
-			if (crumbs) return;
-
-			crumbs = shop.querySelector(
-				".ff-shop__hero .wp-block-woocommerce-breadcrumbs, .ff-shop__hero .wc-block-breadcrumbs, .ff-shop__hero .woocommerce-breadcrumb, .ff-shop > .wp-block-woocommerce-breadcrumbs"
-			);
-			if (!crumbs) return;
-
-			var sidebar = layout.querySelector(".ff-shop__sidebar");
-			if (!sidebar) {
-				sidebar = document.createElement("div");
-				sidebar.className = "ff-shop__sidebar wp-block-group";
-				layout.insertBefore(sidebar, filters);
-				sidebar.appendChild(filters);
-			}
-			crumbs.classList.add("ff-shop__crumbs");
-			sidebar.insertBefore(crumbs, sidebar.firstChild);
-		});
 
 		/*
 		 * Mobile filter drawer: keep WC close (X) in the header; label the

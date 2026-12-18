@@ -20,6 +20,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.747',
+			'items'   => array(
+				__( 'Produktseite & Produktpopup: Akkordeon „Produktdetails“ ist standardmäßig ausgeklappt.', 'fairflock' ),
+				__( 'Breadcrumbs sind global deaktiviert.', 'fairflock' ),
+				__( 'Bewertungen: Google-Bewertungszeile im Produkt sowie die Bewertungen-Sektion auf der Startseite entfernt.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.746',
 			'items'   => array(
 				__( 'Konto erstellen: Der Markierungsrahmen eines angewählten Feldes wird an den Seiten nicht mehr abgeschnitten.', 'fairflock' ),

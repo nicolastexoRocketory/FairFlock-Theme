@@ -245,8 +245,6 @@ function fairflock_get_default_front_page_content() {
 		}
 	}
 
-	$parts[] = '<!-- wp:template-part {"slug":"reviews","theme":"fairflock","area":"uncategorized"} /-->';
-
 	return implode( "\n\n", $parts );
 }
 
@@ -1145,3 +1143,40 @@ function fairflock_maybe_migrate_reviews_template_part() {
 	update_option( 'fairflock_reviews_template_part', '1' );
 }
 add_action( 'init', 'fairflock_maybe_migrate_reviews_template_part', 38 );
+
+/**
+ * Hide the reviews section on the homepage frontend (also covers customized DB copies).
+ *
+ * @since 0.9.747
+ *
+ * @param string               $content Rendered block HTML.
+ * @param array<string, mixed> $block   Parsed block data.
+ * @return string
+ */
+function fairflock_hide_front_page_reviews_section( $content, $block ) {
+	if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		return $content;
+	}
+	if ( ! is_front_page() && ! is_home() ) {
+		return $content;
+	}
+	if ( ! apply_filters( 'fairflock_hide_front_page_reviews', true ) ) {
+		return $content;
+	}
+
+	$name = $block['blockName'] ?? '';
+	$slug = isset( $block['attrs']['slug'] ) && is_string( $block['attrs']['slug'] ) ? $block['attrs']['slug'] : '';
+
+	if ( 'core/template-part' === $name && 'reviews' === $slug ) {
+		return '';
+	}
+	if ( 'core/pattern' === $name && 'fairflock/reviews' === $slug ) {
+		return '';
+	}
+	if ( fairflock_block_is_reviews_section( $block ) ) {
+		return '';
+	}
+
+	return $content;
+}
+add_filter( 'render_block', 'fairflock_hide_front_page_reviews_section', 99, 2 );

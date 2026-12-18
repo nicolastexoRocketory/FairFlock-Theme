@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( 'AH_Hwm27_Tippspiel_App', false ) ) {
 
 final class AH_Hwm27_Tippspiel_App {
-	const VERSION         = '0.15.21';
+	const VERSION         = '0.15.22';
 	const ENDPOINT        = 'tippspiel';
 	const OPT_MATCHES     = 'ah_hwm27_matches';
 	const OPT_RESULTS     = 'ah_hwm27_results';
@@ -2346,16 +2346,18 @@ dialog.ah-flow-dialog::backdrop{background:rgba(0,0,0,.62)}
 (function(){
   function qs(s,ctx){return (ctx||document).querySelector(s)}
   function qsa(s,ctx){return Array.prototype.slice.call((ctx||document).querySelectorAll(s))}
-  function setExistingLead(form, leadName){
+  function setExistingLead(form, leadName, hasLeadFlag){
     if(!form) return;
     var note=qs('[data-ah-existing-lead]', form);
     var addLead=qs('input[name="add_lead"]', form);
     var addWrap=qs('[data-ah-add-lead-wrap]', form);
     var leadFields=qs('[data-ah-lead-fields]', form);
-    var hasLead=!!(leadName&&String(leadName).trim());
+    var name=String(leadName||'').trim();
+    var hasLead=!!hasLeadFlag || !!name;
+    form.setAttribute('data-ah-team-has-lead', hasLead?'1':'0');
     if(note){
       note.hidden=!hasLead;
-      note.textContent=hasLead?('Teamlead: '+String(leadName).trim()):'';
+      note.textContent=hasLead?(name?('Teamlead: '+name):'Teamlead ist bereits eingetragen.'):'';
     }
     if(addWrap) addWrap.hidden=hasLead;
     if(hasLead){
@@ -2364,8 +2366,9 @@ dialog.ah-flow-dialog::backdrop{background:rgba(0,0,0,.62)}
         leadFields.hidden=true;
         qsa('input', leadFields).forEach(function(el){ el.required=false; });
       }
-    }else if(addLead){
-      addLead.disabled=false;
+    }else{
+      if(addLead) addLead.disabled=false;
+      if(addWrap) addWrap.hidden=false;
     }
   }
   function bindSuggest(){
@@ -2378,24 +2381,29 @@ dialog.ah-flow-dialog::backdrop{background:rgba(0,0,0,.62)}
       var form=input.closest('form');
       function applyLeadFromItems(items, typed){
         var lead='';
+        var hasLead=false;
         var typedLc=String(typed||'').trim().toLowerCase();
         (items||[]).forEach(function(it){
-          if(typedLc && String(it.name||'').toLowerCase()===typedLc){ lead=it.lead||''; }
+          if(typedLc && String(it.name||'').toLowerCase()===typedLc){
+            lead=it.lead||'';
+            hasLead=!!it.has_lead || !!lead;
+          }
         });
-        setExistingLead(form, lead);
+        setExistingLead(form, lead, hasLead);
       }
       function render(items, typed){
         if(!box) return;
         if(!items.length){
           box.innerHTML='<div style="padding:10px 12px;color:#9aa3ad;font-size:12px">'+(typed?('Neue Mannschaft: „'+typed+'“'):'Namen der Mannschaft eintippen')+'</div>';
           box.hidden=false;
-          setExistingLead(form, '');
+          setExistingLead(form, '', false);
           return;
         }
         box.innerHTML=items.map(function(it){
           var n=it.count||0;
           var c=n===1?'1 Mitspieler':(n+' Mitspieler');
-          var leadAttr=it.lead?(' data-lead="'+String(it.lead).replace(/"/g,'&quot;')+'"'):' data-lead=""';
+          var hasLead=!!it.has_lead || !!(it.lead&&String(it.lead).trim());
+          var leadAttr=' data-lead="'+(it.lead?String(it.lead).replace(/"/g,'&quot;'):'')+'" data-has-lead="'+(hasLead?'1':'0')+'"';
           return '<button type="button" data-team="'+it.name.replace(/"/g,'&quot;')+'"'+leadAttr+'><span>'+it.name+'</span><span style="color:#9aa3ad">'+c+'</span></button>';
         }).join('');
         box.hidden=false;
@@ -2405,12 +2413,7 @@ dialog.ah-flow-dialog::backdrop{background:rgba(0,0,0,.62)}
             e.preventDefault();
             input.value=btn.getAttribute('data-team')||'';
             box.hidden=true;
-            setExistingLead(form, btn.getAttribute('data-lead')||'');
-            if(form){
-              var ev=document.createEvent('Event');
-              ev.initEvent('input', true, true);
-              input.dispatchEvent(ev);
-            }
+            setExistingLead(form, btn.getAttribute('data-lead')||'', btn.getAttribute('data-has-lead')==='1');
           });
         });
       }
@@ -2567,9 +2570,15 @@ dialog.ah-flow-dialog::backdrop{background:rgba(0,0,0,.62)}
         if(leadPart && radios.length) leadPart.hidden=!wants;
         if(!wants){
           if(addLead){ addLead.checked=false; addLead.disabled=false; }
-          setExistingLead(form, '');
+          setExistingLead(form, '', false);
         }
-        var showLead=!!(addLead && addLead.checked && !addLead.disabled);
+        var hasExisting=form.getAttribute('data-ah-team-has-lead')==='1';
+        if(hasExisting){
+          if(addLead){ addLead.checked=false; addLead.disabled=true; }
+          var addWrap=qs('[data-ah-add-lead-wrap]', form);
+          if(addWrap) addWrap.hidden=true;
+        }
+        var showLead=!!(addLead && addLead.checked && !addLead.disabled && !hasExisting);
         if(lead){
           lead.hidden=!showLead;
           qsa('input', lead).forEach(function(el){ el.required=showLead; });
@@ -2648,6 +2657,7 @@ dialog.ah-flow-dialog::backdrop{background:rgba(0,0,0,.62)}
   }
   function bindDayAccordion(){
     var days=qsa('details.ah-day');
+    var reduce=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function snapClose(day){
       if(!day) return;
       var body=qs('.ah-day-body', day);
@@ -2657,11 +2667,77 @@ dialog.ah-flow-dialog::backdrop{background:rgba(0,0,0,.62)}
         body.removeAttribute('data-anim');
       }
     }
-    function closeOthers(except){
-      days.forEach(function(other){
-        if(other===except || !other.open) return;
-        snapClose(other);
+    function animateClose(day, done){
+      var body=qs('.ah-day-body', day);
+      if(!day.open){ if(done) done(); return; }
+      if(!body || reduce){
+        snapClose(day);
+        if(done) done();
+        return;
+      }
+      if(body.getAttribute('data-anim')==='1'){ if(done) done(); return; }
+      body.setAttribute('data-anim','1');
+      body.style.height=body.scrollHeight+'px';
+      void body.offsetHeight;
+      window.requestAnimationFrame(function(){ body.style.height='0px'; });
+      var finished=false;
+      function finish(){
+        if(finished) return;
+        finished=true;
+        body.removeEventListener('transitionend', onEnd);
+        window.clearTimeout(timer);
+        body.removeAttribute('data-anim');
+        day.open=false;
+        if(done) done();
+      }
+      var onEnd=function(ev){ if(ev.propertyName==='height') finish(); };
+      var timer=window.setTimeout(finish, 400);
+      body.addEventListener('transitionend', onEnd);
+    }
+    function closeOthers(except, done){
+      var open=days.filter(function(d){ return d!==except && d.open; });
+      if(!open.length){ if(done) done(); return; }
+      var left=open.length;
+      open.forEach(function(other){
+        animateClose(other, function(){
+          left--;
+          if(left<=0 && done) done();
+        });
       });
+    }
+    function scrollToDay(day){
+      var summary=qs('summary', day);
+      if(!summary) return;
+      var offset=fixedTopOffset();
+      var toggle=qs('.ah-toc-toggle');
+      if(toggle&&getComputedStyle(toggle).display!=='none') offset+=toggle.getBoundingClientRect().height;
+      var y=summary.getBoundingClientRect().top+window.pageYOffset-offset-8;
+      window.scrollTo({top:Math.max(0,y), behavior:reduce?'auto':'smooth'});
+    }
+    function openDay(day, body){
+      day.open=true;
+      if(reduce){
+        body.style.height='auto';
+        scrollToDay(day);
+        return;
+      }
+      body.setAttribute('data-anim','1');
+      body.style.height='0px';
+      var target=body.scrollHeight;
+      window.requestAnimationFrame(function(){ body.style.height=target+'px'; });
+      scrollToDay(day);
+      var finished=false;
+      function finish(){
+        if(finished) return;
+        finished=true;
+        body.removeEventListener('transitionend', onEnd);
+        window.clearTimeout(timer);
+        body.removeAttribute('data-anim');
+        if(day.open) body.style.height='auto';
+      }
+      var onEnd=function(ev){ if(ev.propertyName==='height') finish(); };
+      var timer=window.setTimeout(finish, 400);
+      body.addEventListener('transitionend', onEnd);
     }
     days.forEach(function(day){
       if(day.getAttribute('data-bound-day')) return;
@@ -2669,49 +2745,16 @@ dialog.ah-flow-dialog::backdrop{background:rgba(0,0,0,.62)}
       var summary=qs('summary', day);
       var body=qs('.ah-day-body', day);
       if(!summary || !body) return;
-      var reduce=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       body.style.height = day.open ? 'auto' : '0px';
       day.classList.add('is-ready');
       summary.addEventListener('click', function(e){
         e.preventDefault();
         if(body.getAttribute('data-anim')==='1') return;
-        if(reduce){
-          var willOpen=!day.open;
-          if(willOpen) closeOthers(day);
-          day.open = willOpen;
-          body.style.height = day.open ? 'auto' : '0px';
+        if(day.open){
+          animateClose(day);
           return;
         }
-        body.setAttribute('data-anim','1');
-        var finish=function(){
-          body.removeEventListener('transitionend', onEnd);
-          window.clearTimeout(timer);
-          body.removeAttribute('data-anim');
-        };
-        var onEnd=function(ev){ if(ev.propertyName==='height') finish(); };
-        var timer=window.setTimeout(finish, 400);
-        body.addEventListener('transitionend', onEnd);
-        if(day.open){
-          body.style.height = body.scrollHeight + 'px';
-          void body.offsetHeight;
-          window.requestAnimationFrame(function(){ body.style.height = '0px'; });
-          body.addEventListener('transitionend', function closeDone(ev){
-            if(ev.propertyName!=='height') return;
-            body.removeEventListener('transitionend', closeDone);
-            day.open = false;
-          });
-        }else{
-          closeOthers(day);
-          day.open = true;
-          body.style.height = '0px';
-          var target = body.scrollHeight;
-          window.requestAnimationFrame(function(){ body.style.height = target + 'px'; });
-          body.addEventListener('transitionend', function openDone(ev){
-            if(ev.propertyName!=='height') return;
-            body.removeEventListener('transitionend', openDone);
-            if(day.open) body.style.height = 'auto';
-          });
-        }
+        closeOthers(day, function(){ openDay(day, body); });
       });
     });
   }
@@ -6799,10 +6842,12 @@ JS;
 			if ( $q_l && false === strpos( strtolower( $team ), $q_l ) ) {
 				continue;
 			}
+			$lead_id = self::team_lead_id( $team );
 			$items[] = array(
-				'name'  => $team,
-				'count' => self::team_count( $team ),
-				'lead'  => self::team_lead_short_name( $team ),
+				'name'     => $team,
+				'count'    => self::team_count( $team ),
+				'lead'     => $lead_id > 0 ? self::team_lead_short_name( $team ) : '',
+				'has_lead' => $lead_id > 0,
 			);
 		}
 		usort(

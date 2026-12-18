@@ -29,7 +29,7 @@ function fairflock_google_rating_defaults() {
 	return array(
 		'enabled'      => true,
 		'show_seal'    => true,
-		'show_product' => true,
+		'show_product' => false,
 		'name'         => 'FairFlock GmbH',
 		'rating'       => 4.9,
 		'count'        => 155,
@@ -156,6 +156,9 @@ function fairflock_google_rating_should_render_product() {
 		return false;
 	}
 	if ( ! is_singular( 'product' ) ) {
+		return false;
+	}
+	if ( ! apply_filters( 'fairflock_google_rating_product_enabled', false ) ) {
 		return false;
 	}
 
@@ -300,6 +303,10 @@ add_action( 'wp_footer', 'fairflock_google_rating_render', 20 );
  * @return string
  */
 function fairflock_google_rating_trust_html() {
+	if ( ! apply_filters( 'fairflock_google_rating_product_enabled', false ) ) {
+		return '';
+	}
+
 	$data = fairflock_google_rating_data();
 	if ( ! fairflock_google_rating_is_ready( $data ) || empty( $data['show_product'] ) ) {
 		return '';

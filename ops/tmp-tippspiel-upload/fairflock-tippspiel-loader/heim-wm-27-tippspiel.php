@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( 'AH_Hwm27_Tippspiel_App', false ) ) {
 
 final class AH_Hwm27_Tippspiel_App {
-	const VERSION         = '0.15.6';
+	const VERSION         = '0.15.21';
 	const ENDPOINT        = 'tippspiel';
 	const OPT_MATCHES     = 'ah_hwm27_matches';
 	const OPT_RESULTS     = 'ah_hwm27_results';
@@ -27,14 +27,17 @@ final class AH_Hwm27_Tippspiel_App {
 	const OPT_BONUS       = 'ah_hwm27_bonus_results';
 	const OPT_HEROES      = 'ah_hwm27_heroes';
 	const OPT_TERMS       = 'ah_hwm27_terms';
+	const OPT_POPUPS      = 'ah_hwm27_popups';
 	const OPT_NATIONS     = 'ah_hwm27_nations';
 	const OPT_LEADS       = 'ah_hwm27_leads';
 	const META_PROFILE    = 'ah_hwm27_profile';
 	const META_ADDRESS    = 'ah_hwm27_address';
 	const META_TIPS       = 'ah_hwm27_tips';
 	const META_TEAM       = 'ah_hwm27_team';
+	const META_SKIP_TEAM  = 'ah_hwm27_skip_team';
 	const META_BONUS      = 'ah_hwm27_bonus';
 	const META_FLASH      = 'ah_hwm27_flash';
+	const META_JOIN_DRAFT = 'ah_hwm27_join_draft';
 	const NONCE           = 'ah_hwm27_nonce';
 	const SIZES           = array( 'XS', 'S', 'M', 'L', 'XL', '2XL', '3XL' );
 	const SHIP_MIN        = 10;
@@ -1108,6 +1111,23 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27 .ah-share-menu
 	box-shadow:0 0 0 3px var(--ah-accent-ring) !important;
 }
 .ah-hwm27 .ah-field{margin:0 0 16px}
+.ah-hwm27 .ah-field-error{
+	margin:.4rem 0 0;
+	color:#f0a8a8;
+	font-size:.875rem;
+	line-height:1.35;
+}
+.ah-hwm27 .ah-field.is-invalid input,
+.ah-hwm27 .ah-field.is-invalid select,
+.ah-hwm27 .ah-check.is-invalid input{
+	border-color:#c45c5c !important;
+}
+.ah-hwm27 .ah-btn[disabled],
+.ah-hwm27 button.ah-btn:disabled{
+	opacity:.45 !important;
+	pointer-events:none;
+	cursor:not-allowed;
+}
 /* Primary: Theme setzt sonst a:not(.button){background:transparent!important} */
 body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27 a.ah-btn:not(.secondary),
 .ff-account-page .woocommerce-MyAccount-content .ah-hwm27 a.ah-btn:not(.secondary),
@@ -2111,6 +2131,15 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27 h3.ah-subhead,
 	text-transform:uppercase;
 	color:rgba(255,255,255,.9);
 }
+.ah-hwm27 .ah-hero-area.ah-hero-area--sentence{
+	max-width:36rem;
+	font-size:clamp(.9rem, 2.2vw, 1.05rem);
+	font-weight:600;
+	letter-spacing:normal;
+	text-transform:none;
+	line-height:1.35;
+	color:rgba(255,255,255,.95);
+}
 .ah-hwm27 h2.ah-hero-title,
 body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27 h2.ah-hero-title,
 .ff-account-page .woocommerce-MyAccount-content .ah-hwm27 h2.ah-hero-title{
@@ -2141,6 +2170,7 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27 h2.ah-hero-tit
 }
 .ah-hwm27 .ah-step.is-done .ah-step-num{border-color:var(--ah-ok-line);color:var(--ah-ok)}
 .ah-hwm27 .ah-step-actions{margin-top:10px}
+.ah-hwm27 .ah-step-actions .ah-row{margin-top:0}
 .ah-hwm27 .ah-ms{margin:0 0 2rem}
 .ah-hwm27 .ah-ms-track{
 	display:grid;
@@ -2235,11 +2265,26 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27 h2.ah-hero-tit
 .ah-hwm27 .ah-tip-table tbody td:first-child,
 .ah-hwm27 .ah-tip-table tbody td:last-child{background:transparent;border:0;border-radius:0;padding-left:0;padding-right:0}
 }
-dialog.ah-terms-dialog{max-width:min(640px, calc(100% - 32px));width:100%;border:0;border-radius:16px;padding:24px;background:#141414;color:#fff}
-dialog.ah-terms-dialog::backdrop{background:rgba(0,0,0,.62)}
+dialog.ah-terms-dialog,
+dialog.ah-flow-dialog{
+	max-width:min(640px, calc(100% - 32px));
+	width:100%;
+	border:0;
+	border-radius:16px;
+	padding:24px;
+	background:#141414;
+	color:#fff;
+}
+dialog.ah-terms-dialog::backdrop,
+dialog.ah-flow-dialog::backdrop{background:rgba(0,0,0,.62)}
+.ah-hwm27 dialog.ah-flow-dialog h2{margin:0 0 .6rem;font-size:1.35rem;color:#fff}
+.ah-hwm27 dialog.ah-flow-dialog .ah-flow-text{margin:0 0 .75rem;color:rgba(255,255,255,.82);line-height:1.45}
+.ah-hwm27 dialog.ah-flow-dialog .ah-flow-note{margin:0 0 1.1rem;color:rgba(255,255,255,.65);font-size:.9375rem;line-height:1.4}
+.ah-hwm27 dialog.ah-flow-dialog .ah-row{margin-top:4px}
 .ah-hwm27 .ah-score input[maxlength]{width:3.2em;text-align:center}
 .ah-hwm27 .ah-points-table td{padding:10px 8px}
 .ah-hwm27 .ah-howto-note{margin:2rem 0;font-size:.9375rem}
+.ah-hwm27 .ah-submit-note{margin:.55rem 0 0;font-size:.875rem;color:var(--ah-muted)}
 .ah-hwm27 .ah-progress-head{display:flex;justify-content:space-between;gap:12px;margin:0 0 8px}
 .ah-hwm27 .ah-progress-head span{color:var(--ah-muted);font-variant-numeric:tabular-nums}
 .ah-hwm27 .ah-progress{height:6px;border-radius:999px;background:var(--ah-field);overflow:hidden}
@@ -2301,47 +2346,101 @@ dialog.ah-terms-dialog::backdrop{background:rgba(0,0,0,.62)}
 (function(){
   function qs(s,ctx){return (ctx||document).querySelector(s)}
   function qsa(s,ctx){return Array.prototype.slice.call((ctx||document).querySelectorAll(s))}
-  function bindSuggest(){
-    var input=qs('#ah-team-input'); if(!input||!window.ahHwm27) return;
-    var box=qs('.ah-suggest-list');
-    function render(items, typed){
-      if(!box) return;
-      if(!items.length){
-        box.innerHTML='<div style="padding:10px 12px;color:#9aa3ad;font-size:12px">'+(typed?('Neue Mannschaft: „'+typed+'“'):'Namen der Mannschaft eintippen')+'</div>';
-        box.hidden=false; return;
+  function setExistingLead(form, leadName){
+    if(!form) return;
+    var note=qs('[data-ah-existing-lead]', form);
+    var addLead=qs('input[name="add_lead"]', form);
+    var addWrap=qs('[data-ah-add-lead-wrap]', form);
+    var leadFields=qs('[data-ah-lead-fields]', form);
+    var hasLead=!!(leadName&&String(leadName).trim());
+    if(note){
+      note.hidden=!hasLead;
+      note.textContent=hasLead?('Teamlead: '+String(leadName).trim()):'';
+    }
+    if(addWrap) addWrap.hidden=hasLead;
+    if(hasLead){
+      if(addLead){ addLead.checked=false; addLead.disabled=true; }
+      if(leadFields){
+        leadFields.hidden=true;
+        qsa('input', leadFields).forEach(function(el){ el.required=false; });
       }
-      box.innerHTML=items.map(function(it){
-        var n=it.count||0;
-        var c=n===1?'1 Mitspieler':(n+' Mitspieler');
-        return '<button type="button" data-team="'+it.name.replace(/"/g,'&quot;')+'"><span>'+it.name+'</span><span style="color:#9aa3ad">'+c+'</span></button>';
-      }).join('');
-      box.hidden=false;
-      qsa('button[data-team]', box).forEach(function(btn){
-        btn.addEventListener('click', function(e){
-          e.preventDefault();
-          input.value=btn.getAttribute('data-team');
-          box.hidden=true;
+    }else if(addLead){
+      addLead.disabled=false;
+    }
+  }
+  function bindSuggest(){
+    if(!window.ahHwm27) return;
+    qsa('input[name="ah_hwm27_team"]').forEach(function(input){
+      if(input.getAttribute('data-bound-suggest')) return;
+      input.setAttribute('data-bound-suggest','1');
+      var wrap=input.closest('.ah-suggest')||input.parentElement;
+      var box=wrap?qs('.ah-suggest-list', wrap):null;
+      var form=input.closest('form');
+      function applyLeadFromItems(items, typed){
+        var lead='';
+        var typedLc=String(typed||'').trim().toLowerCase();
+        (items||[]).forEach(function(it){
+          if(typedLc && String(it.name||'').toLowerCase()===typedLc){ lead=it.lead||''; }
         });
+        setExistingLead(form, lead);
+      }
+      function render(items, typed){
+        if(!box) return;
+        if(!items.length){
+          box.innerHTML='<div style="padding:10px 12px;color:#9aa3ad;font-size:12px">'+(typed?('Neue Mannschaft: „'+typed+'“'):'Namen der Mannschaft eintippen')+'</div>';
+          box.hidden=false;
+          setExistingLead(form, '');
+          return;
+        }
+        box.innerHTML=items.map(function(it){
+          var n=it.count||0;
+          var c=n===1?'1 Mitspieler':(n+' Mitspieler');
+          var leadAttr=it.lead?(' data-lead="'+String(it.lead).replace(/"/g,'&quot;')+'"'):' data-lead=""';
+          return '<button type="button" data-team="'+it.name.replace(/"/g,'&quot;')+'"'+leadAttr+'><span>'+it.name+'</span><span style="color:#9aa3ad">'+c+'</span></button>';
+        }).join('');
+        box.hidden=false;
+        applyLeadFromItems(items, typed);
+        qsa('button[data-team]', box).forEach(function(btn){
+          btn.addEventListener('click', function(e){
+            e.preventDefault();
+            input.value=btn.getAttribute('data-team')||'';
+            box.hidden=true;
+            setExistingLead(form, btn.getAttribute('data-lead')||'');
+            if(form){
+              var ev=document.createEvent('Event');
+              ev.initEvent('input', true, true);
+              input.dispatchEvent(ev);
+            }
+          });
+        });
+      }
+      function fetchTeams(q){
+        var body=new FormData();
+        body.append('action','ah_hwm27_teams');
+        body.append('nonce', ahHwm27.nonce);
+        body.append('q', q||'');
+        fetch(ahHwm27.ajax,{method:'POST',credentials:'same-origin',body:body})
+          .then(function(r){return r.json()})
+          .then(function(data){ if(data&&data.success) render(data.data.items||[], q); });
+      }
+      input.addEventListener('focus', function(){ fetchTeams(input.value); });
+      input.addEventListener('input', function(){ fetchTeams(input.value); });
+      document.addEventListener('click', function(e){
+        if(box && !input.contains(e.target) && !box.contains(e.target)) box.hidden=true;
       });
-    }
-    function fetchTeams(q){
-      var body=new FormData();
-      body.append('action','ah_hwm27_teams');
-      body.append('nonce', ahHwm27.nonce);
-      body.append('q', q||'');
-      fetch(ahHwm27.ajax,{method:'POST',credentials:'same-origin',body:body})
-        .then(function(r){return r.json()})
-        .then(function(data){ if(data&&data.success) render(data.data.items||[], q); });
-    }
-    input.addEventListener('focus', function(){ fetchTeams(input.value); });
-    input.addEventListener('input', function(){ fetchTeams(input.value); });
-    document.addEventListener('click', function(e){
-      if(box && !input.contains(e.target) && !box.contains(e.target)) box.hidden=true;
     });
     qsa('[data-pick-team]').forEach(function(btn){
+      if(btn.getAttribute('data-bound-pick')) return;
+      btn.setAttribute('data-bound-pick','1');
       btn.addEventListener('click', function(e){
         e.preventDefault();
-        input.value=btn.getAttribute('data-pick-team');
+        var input=qs('input[name="ah_hwm27_team"]');
+        if(!input) return;
+        input.value=btn.getAttribute('data-pick-team')||'';
+        var ev=document.createEvent('Event');
+        ev.initEvent('input', true, true);
+        input.dispatchEvent(ev);
+        input.focus();
       });
     });
   }
@@ -2466,8 +2565,11 @@ dialog.ah-terms-dialog::backdrop{background:rgba(0,0,0,.62)}
         }
         if(teamWrap) teamWrap.hidden=!wants;
         if(leadPart && radios.length) leadPart.hidden=!wants;
-        if(!wants && addLead) addLead.checked=false;
-        var showLead=!!(addLead && addLead.checked);
+        if(!wants){
+          if(addLead){ addLead.checked=false; addLead.disabled=false; }
+          setExistingLead(form, '');
+        }
+        var showLead=!!(addLead && addLead.checked && !addLead.disabled);
         if(lead){
           lead.hidden=!showLead;
           qsa('input', lead).forEach(function(el){ el.required=showLead; });
@@ -2545,7 +2647,23 @@ dialog.ah-terms-dialog::backdrop{background:rgba(0,0,0,.62)}
     });
   }
   function bindDayAccordion(){
-    qsa('details.ah-day').forEach(function(day){
+    var days=qsa('details.ah-day');
+    function snapClose(day){
+      if(!day) return;
+      var body=qs('.ah-day-body', day);
+      day.open=false;
+      if(body){
+        body.style.height='0px';
+        body.removeAttribute('data-anim');
+      }
+    }
+    function closeOthers(except){
+      days.forEach(function(other){
+        if(other===except || !other.open) return;
+        snapClose(other);
+      });
+    }
+    days.forEach(function(day){
       if(day.getAttribute('data-bound-day')) return;
       day.setAttribute('data-bound-day','1');
       var summary=qs('summary', day);
@@ -2558,7 +2676,9 @@ dialog.ah-terms-dialog::backdrop{background:rgba(0,0,0,.62)}
         e.preventDefault();
         if(body.getAttribute('data-anim')==='1') return;
         if(reduce){
-          day.open = !day.open;
+          var willOpen=!day.open;
+          if(willOpen) closeOthers(day);
+          day.open = willOpen;
           body.style.height = day.open ? 'auto' : '0px';
           return;
         }
@@ -2581,6 +2701,7 @@ dialog.ah-terms-dialog::backdrop{background:rgba(0,0,0,.62)}
             day.open = false;
           });
         }else{
+          closeOthers(day);
           day.open = true;
           body.style.height = '0px';
           var target = body.scrollHeight;
@@ -2594,7 +2715,113 @@ dialog.ah-terms-dialog::backdrop{background:rgba(0,0,0,.62)}
       });
     });
   }
-  function rebind(){ bindSuggest(); bindBonusSemis(); bindStepToggle(); bindCopy(); bindShare(); bindTeamForm(); bindTerms(); bindScoreLimit(); bindTipsMultistep(); bindDayAccordion(); }
+  function ageFromDob(value){
+    if(!value) return null;
+    var parts=String(value).split('-');
+    if(parts.length!==3) return null;
+    var y=+parts[0], m=+parts[1], d=+parts[2];
+    if(!y||!m||!d) return null;
+    var today=new Date();
+    var age=today.getFullYear()-y;
+    var tm=today.getMonth()+1, td=today.getDate();
+    if(m>tm || (m===tm && d>td)) age--;
+    return age>=0 && age<130 ? age : null;
+  }
+  function bindJoinForm(){
+    qsa('form[data-ah-join-form]').forEach(function(form){
+      if(form.getAttribute('data-bound-join')) return;
+      form.setAttribute('data-bound-join','1');
+      var dob=qs('#ah-dob', form);
+      var submit=qs('button[type="submit"]', form);
+      var ageHint=qs('[data-ah-dob-hint]', form);
+      function syncAge(){
+        if(!dob) return;
+        var age=ageFromDob(dob.value);
+        var under=age!==null && age<18;
+        var field=dob.closest('.ah-field');
+        var err=field?qs('.ah-field-error[data-ah-live-dob]', field):null;
+        if(!err && field){
+          err=document.createElement('p');
+          err.className='ah-field-error';
+          err.setAttribute('data-ah-live-dob','1');
+          field.appendChild(err);
+        }
+        if(err){
+          err.hidden=!under;
+          err.textContent=under?'Du musst mindestens 18 Jahre alt sein.':'';
+        }
+        if(field) field.classList.toggle('is-invalid', under);
+        if(ageHint) ageHint.hidden=under;
+        if(submit) submit.disabled=under;
+      }
+      if(dob){
+        dob.addEventListener('change', syncAge);
+        dob.addEventListener('input', syncAge);
+        syncAge();
+      }
+      form.addEventListener('submit', function(e){
+        if(!dob) return;
+        var age=ageFromDob(dob.value);
+        if(age!==null && age<18){
+          e.preventDefault();
+          syncAge();
+          var field=dob.closest('.ah-field')||dob;
+          field.scrollIntoView({behavior:'smooth', block:'center'});
+          dob.focus();
+        }
+      });
+    });
+    var firstErr=qs('.ah-hwm27 .ah-field-error:not([hidden])');
+    if(firstErr){
+      var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.setTimeout(function(){
+        firstErr.scrollIntoView({behavior:reduce?'auto':'smooth', block:'center'});
+        var field=firstErr.closest('.ah-field, .ah-check');
+        var input=field?qs('input,select,textarea', field):null;
+        if(input) input.focus();
+      }, 80);
+    }
+  }
+  function cleanFlowPopupUrl(){
+    try{
+      var u=new URL(window.location.href);
+      if(!u.searchParams.has('ah_popup')) return;
+      u.searchParams.delete('ah_popup');
+      history.replaceState(history.state||{}, '', u.pathname+u.search+u.hash);
+    }catch(e){}
+  }
+  function closeFlowPopup(){
+    qsa('dialog.ah-flow-dialog').forEach(function(dialog){
+      try{ if(dialog.open) dialog.close(); }catch(e){}
+      if(dialog.parentNode) dialog.parentNode.removeChild(dialog);
+    });
+    cleanFlowPopupUrl();
+  }
+  function bindFlowPopup(){
+    var dialog=qs('dialog.ah-flow-dialog[data-ah-flow-popup]');
+    if(!dialog||dialog.getAttribute('data-bound-flow')) return;
+    dialog.setAttribute('data-bound-flow','1');
+    dialog.addEventListener('click', function(e){
+      var hit=e.target.closest&&e.target.closest('a, button, [data-ah-flow-close]');
+      if(!hit||!dialog.contains(hit)) return;
+      // Dialog liegt außerhalb von #ah-hwm27-panel – bei AJAX-Nav sonst offen bleiben.
+      var href=(hit.tagName==='A') ? (hit.getAttribute('href')||'') : '';
+      if(href){
+        e.preventDefault();
+        e.stopPropagation();
+        closeFlowPopup();
+        navigate(href, true, 'panel');
+        return;
+      }
+      e.preventDefault();
+      closeFlowPopup();
+    });
+    dialog.addEventListener('close', cleanFlowPopupUrl);
+    if(dialog.showModal && !dialog.open){
+      try{ dialog.showModal(); }catch(e){}
+    }
+  }
+  function rebind(){ bindSuggest(); bindBonusSemis(); bindStepToggle(); bindCopy(); bindShare(); bindTeamForm(); bindTerms(); bindScoreLimit(); bindTipsMultistep(); bindDayAccordion(); bindJoinForm(); bindFlowPopup(); }
   function appRoot(){ return qs('.ah-hwm27[data-ah-ajax]'); }
   function appBase(){
     var root=appRoot();
@@ -2642,6 +2869,7 @@ dialog.ah-terms-dialog::backdrop{background:rgba(0,0,0,.62)}
     window.scrollTo({top:Math.max(0, top), behavior:reduce?'auto':'smooth'});
   }
   function navigate(href, push, source){
+    closeFlowPopup();
     var u=tippspielUrl(href);
     var panel=qs('#ah-hwm27-panel');
     var scrollAfter=source==='panel' || (source==='nav' && isStacked());
@@ -2817,6 +3045,16 @@ JS;
 		return $team;
 	}
 
+	/**
+	 * Nutzer hat den optionalen Team-Schritt bewusst übersprungen.
+	 *
+	 * @param int $user_id User ID.
+	 */
+	public static function user_skipped_team( $user_id = 0 ) {
+		$user_id = $user_id ? (int) $user_id : get_current_user_id();
+		return $user_id > 0 && (int) get_user_meta( $user_id, self::META_SKIP_TEAM, true ) === 1;
+	}
+
 	public static function account_edit_url() {
 		return wc_get_endpoint_url( 'edit-account', '', wc_get_page_permalink( 'myaccount' ) );
 	}
@@ -2857,6 +3095,9 @@ JS;
 			$team = self::upsert_team( $team );
 		}
 		update_user_meta( $user_id, self::META_TEAM, $team );
+		if ( '' !== $team ) {
+			delete_user_meta( $user_id, self::META_SKIP_TEAM );
+		}
 
 		$profile = get_user_meta( $user_id, self::META_PROFILE, true );
 		if ( is_array( $profile ) && ! empty( $profile['confirmed'] ) ) {
@@ -3579,18 +3820,23 @@ JS;
 		echo '<div class="ah-hwm27 ah-hwm27-single">';
 		self::render_notices( $uid );
 		self::render_panel( $uid, self::base_url(), $view );
+		self::maybe_render_flow_popup( $uid, self::base_url() );
 		echo '</div>';
 	}
 
 	private static function render_notices( $uid ) {
-		$flash = get_user_meta( $uid, self::META_FLASH, true );
+		$has_popup = isset( $_GET['ah_popup'] ) && '' !== sanitize_key( wp_unslash( $_GET['ah_popup'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$flash     = get_user_meta( $uid, self::META_FLASH, true );
 		if ( is_string( $flash ) && '' !== $flash ) {
 			delete_user_meta( $uid, self::META_FLASH );
-			self::echo_banner( 'ok', esc_html( $flash ) );
+			if ( ! $has_popup ) {
+				self::echo_banner( 'ok', esc_html( $flash ) );
+			}
 		}
 		if ( isset( $_GET['ah_msg'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			$msg = sanitize_text_field( wp_unslash( $_GET['ah_msg'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			self::echo_banner( 'ok', esc_html( $msg ) );
+			// Bonus-Hinweis darf neben dem Popup stehen; Erfolgsbanner ersetzen Popups.
+			self::echo_banner( $has_popup ? 'info' : 'ok', esc_html( $msg ) );
 		}
 		if ( isset( $_GET['ah_err'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			$err = sanitize_text_field( wp_unslash( $_GET['ah_err'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -3634,6 +3880,7 @@ JS;
 		echo '</div>';
 		echo '</div>';
 		echo '</div>';
+		self::maybe_render_flow_popup( $uid, $base );
 		echo '</div>';
 	}
 
@@ -3671,11 +3918,11 @@ JS;
 			),
 			'tippspiel'   => array(
 				'label' => 'Tippspiel',
-				'views' => array( 'anleitung', 'anleitung-trikots', 'tippen', 'ergebnisse', 'rangliste', 'mannschaften', 'einladen', 'teilnehmer' ),
+				'views' => array( 'anleitung', 'anleitung-trikots', 'tippen', 'ergebnisse', 'rangliste' ),
 			),
 			'trikots'     => array(
-				'label' => 'Tippspiel',
-				'views' => array(),
+				'label' => 'Team',
+				'views' => array( 'mannschaften', 'einladen', 'teilnehmer' ),
 			),
 			'mehr'        => array(
 				'label' => 'Mehr',
@@ -3707,22 +3954,14 @@ JS;
 	}
 
 	/**
-	 * Start und „Wie es geht“ behalten ihr Bereichsbild. Alle anderen Seiten
-	 * nutzen das eine Hintergrundbild, sobald es gesetzt ist.
+	 * Bereichsschlüssel für eine Ansicht, oder leer.
 	 *
 	 * @param string $view View slug.
 	 */
-	private static function hero_uses_background( $view ) {
-		return ! in_array( $view, array( 'start', 'anleitung', 'anleitung-trikots' ), true );
-	}
-
-	/**
-	 * @param string $view View slug.
-	 */
-	private static function hero_area_label( $view ) {
-		foreach ( self::hero_areas() as $area ) {
+	private static function hero_area_key_for_view( $view ) {
+		foreach ( self::hero_areas() as $key => $area ) {
 			if ( in_array( $view, $area['views'], true ) ) {
-				return $area['label'];
+				return $key;
 			}
 		}
 		return '';
@@ -3731,19 +3970,35 @@ JS;
 	/**
 	 * @param string $view View slug.
 	 */
-	private static function hero_id_for_view( $view ) {
-		if ( self::hero_uses_background( $view ) ) {
-			$bg = self::hero_image_id( 'hintergrund' );
-			if ( $bg ) {
-				return $bg;
+	private static function hero_area_label( $view ) {
+		$key = self::hero_area_key_for_view( $view );
+		if ( '' === $key ) {
+			return '';
+		}
+		$areas = self::hero_areas();
+		return (string) ( $areas[ $key ]['label'] ?? '' );
+	}
+
+	/**
+	 * Titelbild des Bereichs hat Vorrang. Hintergrundbild nur als Fallback
+	 * (dünner Titelbalken), wenn für den Bereich kein Bild gesetzt ist.
+	 *
+	 * @param string $view View slug.
+	 * @return array{id:int,band:bool}
+	 */
+	private static function hero_for_view( $view ) {
+		$area_key = self::hero_area_key_for_view( $view );
+		if ( '' !== $area_key ) {
+			$area_id = self::hero_image_id( $area_key );
+			if ( $area_id ) {
+				return array( 'id' => $area_id, 'band' => false );
 			}
 		}
-		foreach ( self::hero_areas() as $key => $area ) {
-			if ( in_array( $view, $area['views'], true ) ) {
-				return self::hero_image_id( $key );
-			}
+		$bg = self::hero_image_id( 'hintergrund' );
+		if ( $bg ) {
+			return array( 'id' => $bg, 'band' => true );
 		}
-		return 0;
+		return array( 'id' => 0, 'band' => false );
 	}
 
 	/**
@@ -3753,20 +4008,42 @@ JS;
 	 * @param int    $uid  User ID.
 	 */
 	private static function render_hero( $view, $uid ) {
-		$img_id = self::hero_id_for_view( $view );
-		if ( ! $img_id ) {
+		$hero = self::hero_for_view( $view );
+		if ( empty( $hero['id'] ) ) {
 			return;
 		}
-		$label = self::hero_area_label( $view );
-		$band  = self::hero_uses_background( $view ) && self::hero_image_id( 'hintergrund' );
-		echo '<header class="ah-hero' . ( $band ? ' ah-hero--band' : '' ) . '">';
-		echo wp_get_attachment_image( $img_id, 'large', false, array( 'class' => 'ah-hero-img', 'alt' => '', 'loading' => 'eager', 'sizes' => '(max-width: 960px) 100vw, 820px' ) );
+		echo '<header class="ah-hero' . ( ! empty( $hero['band'] ) ? ' ah-hero--band' : '' ) . '">';
+		echo wp_get_attachment_image( (int) $hero['id'], 'large', false, array( 'class' => 'ah-hero-img', 'alt' => '', 'loading' => 'eager', 'sizes' => '(max-width: 960px) 100vw, 820px' ) );
+		$eyebrow = ( 'start' === $view )
+			? array( 'text' => '', 'sentence' => false )
+			: self::hero_eyebrow( $view );
 		echo '<div class="ah-hero-text">';
-		if ( '' !== $label ) {
-			echo '<span class="ah-hero-area">' . esc_html( $label ) . '</span>';
+		if ( '' !== $eyebrow['text'] ) {
+			$class = 'ah-hero-area' . ( ! empty( $eyebrow['sentence'] ) ? ' ah-hero-area--sentence' : '' );
+			echo '<span class="' . esc_attr( $class ) . '">' . esc_html( $eyebrow['text'] ) . '</span>';
 		}
 		echo '<h2 class="ah-hero-title">' . esc_html( self::view_title( $view, $uid ) ) . '</h2></div>';
 		echo '</header>';
+	}
+
+	/**
+	 * Übertitel im Hero (Bereichsname oder seitenbezogener Claim).
+	 *
+	 * @param string $view View slug.
+	 * @return array{text:string,sentence:bool}
+	 */
+	private static function hero_eyebrow( $view ) {
+		if ( 'mannschaften' === $view ) {
+			return array(
+				'text'     => 'Ab ' . self::SHIP_MIN . ' Mitspielern gibt’s Trikots fürs ganze Team.',
+				'sentence' => true,
+			);
+		}
+		$label = self::hero_area_label( $view );
+		return array(
+			'text'     => $label,
+			'sentence' => false,
+		);
 	}
 
 	private static function render_panel( $uid, $base, $view ) {
@@ -4013,7 +4290,7 @@ JS;
 		if ( '' === $url || wp_parse_url( $url, PHP_URL_HOST ) !== wp_parse_url( home_url(), PHP_URL_HOST ) ) {
 			return '';
 		}
-		return remove_query_arg( array( 'view', 'tab', 'goal', 'ah_msg', 'ah_err' ), $url );
+		return remove_query_arg( array( 'view', 'tab', 'goal', 'ah_msg', 'ah_err', 'ah_popup' ), $url );
 	}
 
 	/**
@@ -4088,17 +4365,13 @@ JS;
 	 * @param string $view Active view.
 	 */
 	public static function render_side_nav( $uid, $base, $view ) {
-		$sections = array(
-			array(
-				'label' => 'Tippspiel',
-				'items' => array(
-					array( 'tippen', 'Tipps abgeben', 'pencil' ),
-					array( 'mannschaften', 'Team zusammenstellen', 'users' ),
-					array( 'ergebnisse', 'Ergebnisse', 'check' ),
-					array( 'rangliste', 'Rangliste', 'trophy' ),
-					array( 'teilnehmer', 'Teilnehmende Mannschaften', 'list' ),
-				),
-			),
+		$menu_items = array(
+			array( 'start', 'Start', 'home' ),
+			array( 'tippen', 'Tipps abgeben', 'pencil' ),
+			array( 'mannschaften', 'Mannschaft erstellen (optional)', 'users' ),
+			array( 'ergebnisse', 'Ergebnisse', 'check' ),
+			array( 'rangliste', 'Rangliste', 'trophy' ),
+			array( 'teilnehmer', 'Teilnehmende Mannschaften', 'list' ),
 		);
 
 		echo '<button type="button" class="ah-toc-toggle" aria-expanded="false" aria-controls="ah-toc-body">';
@@ -4108,25 +4381,12 @@ JS;
 		echo '<div class="ah-toc-body" id="ah-toc-body">';
 
 		echo '<div class="ah-toc-group">';
-		echo '<p class="ah-toc-title">Gewinnspiel</p>';
-		echo '<ul class="ah-toc"><li>';
-		self::toc_anchor( $base, 'start', 'Start', $view, 'home' );
-		echo '</li></ul></div>';
-
-		echo '<div class="ah-toc-group">';
-		echo '<p class="ah-toc-title">Gewinnmöglichkeiten</p>';
+		echo '<p class="ah-toc-title">Menü</p>';
 		echo '<ul class="ah-toc">';
-		foreach ( $sections as $section ) {
-			$views = wp_list_pluck( $section['items'], 0 );
+		foreach ( $menu_items as $item ) {
 			echo '<li>';
-			self::toc_anchor( $base, $views[0], $section['label'], $view, '', $views );
-			echo '<ul class="ah-toc-sub">';
-			foreach ( $section['items'] as $item ) {
-				echo '<li>';
-				self::toc_anchor( $base, $item[0], $item[1], $view, $item[2] );
-				echo '</li>';
-			}
-			echo '</ul></li>';
+			self::toc_anchor( $base, $item[0], $item[1], $view, $item[2] );
+			echo '</li>';
 		}
 		echo '</ul></div>';
 
@@ -4205,6 +4465,7 @@ JS;
 			'shirt'     => '<path d="M20.4 6.6 16 4a4 4 0 0 1-8 0L3.6 6.6a1 1 0 0 0-.5 1.2l1.4 3.5a1 1 0 0 0 1 .6H7v8a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-8h1.5a1 1 0 0 0 1-.6l1.4-3.5a1 1 0 0 0-.5-1.2Z"/>',
 			'share'     => '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
 			'link'      => '<path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7.1-7.1l-1.2 1.2"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7.1 7.1l1.2-1.2"/>',
+			'copy'      => '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
 			'mail'      => '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/>',
 			'whatsapp'  => '<path d="M20.5 11.6A8.5 8.5 0 0 1 7.1 19.2L3.5 20.5l1.4-3.5A8.5 8.5 0 1 1 20.5 11.6Z"/><path d="M9.2 9.8c.3-.6.5-.6.8-.6h.6c.2 0 .4 0 .5.4l.8 2c.1.2 0 .4-.1.6l-.4.5c-.1.1-.2.3 0 .5.3.5 1 1.4 2 2 .7.4 1 .3 1.3.2l1-.5c.2-.1.4 0 .5.1l1.6 1c.2.1.3.3.2.5-.3.9-1.5 1.5-2.3 1.4-2.2-.2-5.4-2-7-4.8-1-1.6-1.2-2.8-1.1-3.5.1-.7.8-1.6 1.5-1.8Z"/>',
 			'arrow-right' => '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
@@ -4556,10 +4817,7 @@ JS;
 	}
 
 	public static function render_start( $uid, $base ) {
-		echo '<div class="ah-card"><h2>Wie es geht</h2>';
-		echo '<p class="ah-lead">Ein Tippspiel: Spiele tippen, Punkte sammeln und mit der Mannschaft Trikots holen.</p></div>';
 		self::render_howto_tips( $uid, $base );
-		self::render_howto_jerseys( $uid, $base );
 	}
 
 	/**
@@ -4579,43 +4837,83 @@ JS;
 	}
 
 	public static function render_howto_tips( $uid, $base ) {
-		$joined = self::is_joined( $uid );
-		$prog   = $joined ? self::tips_progress( $uid ) : array( 'bonus' => false, 'open' => 0, 'tipped' => 0 );
+		$joined     = self::is_joined( $uid );
+		$pending    = self::is_pending( $uid );
+		$prog       = $joined ? self::tips_progress( $uid ) : array( 'bonus' => false, 'open' => 0, 'tipped' => 0 );
+		$team       = self::account_team( $uid );
+		$team_n     = '' !== $team ? self::team_count( $team ) : 0;
+		$bonus_ok   = $joined && ( ! empty( $prog['bonus'] ) || self::bonus_user_locked( $uid ) );
+		$matches_ok = $joined && (
+			( (int) $prog['open'] > 0 && (int) $prog['tipped'] >= (int) $prog['open'] )
+			|| ( 0 === (int) $prog['open'] && ( (int) $prog['tipped'] > 0 || $bonus_ok ) )
+		);
+		$tips_done  = $bonus_ok && $matches_ok;
+		$team_done  = ( '' !== $team && $team_n >= self::SHIP_MIN ) || self::user_skipped_team( $uid );
+		// Nur der erste offene Schritt bekommt den CTA (durchklicken).
+		$focus      = ! $joined ? 'join' : ( ! $tips_done ? 'tips' : ( ! $team_done ? 'team' : '' ) );
 
 		echo '<div class="ah-card"><h2>Tippspiel – so geht’s</h2>';
 		self::render_howto_steps(
 			array(
 				array(
-					'title' => 'Anmelden und bestätigen',
-					'text'  => 'Trikotgröße wählen, Teilnahmebedingungen annehmen und den Link in der Bestätigungsmail anklicken.',
-					'done'  => $joined,
+					'title'  => 'Anmelden und bestätigen',
+					'text'   => 'Trikotgröße wählen, Teilnahmebedingungen annehmen und den Link in der Bestätigungsmail anklicken.',
+					'done'   => $joined,
+					'action' => ( 'join' === $focus )
+						? static function () use ( $base, $pending ) {
+							echo '<div class="ah-row">';
+							echo '<a class="ah-btn" href="' . esc_url( add_query_arg( 'view', 'anmeldung', $base ) ) . '">' . esc_html( $pending ? 'Zur Bestätigung' : 'Jetzt mitmachen' ) . '</a>';
+							echo '</div>';
+						}
+						: null,
 				),
 				array(
-					'title' => 'Bonusfragen beantworten',
-					'text'  => 'Turniersieger und die vier Halbfinalisten. Änderbar bis 5 Minuten vor dem ersten Spiel, auch nach dem Speichern.',
-					'done'  => $joined && ( ! empty( $prog['bonus'] ) || self::bonus_user_locked( $uid ) ),
+					'title'  => 'Spiele tippen',
+					'text'   => 'Bonusfragen (Turniersieger + 4 Halbfinalisten) und alle Spiele tippen. Tipps und Bonus bleiben bis 5 Minuten vor dem jeweiligen Anpfiff bzw. dem ersten Spiel änderbar.',
+					'done'   => $tips_done,
+					'action' => ( 'tips' === $focus )
+						? static function () use ( $base ) {
+							echo '<div class="ah-row">';
+							echo '<a class="ah-btn" href="' . esc_url( add_query_arg( 'view', 'tippen', $base ) ) . '">Tipps abgeben</a>';
+							echo '</div>';
+						}
+						: null,
 				),
 				array(
-					'title' => 'Spiele tippen',
-					'text'  => 'Bis 5 Minuten vor Anpfiff. Gespeicherte Tipps bleiben bis dahin änderbar.',
-					'done'  => $joined && (
-						( $prog['open'] > 0 && $prog['tipped'] >= $prog['open'] )
-						|| ( 0 === (int) $prog['open'] && (int) $prog['tipped'] > 0 )
-					),
+					'title'  => 'Mannschaft erstellen (optional) und Trikots gewinnen',
+					'text'   => 'Verein eintragen, Mitspieler einladen und ab ' . self::SHIP_MIN . ' bestätigten Teilnehmern Trikots fürs ganze Team holen – unabhängig von der Tipprangliste.',
+					'done'   => $team_done,
+					'action' => ( 'team' === $focus )
+						? static function () use ( $base, $team, $uid ) {
+							$skipped = self::user_skipped_team( $uid );
+							echo '<div class="ah-row">';
+							echo '<a class="ah-btn secondary" href="' . esc_url( add_query_arg( 'view', 'mannschaften', $base ) ) . '">' . esc_html( '' !== $team ? 'Zum Team' : 'Mannschaft erstellen' ) . '</a>';
+							if ( '' === $team && ! $skipped ) {
+								echo '<form method="post" action="' . esc_url( self::action_url() ) . '">';
+								echo '<input type="hidden" name="action" value="ah_hwm27_action" />';
+								self::return_field();
+								echo '<input type="hidden" name="ah_do" value="skip_team" />';
+								wp_nonce_field( self::NONCE, 'ah_nonce' );
+								echo '<button class="ah-btn secondary" type="submit">Ich möchte kein Team erstellen</button>';
+								echo '</form>';
+							}
+							echo '</div>';
+						}
+						: null,
 				),
 				array(
 					'title' => 'Punkte sammeln',
-					'text'  => 'Nach jedem Spiel siehst du deine Punkte unter „Ergebnisse“ und deinen Platz in der Rangliste.',
+					'text'  => 'Nach jedem Spiel siehst du deine Punkte unter „Ergebnisse“ und deinen Platz in der Rangliste. Extra-Pakete gibt’s für die Top Tipper.',
 				),
 			)
 		);
 
 		echo '<h3 class="ah-subhead">Punkte</h3>';
 		echo '<table class="ah-points-table"><thead><tr><th>Trefferart</th><th>Beispiel (Tipp vs. Ergebnis)</th><th>Punkte</th></tr></thead><tbody>';
-		echo '<tr><td>Exaktes Ergebnis</td><td>Tipp 2:1, Ergebnis 2:1</td><td>4 Punkte</td></tr>';
-		echo '<tr><td>Richtige Tordifferenz (nur bei Sieg oder Niederlage)</td><td>Tipp 2:1, Ergebnis 3:2</td><td>3 Punkte</td></tr>';
-		echo '<tr><td>Richtige Tendenz (inklusive Remis)</td><td>Tipp 2:1, Ergebnis 2:0</td><td>2 Punkte</td></tr>';
-		echo '<tr><td>Falsch</td><td>Tipp 2:1, Ergebnis 1:2</td><td>0 Punkte</td></tr>';
+		echo '<tr><td>Exaktes Ergebnis</td><td>Tipp 21:19, Ergebnis 21:19</td><td>4 Punkte</td></tr>';
+		echo '<tr><td>Richtige Tordifferenz (nur bei Sieg oder Niederlage)</td><td>Tipp 21:19, Ergebnis 24:22</td><td>3 Punkte</td></tr>';
+		echo '<tr><td>Richtige Tendenz (inklusive Remis)</td><td>Tipp 21:19, Ergebnis 25:20</td><td>2 Punkte</td></tr>';
+		echo '<tr><td>Falsch</td><td>Tipp 21:19, Ergebnis 18:22</td><td>0 Punkte</td></tr>';
 		echo '<tr><td>' . self::double_pill() . '</td><td>Markierte Spiele</td><td>doppelte Punkte</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<tr><td>Turniersieger</td><td>Bonusfrage</td><td>' . esc_html( (string) self::BONUS_WINNER_PTS ) . ' Punkte</td></tr>';
 		echo '<tr><td>Halbfinalist</td><td>Bonusfrage, je Team</td><td>' . esc_html( (string) self::BONUS_SEMI_PTS ) . ' Punkte</td></tr>';
@@ -4624,65 +4922,24 @@ JS;
 
 		echo '<p class="ah-howto-note"><strong>Gewinn:</strong> Extra-Pakete für die besten ' . esc_html( (string) self::TOP_TIPPERS ) . ' Tipper.</p>';
 
-		echo '<div class="ah-row">';
 		if ( $joined ) {
-			echo '<a class="ah-btn" href="' . esc_url( add_query_arg( 'view', 'tippen', $base ) ) . '">Jetzt tippen</a>';
+			echo '<div class="ah-row">';
 			echo '<a class="ah-btn secondary" href="' . esc_url( add_query_arg( 'view', 'rangliste', $base ) ) . '">Zur Rangliste</a>';
-		} else {
-			echo '<a class="ah-btn" href="' . esc_url( add_query_arg( 'view', 'anmeldung', $base ) ) . '">' . esc_html( self::is_pending( $uid ) ? 'Zur Bestätigung' : 'Jetzt mitmachen' ) . '</a>';
+			echo '</div>';
 		}
-		echo '</div></div>';
+		echo '</div>';
 	}
 
 	public static function render_howto_jerseys( $uid, $base ) {
-		$team   = self::account_team( $uid );
-		$team_n = '' !== $team ? self::team_count( $team ) : 0;
-
-		echo '<div class="ah-card"><h2>Trikots für deine Mannschaft – so geht’s</h2>';
-		echo '<p class="ah-lead">Ab ' . esc_html( (string) self::SHIP_MIN ) . ' bestätigten Mitspielern aus deiner Mannschaft gibt’s Trikots fürs ganze Team.</p>';
-		self::render_howto_steps(
-			array(
-				array(
-					'title' => 'Team zusammenstellen',
-					'text'  => 'Trag deinen Verein ein oder wähle ihn aus der Liste.',
-					'done'  => '' !== $team,
-				),
-				array(
-					'title'  => 'Mitspieler einladen',
-					'text'   => 'Teile den Einladungstext per WhatsApp oder kopiere ihn.',
-					'action' => static function () use ( $base ) {
-						echo '<a class="ah-btn secondary" href="' . esc_url( add_query_arg( 'view', 'mannschaften', $base ) ) . '">Team zusammenstellen</a>';
-					},
-				),
-				array(
-					'title' => 'Alle melden sich an',
-					'text'  => 'Jeder Mitspieler meldet sich mit eigenem Konto an und bestätigt per E-Mail.',
-				),
-				array(
-					'title' => 'Ab ' . self::SHIP_MIN . ' Mitspielern',
-					'text'  => 'Ist das Ziel erreicht, schicken wir die Trikots für eure Mannschaft los.',
-					'done'  => $team_n >= self::SHIP_MIN,
-				),
-			)
-		);
-
-		if ( '' !== $team ) {
-			$pct = (int) min( 100, round( $team_n / self::SHIP_MIN * 100 ) );
-			echo '<div class="ah-howto-note"><div class="ah-progress-head"><strong>' . esc_html( $team ) . '</strong><span>' . esc_html( $team_n . ' von ' . self::SHIP_MIN . ' Mitspielern' ) . '</span></div>';
-			echo '<div class="ah-progress" role="progressbar" aria-label="Mitspieler" aria-valuemin="0" aria-valuemax="' . esc_attr( (string) self::SHIP_MIN ) . '" aria-valuenow="' . esc_attr( (string) $team_n ) . '"><i style="width:' . esc_attr( (string) $pct ) . '%"></i></div></div>';
-		}
-
-		echo '<div class="ah-row">';
-		echo '<a class="ah-btn" href="' . esc_url( add_query_arg( 'view', 'mannschaften', $base ) ) . '">Team zusammenstellen</a>';
-		echo '</div></div>';
+		// Deep-Link „anleitung-trikots“: gleiche Start-Anleitung (Team-Schritt ist dort integriert).
+		self::render_howto_tips( $uid, $base );
 	}
 
 	public static function render_teams( $uid, $base ) {
 		$teams = (array) get_option( self::OPT_TEAMS, array() );
 		$my    = self::account_team( $uid );
-		$my_lc = strtolower( $my );
 		echo '<div class="ah-card"><h2>Team zusammenstellen</h2>';
-		echo '<p class="ah-muted">Ab ' . esc_html( (string) self::SHIP_MIN ) . ' Mitspielern gibt’s Trikots fürs ganze Team.</p>';
+		echo '<p class="ah-muted">Verein eintragen, Mitspieler einladen – unabhängig von der Tipprangliste.</p>';
 
 		if ( '' !== $my ) {
 			$team_n = self::team_count( $my );
@@ -4692,66 +4949,31 @@ JS;
 			echo '<li><span class="ah-fact-label">Teamlead</span><span class="ah-fact-value">' . esc_html( '' !== $lead ? $lead : 'noch nicht eingetragen' ) . '</span></li>';
 			echo '<li><span class="ah-fact-label">Mitspieler</span><span class="ah-fact-value">' . esc_html( self::people_label( $team_n ) ) . ' / ' . esc_html( (string) self::SHIP_MIN ) . '</span></li>';
 			echo '</ul></div>';
-			$data = self::invite_share_data( $uid, $base );
-			if ( $data ) {
+			if ( '' === $lead ) {
+				self::render_claim_lead_form( $uid );
+			}
+			if ( self::invite_share_data( $uid, $base ) ) {
 				echo '<h3 class="ah-subhead">Freunde einladen</h3>';
-				echo '<p class="ah-muted">Teile den Text, damit Mitspieler eurer Mannschaft beitreten.</p>';
-				echo '<div class="ah-field"><label for="ah-invite-text">Einladungstext</label>';
-				echo '<textarea id="ah-invite-text" rows="3" readonly>' . esc_textarea( $data['text'] ) . '</textarea></div>';
 				echo '<div class="ah-row">';
 				self::render_invite_share( $uid, $base, 'Freunde einladen' );
 				echo '</div>';
 			}
 		} else {
-		echo '<form method="post" action="' . esc_url( self::action_url() ) . '" data-ah-team-form data-ah-teams="' . esc_attr( implode( "\n", $teams ) ) . '">';
-		echo '<input type="hidden" name="action" value="ah_hwm27_action" />';
-		self::return_field();
-		echo '<input type="hidden" name="ah_do" value="save_team" />';
-		wp_nonce_field( self::NONCE, 'ah_nonce' );
-		echo '<div class="ah-field"><label for="ah-team-input">Deine Mannschaft</label>';
-		echo '<span class="ah-suggest" style="display:block;position:relative">';
-		echo '<input type="text" name="ah_hwm27_team" id="ah-team-input" value="' . esc_attr( $my ) . '" autocomplete="off" placeholder="z. B. TuS Bünde" />';
-		echo '<div class="ah-suggest-list" hidden></div></span>';
-		echo '<span class="description">Bestehende Mannschaft wählen oder einen neuen Namen eintippen.</span></div>';
-		self::render_lead_part();
-		echo '<div class="ah-row">';
-		echo '<button class="ah-btn" type="submit">Mannschaft eintragen</button>';
-		echo '</div>';
-		echo '</form>';
-		}
-
-		$rows = array();
-		foreach ( $teams as $team ) {
-			$n = self::team_count( $team );
-			if ( $n < 1 ) {
-				continue;
-			}
-			$rows[] = array(
-				'team' => $team,
-				'n'    => $n,
-			);
-		}
-		usort(
-			$rows,
-			static function ( $a, $b ) {
-				return ( $b['n'] <=> $a['n'] ) ?: strcasecmp( $a['team'], $b['team'] );
-			}
-		);
-		if ( $rows ) {
-			echo '<h3 class="ah-subhead">Andere Mannschaften</h3>';
-			echo '<div class="ah-chips">';
-			foreach ( $rows as $row ) {
-				$team = $row['team'];
-				$n    = $row['n'];
-				$mine = '' !== $my_lc && strtolower( $team ) === $my_lc;
-				echo '<span class="ah-chip"' . ( $mine ? ' style="border-color:color-mix(in srgb,currentColor 40%,transparent);background:color-mix(in srgb,currentColor 10%,transparent);color:inherit;font-weight:700"' : '' ) . '>';
-				echo '<strong>' . esc_html( $team ) . '</strong> · ' . esc_html( self::people_label( $n ) );
-				if ( $mine ) {
-					echo ' · Du';
-				}
-				echo '</span>';
-			}
+			echo '<form method="post" action="' . esc_url( self::action_url() ) . '" data-ah-team-form data-ah-teams="' . esc_attr( implode( "\n", $teams ) ) . '">';
+			echo '<input type="hidden" name="action" value="ah_hwm27_action" />';
+			self::return_field();
+			echo '<input type="hidden" name="ah_do" value="save_team" />';
+			wp_nonce_field( self::NONCE, 'ah_nonce' );
+			echo '<div class="ah-field"><label for="ah-team-input">Deine Mannschaft</label>';
+			echo '<span class="ah-suggest" style="display:block;position:relative">';
+			echo '<input type="text" name="ah_hwm27_team" id="ah-team-input" value="' . esc_attr( $my ) . '" autocomplete="off" placeholder="z. B. TuS Bünde" />';
+			echo '<div class="ah-suggest-list" hidden></div></span>';
+			echo '<span class="description">Bestehende Mannschaft wählen oder einen neuen Namen eintippen.</span></div>';
+			self::render_lead_part();
+			echo '<div class="ah-row">';
+			echo '<button class="ah-btn" type="submit">Mannschaft eintragen</button>';
 			echo '</div>';
+			echo '</form>';
 		}
 
 		self::render_joined_people( $uid );
@@ -4764,47 +4986,45 @@ JS;
 	 * @param int $uid Current user.
 	 */
 	private static function render_joined_people( $uid ) {
+		$my_team = self::account_team( $uid );
+		echo '<h3 class="ah-subhead">Wer schon dabei ist</h3>';
+		if ( '' === $my_team ) {
+			echo '<p class="ah-muted">Trage zuerst deine Mannschaft ein – dann siehst du hier deine Mitspieler.</p>';
+			return;
+		}
+
 		$rows = array();
 		foreach ( self::joined_users_sorted() as $id ) {
 			$profile = self::get_profile( $id );
-			$nick    = trim( (string) ( $profile['nickname'] ?? '' ) );
+			$team    = self::normalize_team( $profile['team'] ?? '' );
+			if ( '' === $team || 0 !== strcasecmp( $team, $my_team ) ) {
+				continue;
+			}
+			$nick = trim( (string) ( $profile['nickname'] ?? '' ) );
 			if ( '' === $nick ) {
 				$nick = trim( (string) ( $profile['name'] ?? '' ) );
 			}
 			if ( '' === $nick ) {
 				$nick = 'Mitspieler';
 			}
-			$team   = self::normalize_team( $profile['team'] ?? '' );
 			$rows[] = array(
 				'name' => $nick,
-				'team' => $team,
 				'you'  => (int) $id === (int) $uid,
-				'lead' => '' !== $team && self::team_lead_id( $team ) === (int) $id,
+				'lead' => self::team_lead_id( $team ) === (int) $id,
 			);
 		}
 		usort(
 			$rows,
 			static function ( $a, $b ) {
-				$team = strcasecmp( (string) $a['team'], (string) $b['team'] );
-				if ( 0 !== $team ) {
-					if ( '' === $a['team'] ) {
-						return 1;
-					}
-					if ( '' === $b['team'] ) {
-						return -1;
-					}
-					return $team;
-				}
 				return strcasecmp( (string) $a['name'], (string) $b['name'] );
 			}
 		);
 
-		echo '<h3 class="ah-subhead">Wer schon dabei ist</h3>';
 		if ( ! $rows ) {
-			echo '<p class="ah-muted">Noch niemand nimmt teil.</p>';
+			echo '<p class="ah-muted">In deiner Mannschaft ist noch niemand bestätigt.</p>';
 			return;
 		}
-		echo '<table><thead><tr><th>Spielername</th><th>Mannschaft</th></tr></thead><tbody>';
+		echo '<table><thead><tr><th>Spielername</th></tr></thead><tbody>';
 		foreach ( $rows as $row ) {
 			$marks = array();
 			if ( $row['lead'] ) {
@@ -4817,8 +5037,7 @@ JS;
 			if ( $marks ) {
 				$label .= ' · ' . implode( ' · ', $marks );
 			}
-			$team_label = '' !== $row['team'] ? $row['team'] : 'ohne Mannschaft';
-			echo '<tr><td>' . esc_html( $label ) . '</td><td>' . esc_html( $team_label ) . '</td></tr>';
+			echo '<tr><td>' . esc_html( $label ) . '</td></tr>';
 		}
 		echo '</tbody></table>';
 	}
@@ -4872,6 +5091,8 @@ JS;
 		echo '<div class="ah-share-menu" role="menu" hidden>';
 		echo '<button type="button" class="ah-share-item" role="menuitem" data-ah-copy-text="' . esc_attr( $data['url'] ) . '">';
 		echo self::icon( 'link' ) . '<span>Link kopieren</span></button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '<button type="button" class="ah-share-item" role="menuitem" data-ah-copy-text="' . esc_attr( $data['text'] ) . '">';
+		echo self::icon( 'copy' ) . '<span>Nachricht kopieren</span></button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<button type="button" class="ah-share-item" role="menuitem" data-ah-share-url="' . esc_url( $wa_url ) . '">';
 		echo self::icon( 'whatsapp' ) . '<span>Auf WhatsApp teilen</span></button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<button type="button" class="ah-share-item" role="menuitem" data-ah-share-url="' . esc_url( $mail_url ) . '">';
@@ -4880,7 +5101,7 @@ JS;
 	}
 
 	/**
-	 * Freunde einladen – Share-Menü + Einladungstext.
+	 * Freunde einladen – Share-Menü.
 	 */
 	public static function render_invite( $uid, $base ) {
 		$team   = self::account_team( $uid );
@@ -4892,16 +5113,110 @@ JS;
 			echo '<p><a class="ah-btn" href="' . esc_url( add_query_arg( 'view', 'mannschaften', $base ) ) . '">Team zusammenstellen</a></p></div>';
 			return;
 		}
-		$data = self::invite_share_data( $uid, $base );
 		echo '<div class="ah-meta-box"><ul class="ah-facts">';
 		echo '<li><span class="ah-fact-label">Mannschaft</span><span class="ah-fact-value">' . esc_html( $team ) . '</span></li>';
 		echo '<li><span class="ah-fact-label">Mitspieler</span><span class="ah-fact-value">' . esc_html( self::people_label( $team_n ) ) . ' / ' . esc_html( (string) self::SHIP_MIN ) . '</span></li>';
 		echo '</ul></div>';
-		echo '<div class="ah-field"><label for="ah-invite-text">Einladungstext</label>';
-		echo '<textarea id="ah-invite-text" rows="3" readonly>' . esc_textarea( $data['text'] ) . '</textarea></div>';
 		echo '<div class="ah-row">';
 		self::render_invite_share( $uid, $base, 'Freunde einladen' );
 		echo '</div></div>';
+	}
+
+	/**
+	 * Standardtexte für Übergabe-Popups (nach Tipps / nach Anmeldung).
+	 *
+	 * @return array{after_tips:array<string,string>,after_join:array<string,string>}
+	 */
+	public static function default_popup_copy() {
+		return array(
+			'after_tips' => array(
+				'title'         => 'Erfolgreich, du bist dabei!',
+				'text'          => 'Deine Tipps sind gespeichert. Du nimmst am Tippspiel teil.',
+				'team_text'     => 'Optional: Erstelle jetzt eine Mannschaft. Ab ' . (string) self::SHIP_MIN . ' bestätigten Mitspielern bekommt euer Team kostenlose Trikots.',
+				'winners_text'  => 'Gewinner werden per E-Mail benachrichtigt.',
+				'btn_primary'   => 'Mannschaft erstellen',
+				'btn_secondary' => 'Schließen',
+			),
+			'after_join' => array(
+				'title'         => 'Anmeldung bestätigt',
+				'text'          => 'Alles klar – als Nächstes tippst du Spiele und Bonusfragen.',
+				'team_text'     => '',
+				'winners_text'  => 'Gewinner werden per E-Mail benachrichtigt.',
+				'btn_primary'   => 'Tipps abgeben',
+				'btn_secondary' => 'Später',
+			),
+		);
+	}
+
+	/**
+	 * Popup-Texte aus Option oder Standard.
+	 *
+	 * @param string $key after_tips|after_join.
+	 * @return array<string,string>
+	 */
+	public static function popup_copy( $key ) {
+		$defaults = self::default_popup_copy();
+		if ( ! isset( $defaults[ $key ] ) ) {
+			return array();
+		}
+		$stored = get_option( self::OPT_POPUPS, array() );
+		$stored = is_array( $stored ) ? $stored : array();
+		$block  = isset( $stored[ $key ] ) && is_array( $stored[ $key ] ) ? $stored[ $key ] : array();
+		$out    = $defaults[ $key ];
+		foreach ( $out as $field => $fallback ) {
+			if ( isset( $block[ $field ] ) && is_string( $block[ $field ] ) && '' !== trim( $block[ $field ] ) ) {
+				$out[ $field ] = sanitize_text_field( $block[ $field ] );
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Übergabe-Dialog nach Tipps oder Anmeldung (per ?ah_popup=).
+	 *
+	 * @param int    $uid  User ID.
+	 * @param string $base Tippspiel-URL.
+	 */
+	private static function maybe_render_flow_popup( $uid, $base ) {
+		$key = isset( $_GET['ah_popup'] ) ? sanitize_key( wp_unslash( $_GET['ah_popup'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( ! in_array( $key, array( 'after_tips', 'after_join' ), true ) ) {
+			return;
+		}
+		$copy = self::popup_copy( $key );
+		if ( ! $copy ) {
+			return;
+		}
+
+		$primary_url   = $base;
+		$primary_label = (string) ( $copy['btn_primary'] ?? '' );
+		if ( 'after_tips' === $key ) {
+			$team = self::account_team( $uid );
+			$primary_url = add_query_arg( 'view', 'mannschaften', $base );
+			if ( '' !== $team ) {
+				$primary_label = 'Zum Team';
+			}
+		} else {
+			$primary_url = add_query_arg( 'view', 'tippen', $base );
+		}
+
+		echo '<dialog class="ah-flow-dialog" data-ah-flow-popup="' . esc_attr( $key ) . '">';
+		echo '<h2>' . esc_html( (string) ( $copy['title'] ?? '' ) ) . '</h2>';
+		if ( ! empty( $copy['text'] ) ) {
+			echo '<p class="ah-flow-text">' . esc_html( (string) $copy['text'] ) . '</p>';
+		}
+		if ( ! empty( $copy['team_text'] ) ) {
+			echo '<p class="ah-flow-text">' . esc_html( (string) $copy['team_text'] ) . '</p>';
+		}
+		if ( ! empty( $copy['winners_text'] ) ) {
+			echo '<p class="ah-flow-note">' . esc_html( (string) $copy['winners_text'] ) . '</p>';
+		}
+		echo '<div class="ah-row">';
+		if ( '' !== $primary_label ) {
+			echo '<a class="ah-btn" href="' . esc_url( $primary_url ) . '">' . esc_html( $primary_label ) . '</a>';
+		}
+		$secondary = (string) ( $copy['btn_secondary'] ?? 'Schließen' );
+		echo '<button type="button" class="ah-btn secondary" data-ah-flow-close>' . esc_html( $secondary ) . '</button>';
+		echo '</div></dialog>';
 	}
 
 	/**
@@ -4910,6 +5225,7 @@ JS;
 	public static function default_terms_html() {
 		return '<p>Teilnahme nur mit Shop-Konto. Pro Person eine Anmeldung. Gespeicherte Tipps sind endgültig und nicht mehr änderbar.</p>'
 			. '<p>Gewinne: Extra-Pakete für die besten ' . (int) self::TOP_TIPPERS . ' Tipper sowie Mannschafts-Trikots ab ' . (int) self::SHIP_MIN . ' bestätigten Mitspielern einer Mannschaft.</p>'
+			. '<p>Gewinner werden per E-Mail benachrichtigt und müssen sich innerhalb von 14 Tagen zurückmelden.</p>'
 			. '<p>Die Teilnahmebestätigung erfolgt per E-Mail. Ohne Bestätigung ist kein Tippen möglich. Der Rechtsweg ist ausgeschlossen.</p>'
 			. '<p>Ich bin einverstanden, dass mein Name und der Name meiner Mannschaft in der Rangliste öffentlich sichtbar sind sowie dass meine Mannschaft in der Mannschaftsübersicht sichtbar ist und für weitere Teilnehmer am Trikot-Gewinnspiel (wenn diese sich der Mannschaft zugehörig fühlen) als ihre Mannschaft gewählt werden kann.</p>'
 			. '<p>Mit der Anmeldung akzeptierst du diese Bedingungen und die Verarbeitung der angegebenen Daten für das Tippspiel.</p>';
@@ -4982,47 +5298,95 @@ JS;
 		$email = self::account_email( $uid );
 		$stock = get_option( self::OPT_STOCK, array() );
 		$teams = (array) get_option( self::OPT_TEAMS, array() );
+		$draft = get_user_meta( $uid, self::META_JOIN_DRAFT, true );
+		$draft = is_array( $draft ) ? $draft : array();
+		if ( $draft ) {
+			delete_user_meta( $uid, self::META_JOIN_DRAFT );
+		}
+		$errors = isset( $draft['errors'] ) && is_array( $draft['errors'] ) ? $draft['errors'] : array();
+		$values = isset( $draft['values'] ) && is_array( $draft['values'] ) ? $draft['values'] : array();
+		$nick_v = (string) ( $values['nickname'] ?? '' );
+		$name_v = (string) ( $values['full_name'] ?? self::account_display_name( $uid ) );
+		$dob_v  = (string) ( $values['dob'] ?? '' );
+		$size_v = (string) ( $values['size'] ?? '' );
+		$team_v = (string) ( $values['team'] ?? '' );
+		$want_v = isset( $values['wants_team'] ) ? (string) $values['wants_team'] : '0';
+		$nl_v   = ! empty( $values['newsletter'] );
+		$keep_v = ! empty( $values['keep_account'] );
+		$terms_v = ! empty( $values['terms'] );
 
 		echo '<div class="ah-card"><h2>Mitmachen beim Tippspiel</h2>';
-		echo '<p class="ah-muted">Teilnahme ab 18 Jahren. Die E-Mail kommt aus deinem Shop-Konto.</p>';
+		echo '<p class="ah-muted">Die E-Mail kommt aus deinem Shop-Konto.</p>';
 		if ( '' === $email ) {
 			self::echo_banner( 'info', 'Bitte zuerst eine E-Mail unter Kontodetails eintragen.' );
 			echo '<a class="ah-btn" href="' . esc_url( $account_url ) . '">Zu den Kontodetails</a></div>';
 			return;
 		}
+		if ( $errors ) {
+			self::echo_banner( 'warn', 'Bitte prüfe die markierten Felder.', 'alert' );
+		}
 		echo '<p class="ah-muted">E-Mail: ' . esc_html( $email ) . '</p>';
+		self::echo_field_error( $errors, 'email' );
 
-		echo '<form method="post" action="' . esc_url( self::action_url() ) . '" data-ah-team-form data-ah-teams="' . esc_attr( implode( "\n", $teams ) ) . '">';
+		echo '<form method="post" action="' . esc_url( self::action_url() ) . '" data-ah-join-form data-ah-team-form data-ah-teams="' . esc_attr( implode( "\n", $teams ) ) . '">';
 		echo '<input type="hidden" name="action" value="ah_hwm27_action" />';
 		self::return_field();
 		echo '<input type="hidden" name="ah_do" value="join" />';
 		wp_nonce_field( self::NONCE, 'ah_nonce' );
 		echo '<section class="ah-form-part"><h3>Persönliche Daten</h3>';
-		echo '<div class="ah-field"><label for="ah-nick">Spielername (Spitzname)</label><input type="text" name="nickname" id="ah-nick" maxlength="40" required /></div>';
-		echo '<div class="ah-field"><label for="ah-full">Voller Name</label><input type="text" name="full_name" id="ah-full" maxlength="80" required value="' . esc_attr( self::account_display_name( $uid ) ) . '" /></div>';
-		echo '<div class="ah-field"><label for="ah-dob">Geburtsdatum</label><input type="date" name="dob" id="ah-dob" required /></div>';
-		self::render_size_field( $stock );
+		echo '<div class="ah-field' . ( isset( $errors['nickname'] ) ? ' is-invalid' : '' ) . '"><label for="ah-nick">Spielername (Spitzname)</label><input type="text" name="nickname" id="ah-nick" maxlength="40" required value="' . esc_attr( $nick_v ) . '" />';
+		self::echo_field_error( $errors, 'nickname' );
+		echo '</div>';
+		echo '<div class="ah-field' . ( isset( $errors['full_name'] ) ? ' is-invalid' : '' ) . '"><label for="ah-full">Voller Name</label><input type="text" name="full_name" id="ah-full" maxlength="80" required value="' . esc_attr( $name_v ) . '" />';
+		self::echo_field_error( $errors, 'full_name' );
+		echo '</div>';
+		echo '<div class="ah-field' . ( isset( $errors['dob'] ) ? ' is-invalid' : '' ) . '"><label for="ah-dob">Geburtsdatum</label><input type="date" name="dob" id="ah-dob" required value="' . esc_attr( $dob_v ) . '" />';
+		echo '<p class="description" data-ah-dob-hint>Teilnahme ab 18 Jahren.</p>';
+		self::echo_field_error( $errors, 'dob' );
+		echo '</div>';
+		self::render_size_field( $stock, $size_v, isset( $errors['size'] ) );
+		self::echo_field_error( $errors, 'size' );
 		echo '<p class="ah-howto-note">Wir versuchen, die Größen zu berücksichtigen, können aber keine Garantie geben. Nur solange der Vorrat reicht.</p>';
 		echo '</section>';
 		echo '<section class="ah-form-part"><h3>Mannschaft</h3>';
 		echo '<fieldset class="ah-field"><legend>Mannschaft</legend>';
-		echo '<label><input type="radio" name="wants_team" value="0" checked /> Nein</label> ';
-		echo '<label><input type="radio" name="wants_team" value="1" /> Ja</label>';
+		echo '<label><input type="radio" name="wants_team" value="0"' . ( '1' !== $want_v ? ' checked' : '' ) . ' /> Nein</label> ';
+		echo '<label><input type="radio" name="wants_team" value="1"' . ( '1' === $want_v ? ' checked' : '' ) . ' /> Ja</label>';
 		echo '</fieldset>';
-		echo '<div data-ah-team-fields hidden>';
-		echo '<div class="ah-field"><label for="ah-team-input">Name der Mannschaft</label>';
-		echo '<input type="text" name="ah_hwm27_team" id="ah-team-input" autocomplete="off" placeholder="z. B. TuS Bünde" />';
-		echo '<span class="description">Bestehende Mannschaft wählen oder einen neuen Namen eintippen.</span></div>';
+		echo '<div data-ah-team-fields' . ( '1' === $want_v ? '' : ' hidden' ) . '>';
+		echo '<div class="ah-field' . ( isset( $errors['team'] ) ? ' is-invalid' : '' ) . '"><label for="ah-team-input">Name der Mannschaft</label>';
+		echo '<span class="ah-suggest" style="display:block;position:relative">';
+		echo '<input type="text" name="ah_hwm27_team" id="ah-team-input" autocomplete="off" placeholder="z. B. TuS Bünde" value="' . esc_attr( $team_v ) . '" />';
+		echo '<div class="ah-suggest-list" hidden></div></span>';
+		echo '<span class="description">Bestehende Mannschaft wählen oder einen neuen Namen eintippen.</span>';
+		self::echo_field_error( $errors, 'team' );
+		echo '</div>';
 		echo '</div></section>';
-		self::render_lead_part( true );
-		echo '<div class="ah-check"><input type="checkbox" name="terms" id="ah-terms" value="1" required /><label for="ah-terms">Ich akzeptiere die <a href="' . esc_url( add_query_arg( 'view', 'bedingungen', self::base_url() ) ) . '" data-ah-terms>Teilnahmebedingungen</a></label></div>';
+		self::render_lead_part( '1' !== $want_v );
+		self::echo_field_error( $errors, 'add_lead' );
+		echo '<div class="ah-check' . ( isset( $errors['terms'] ) ? ' is-invalid' : '' ) . '"><input type="checkbox" name="terms" id="ah-terms" value="1"' . ( $terms_v ? ' checked' : '' ) . ' required /><label for="ah-terms">Ich akzeptiere die <a href="' . esc_url( add_query_arg( 'view', 'bedingungen', self::base_url() ) ) . '" data-ah-terms>Teilnahmebedingungen</a></label></div>';
+		self::echo_field_error( $errors, 'terms' );
 		echo '<dialog class="ah-terms-dialog" id="ah-terms-dialog">';
 		echo '<div class="ah-terms">' . self::terms_html() . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<button type="button" class="ah-btn secondary" data-ah-terms-close>Schließen</button></dialog>';
-		echo '<div class="ah-check"><input type="checkbox" name="newsletter" id="ah-nl" value="1" /><label for="ah-nl">Ja, ich möchte den Newsletter</label></div>';
-		echo '<div class="ah-check"><input type="checkbox" name="keep_account" id="ah-keep" value="1" /><label for="ah-keep">Mein Konto nach der WM behalten (für den Shop)</label></div>';
+		echo '<div class="ah-check"><input type="checkbox" name="newsletter" id="ah-nl" value="1"' . ( $nl_v ? ' checked' : '' ) . ' /><label for="ah-nl">Ja, ich möchte den Amateurhandball Newsletter</label></div>';
+		echo '<div class="ah-check"><input type="checkbox" name="keep_account" id="ah-keep" value="1"' . ( $keep_v ? ' checked' : '' ) . ' /><label for="ah-keep">Mein Konto nach der WM behalten (für den Shop)</label></div>';
 		echo '<button class="ah-btn" type="submit">Jetzt teilnehmen</button>';
+		echo '<p class="ah-submit-note">Teilnahme ab 18.</p>';
 		echo '</form></div>';
+	}
+
+	/**
+	 * Feldfehler unter dem Input.
+	 *
+	 * @param array<string,string> $errors Field => message.
+	 * @param string               $key    Field key.
+	 */
+	private static function echo_field_error( $errors, $key ) {
+		if ( empty( $errors[ $key ] ) ) {
+			return;
+		}
+		echo '<p class="ah-field-error">' . esc_html( (string) $errors[ $key ] ) . '</p>';
 	}
 
 	/**
@@ -5030,28 +5394,67 @@ JS;
 	 */
 	private static function render_lead_part( $start_hidden = false ) {
 		echo '<section class="ah-form-part" data-ah-lead-part' . ( $start_hidden ? ' hidden' : '' ) . '><h3>Teamlead</h3>';
-		echo '<p class="ah-howto-note">Die Trikots werden an den Team-Lead geschickt, also an die Person, die die Mannschaft erstellt. Deshalb brauchen wir den Namen, eine Kontakt-E-Mail und die Anschrift.</p>';
-		echo '<div class="ah-check"><input type="checkbox" name="add_lead" id="ah-add-lead" value="1" /><label for="ah-add-lead">Teamlead hinzufügen</label></div>';
+		echo '<p class="ah-howto-note">Hinweis: Versand der Trikots nur an den Teamlead, bei mindestens ' . esc_html( (string) self::SHIP_MIN ) . ' Teilnehmenden je Mannschaft. Dafür brauchen wir Name, Kontakt-E-Mail und Anschrift.</p>';
+		echo '<p class="ah-muted" data-ah-existing-lead hidden></p>';
+		echo '<div class="ah-check" data-ah-add-lead-wrap><input type="checkbox" name="add_lead" id="ah-add-lead" value="1" /><label for="ah-add-lead">Teamlead hinzufügen</label></div>';
 		echo '<div data-ah-lead-fields hidden>';
-		echo '<div class="ah-field"><label for="ah-lead-name">Name</label><input type="text" name="ah_lead_name" id="ah-lead-name" maxlength="80" /></div>';
-		echo '<div class="ah-field"><label for="ah-lead-email">Kontakt-E-Mail</label><input type="email" name="ah_lead_email" id="ah-lead-email" maxlength="120" /></div>';
-		echo '<div class="ah-field"><label for="ah-street">Straße und Hausnummer</label><input type="text" name="ah_street" id="ah-street" maxlength="120" /></div>';
-		echo '<div class="ah-field"><label for="ah-zip">Postleitzahl</label><input type="text" name="ah_zip" id="ah-zip" maxlength="12" /></div>';
-		echo '<div class="ah-field"><label for="ah-city">Ort</label><input type="text" name="ah_city" id="ah-city" maxlength="80" /></div>';
+		self::render_lead_fields();
 		echo '</div></section>';
+	}
+
+	/**
+	 * Formular: Teamlead nachträglich eintragen, wenn die Mannschaft noch keinen hat.
+	 *
+	 * @param int $uid User ID.
+	 */
+	private static function render_claim_lead_form( $uid ) {
+		$addr  = get_user_meta( $uid, self::META_ADDRESS, true );
+		$addr  = is_array( $addr ) ? $addr : array();
+		$name  = (string) ( $addr['name'] ?? self::account_display_name( $uid ) );
+		$email = (string) ( $addr['email'] ?? self::account_email( $uid ) );
+
+		echo '<h3 class="ah-subhead">Teamlead eintragen</h3>';
+		echo '<p class="ah-muted">Für eure Mannschaft fehlt noch der Teamlead. An diese Person gehen die Trikots – deshalb Name, Kontakt-E-Mail und Anschrift.</p>';
+		echo '<form method="post" action="' . esc_url( self::action_url() ) . '">';
+		echo '<input type="hidden" name="action" value="ah_hwm27_action" />';
+		self::return_field();
+		echo '<input type="hidden" name="ah_do" value="save_lead" />';
+		wp_nonce_field( self::NONCE, 'ah_nonce' );
+		self::render_lead_fields( $name, $email, (string) ( $addr['street'] ?? '' ), (string) ( $addr['zip'] ?? '' ), (string) ( $addr['city'] ?? '' ) );
+		echo '<div class="ah-row"><button class="ah-btn" type="submit">Teamlead speichern</button></div>';
+		echo '</form>';
+	}
+
+	/**
+	 * Felder für Teamlead-Kontaktdaten.
+	 *
+	 * @param string $name   Prefill name.
+	 * @param string $email  Prefill email.
+	 * @param string $street Prefill street.
+	 * @param string $zip    Prefill zip.
+	 * @param string $city   Prefill city.
+	 */
+	private static function render_lead_fields( $name = '', $email = '', $street = '', $zip = '', $city = '' ) {
+		echo '<div class="ah-field"><label for="ah-lead-name">Name</label><input type="text" name="ah_lead_name" id="ah-lead-name" maxlength="80" value="' . esc_attr( $name ) . '" required /></div>';
+		echo '<div class="ah-field"><label for="ah-lead-email">Kontakt-E-Mail</label><input type="email" name="ah_lead_email" id="ah-lead-email" maxlength="120" value="' . esc_attr( $email ) . '" required /></div>';
+		echo '<div class="ah-field"><label for="ah-street">Straße und Hausnummer</label><input type="text" name="ah_street" id="ah-street" maxlength="120" value="' . esc_attr( $street ) . '" required /></div>';
+		echo '<div class="ah-field"><label for="ah-zip">Postleitzahl</label><input type="text" name="ah_zip" id="ah-zip" maxlength="12" value="' . esc_attr( $zip ) . '" required /></div>';
+		echo '<div class="ah-field"><label for="ah-city">Ort</label><input type="text" name="ah_city" id="ah-city" maxlength="80" value="' . esc_attr( $city ) . '" required /></div>';
 	}
 
 	/**
 	 * Größenauswahl: Trikots, solange welche da sind. Sonst Heim-WM-T-Shirts.
 	 *
-	 * @param array<string,mixed> $stock Stock option.
+	 * @param array<string,mixed> $stock    Stock option.
+	 * @param string              $selected Prefill size.
+	 * @param bool                $invalid  Mark field as invalid.
 	 */
-	private static function render_size_field( $stock ) {
+	private static function render_size_field( $stock, $selected = '', $invalid = false ) {
 		$by_size = self::tracks_jersey_by_size( $stock );
 		$shirts  = (int) ( $stock['jersey_left'] ?? 0 ) <= 0;
 		$label   = $shirts ? 'Heim-WM-T-Shirt' : 'Trikotgröße';
-		echo '<div class="ah-field"><label for="ah-size">' . esc_html( $label ) . '</label><select name="size" id="ah-size" required>';
-		echo '<option value="" selected disabled>Größe wählen</option>';
+		echo '<div class="ah-field' . ( $invalid ? ' is-invalid' : '' ) . '"><label for="ah-size">' . esc_html( $label ) . '</label><select name="size" id="ah-size" required>';
+		echo '<option value=""' . ( '' === $selected ? ' selected' : '' ) . ' disabled>Größe wählen</option>';
 		foreach ( self::SIZES as $size ) {
 			if ( $shirts ) {
 				$left = $by_size ? (int) ( $stock['shirt'][ $size ] ?? 0 ) : ( (int) ( $stock['shirt_left'] ?? 0 ) > 0 ? 1 : 0 );
@@ -5059,8 +5462,9 @@ JS;
 				$left = $by_size ? (int) ( $stock['jersey'][ $size ] ?? 0 ) : 1;
 			}
 			printf(
-				'<option value="%1$s" %2$s>Größe %1$s%3$s</option>',
+				'<option value="%1$s"%2$s%3$s>Größe %1$s%4$s</option>',
 				esc_attr( $size ),
+				selected( $selected, $size, false ),
 				disabled( $left <= 0, true, false ),
 				$left <= 0 ? ' – nicht verfügbar' : ''
 			);
@@ -5449,12 +5853,29 @@ JS;
 		}
 
 		if ( 'join' === $do ) {
-			self::handle_join( $uid );
+			$result = self::handle_join( $uid );
+			if ( is_wp_error( $result ) ) {
+				wp_safe_redirect( add_query_arg( array( 'view' => 'anmeldung' ), $base ) );
+				exit;
+			}
 			wp_safe_redirect(
 				add_query_arg(
 					array(
 						'view'   => 'anmeldung',
 						'ah_msg' => rawurlencode( 'Bitte bestätige deine Teilnahme über den Link in der E-Mail.' ),
+					),
+					$base
+				)
+			);
+			exit;
+		}
+		if ( 'skip_team' === $do ) {
+			update_user_meta( $uid, self::META_SKIP_TEAM, 1 );
+			wp_safe_redirect(
+				add_query_arg(
+					array(
+						'view'   => 'start',
+						'ah_msg' => rawurlencode( 'Alles klar – du tippst ohne Team. Mannschaft bleibt optional.' ),
 					),
 					$base
 				)
@@ -5468,6 +5889,9 @@ JS;
 			}
 			$team = isset( $_POST['ah_hwm27_team'] ) ? self::normalize_team( wp_unslash( $_POST['ah_hwm27_team'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 			$team = self::assign_team( $uid, $team );
+			if ( '' !== $team ) {
+				delete_user_meta( $uid, self::META_SKIP_TEAM );
+			}
 			$profile = get_user_meta( $uid, self::META_PROFILE, true );
 			if ( is_array( $profile ) ) {
 				$profile['team'] = $team;
@@ -5478,6 +5902,22 @@ JS;
 					array(
 						'view'   => 'mannschaften',
 						'ah_msg' => rawurlencode( '' !== $team ? 'Mannschaft gespeichert.' : 'Mannschaft entfernt.' ),
+					),
+					$base
+				)
+			);
+			exit;
+		}
+		if ( 'save_lead' === $do ) {
+			$result = self::claim_team_lead( $uid );
+			if ( is_wp_error( $result ) ) {
+				wp_die( esc_html( $result->get_error_message() ) );
+			}
+			wp_safe_redirect(
+				add_query_arg(
+					array(
+						'view'   => 'mannschaften',
+						'ah_msg' => rawurlencode( 'Teamlead gespeichert. Die Trikots gehen an diese Adresse.' ),
 					),
 					$base
 				)
@@ -5497,11 +5937,14 @@ JS;
 		}
 		if ( 'tips' === $do ) {
 			self::handle_tips( $uid );
-			$msg = 'Deine Tipps wurden gespeichert.';
+			$args = array(
+				'view'     => 'tippen',
+				'ah_popup' => 'after_tips',
+			);
 			if ( ! self::bonus_locked() && ! self::bonus_tip_complete( $uid ) ) {
-				$msg = 'Tipps gespeichert. Bonusfragen: bitte Turniersieger und genau 4 Halbfinalisten wählen.';
+				$args['ah_msg'] = rawurlencode( 'Bonusfragen: bitte Turniersieger und genau 4 Halbfinalisten wählen.' );
 			}
-			wp_safe_redirect( add_query_arg( array( 'view' => 'tippen', 'ah_msg' => rawurlencode( $msg ) ), $base ) );
+			wp_safe_redirect( add_query_arg( $args, $base ) );
 			exit;
 		}
 		if ( 'results' === $do && self::can_manage() ) {
@@ -5541,40 +5984,92 @@ JS;
 			if ( ! $creating && $existing > 0 && $existing !== (int) $uid ) {
 				wp_die( esc_html__( 'Diese Mannschaft hat schon einen Team-Lead. Du kannst beitreten, ohne einen weiteren einzutragen.', 'ah-hwm27' ) );
 			}
-			$lead_name  = isset( $_POST['ah_lead_name'] ) ? sanitize_text_field( wp_unslash( $_POST['ah_lead_name'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
-			$lead_email = isset( $_POST['ah_lead_email'] ) ? sanitize_email( wp_unslash( $_POST['ah_lead_email'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
-			$street     = isset( $_POST['ah_street'] ) ? sanitize_text_field( wp_unslash( $_POST['ah_street'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
-			$zip        = isset( $_POST['ah_zip'] ) ? sanitize_text_field( wp_unslash( $_POST['ah_zip'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
-			$city       = isset( $_POST['ah_city'] ) ? sanitize_text_field( wp_unslash( $_POST['ah_city'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
-			if ( '' === $lead_name || '' === $lead_email || ! is_email( $lead_email ) || '' === $street || '' === $zip || '' === $city ) {
-				wp_die( esc_html__( 'Bitte Name, Kontakt-E-Mail und Anschrift des Team-Leads angeben.', 'ah-hwm27' ) );
+			$saved = self::save_lead_address_from_post( $uid );
+			if ( is_wp_error( $saved ) ) {
+				wp_die( esc_html( $saved->get_error_message() ) );
 			}
-			update_user_meta(
-				$uid,
-				self::META_ADDRESS,
-				array(
-					'name'   => $lead_name,
-					'email'  => $lead_email,
-					'street' => $street,
-					'zip'    => $zip,
-					'city'   => $city,
-				)
-			);
 		}
 		$team = self::upsert_team( $team );
 		update_user_meta( $uid, self::META_TEAM, $team );
+		delete_user_meta( $uid, self::META_SKIP_TEAM );
 		if ( $creating || $add_lead ) {
-			$leads = get_option( self::OPT_LEADS, array() );
-			if ( ! is_array( $leads ) ) {
-				$leads = array();
-			}
-			$key = self::team_key( $team );
-			if ( empty( $leads[ $key ] ) ) {
-				$leads[ $key ] = (int) $uid;
-				update_option( self::OPT_LEADS, $leads, false );
-			}
+			self::set_team_lead_if_empty( $team, $uid );
 		}
 		return $team;
+	}
+
+	/**
+	 * Teamlead für die eigene Mannschaft nachtragen (wenn noch keiner gesetzt ist).
+	 *
+	 * @param int $uid User ID.
+	 * @return true|WP_Error
+	 */
+	private static function claim_team_lead( $uid ) {
+		$team = self::account_team( $uid );
+		if ( '' === $team ) {
+			return new WP_Error( 'no_team', __( 'Bitte zuerst eine Mannschaft eintragen.', 'ah-hwm27' ) );
+		}
+		$existing = self::team_lead_id( $team );
+		if ( $existing > 0 && $existing !== (int) $uid ) {
+			return new WP_Error( 'has_lead', __( 'Diese Mannschaft hat schon einen Teamlead.', 'ah-hwm27' ) );
+		}
+		$saved = self::save_lead_address_from_post( $uid );
+		if ( is_wp_error( $saved ) ) {
+			return $saved;
+		}
+		self::set_team_lead_if_empty( $team, $uid );
+		// Falls der aktuelle User schon Lead war: Adresse aktualisiert; Key sicher setzen.
+		$leads = get_option( self::OPT_LEADS, array() );
+		if ( ! is_array( $leads ) ) {
+			$leads = array();
+		}
+		$key = self::team_key( $team );
+		$leads[ $key ] = (int) $uid;
+		update_option( self::OPT_LEADS, $leads, false );
+		return true;
+	}
+
+	/**
+	 * @param int $uid User ID.
+	 * @return true|WP_Error
+	 */
+	private static function save_lead_address_from_post( $uid ) {
+		$lead_name  = isset( $_POST['ah_lead_name'] ) ? sanitize_text_field( wp_unslash( $_POST['ah_lead_name'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$lead_email = isset( $_POST['ah_lead_email'] ) ? sanitize_email( wp_unslash( $_POST['ah_lead_email'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$street     = isset( $_POST['ah_street'] ) ? sanitize_text_field( wp_unslash( $_POST['ah_street'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$zip        = isset( $_POST['ah_zip'] ) ? sanitize_text_field( wp_unslash( $_POST['ah_zip'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$city       = isset( $_POST['ah_city'] ) ? sanitize_text_field( wp_unslash( $_POST['ah_city'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		if ( '' === $lead_name || '' === $lead_email || ! is_email( $lead_email ) || '' === $street || '' === $zip || '' === $city ) {
+			return new WP_Error( 'incomplete', __( 'Bitte Name, Kontakt-E-Mail und Anschrift des Teamleads angeben.', 'ah-hwm27' ) );
+		}
+		update_user_meta(
+			$uid,
+			self::META_ADDRESS,
+			array(
+				'name'   => $lead_name,
+				'email'  => $lead_email,
+				'street' => $street,
+				'zip'    => $zip,
+				'city'   => $city,
+			)
+		);
+		return true;
+	}
+
+	/**
+	 * @param string $team Team name.
+	 * @param int    $uid  User ID.
+	 */
+	private static function set_team_lead_if_empty( $team, $uid ) {
+		$leads = get_option( self::OPT_LEADS, array() );
+		if ( ! is_array( $leads ) ) {
+			$leads = array();
+		}
+		$key = self::team_key( $team );
+		if ( empty( $leads[ $key ] ) ) {
+			$leads[ $key ] = (int) $uid;
+			update_option( self::OPT_LEADS, $leads, false );
+		}
 	}
 
 	/**
@@ -5597,8 +6092,9 @@ JS;
 	 * Größe muss zur aktuellen Auswahl passen: Trikot, solange welche da sind, sonst T-Shirt.
 	 *
 	 * @param string $size Size key.
+	 * @return string Empty if ok, otherwise error message.
 	 */
-	private static function assert_size_available( $size ) {
+	private static function size_availability_error( $size ) {
 		$stock = get_option( self::OPT_STOCK, array() );
 		if ( ! is_array( $stock ) ) {
 			$stock = array();
@@ -5607,15 +6103,28 @@ JS;
 		$jerseys = (int) ( $stock['jersey_left'] ?? 0 ) > 0;
 		if ( $jerseys ) {
 			if ( $by_size && (int) ( $stock['jersey'][ $size ] ?? 0 ) <= 0 ) {
-				wp_die( esc_html__( 'Diese Trikotgröße ist nicht mehr verfügbar.', 'ah-hwm27' ) );
+				return __( 'Diese Trikotgröße ist nicht mehr verfügbar.', 'ah-hwm27' );
 			}
-			return;
+			return '';
 		}
 		$shirt_ok = $by_size
 			? (int) ( $stock['shirt'][ $size ] ?? 0 ) > 0
 			: (int) ( $stock['shirt_left'] ?? 0 ) > 0;
 		if ( ! $shirt_ok ) {
-			wp_die( esc_html__( 'Diese Größe ist nicht mehr verfügbar.', 'ah-hwm27' ) );
+			return __( 'Diese Größe ist nicht mehr verfügbar.', 'ah-hwm27' );
+		}
+		return '';
+	}
+
+	/**
+	 * Größe muss zur aktuellen Auswahl passen: Trikot, solange welche da sind, sonst T-Shirt.
+	 *
+	 * @param string $size Size key.
+	 */
+	private static function assert_size_available( $size ) {
+		$err = self::size_availability_error( $size );
+		if ( '' !== $err ) {
+			wp_die( esc_html( $err ) );
 		}
 	}
 
@@ -5638,6 +6147,40 @@ JS;
 	}
 
 	/**
+	 * Teamlead gekürzt: Vorname + Nachname-Initial (z. B. „Max M.“).
+	 *
+	 * @param string $team Team name.
+	 */
+	private static function team_lead_short_name( $team ) {
+		return self::short_person_name( self::team_lead_name( $team ) );
+	}
+
+	/**
+	 * Voller Name → „Vorname N.“.
+	 *
+	 * @param string $full Full name.
+	 */
+	private static function short_person_name( $full ) {
+		$full = trim( preg_replace( '/\s+/u', ' ', (string) $full ) );
+		if ( '' === $full ) {
+			return '';
+		}
+		$parts = preg_split( '/\s+/u', $full );
+		if ( ! is_array( $parts ) || ! $parts ) {
+			return $full;
+		}
+		if ( 1 === count( $parts ) ) {
+			return $parts[0];
+		}
+		$first   = $parts[0];
+		$last    = $parts[ count( $parts ) - 1 ];
+		$initial = function_exists( 'mb_substr' )
+			? mb_strtoupper( mb_substr( $last, 0, 1 ) )
+			: strtoupper( substr( $last, 0, 1 ) );
+		return $first . ' ' . $initial . '.';
+	}
+
+	/**
 	 * @param string $team Team name.
 	 */
 	private static function team_lead_id( $team ) {
@@ -5649,48 +6192,97 @@ JS;
 		return ! empty( $leads[ $key ] ) ? (int) $leads[ $key ] : 0;
 	}
 
+	/**
+	 * Tippspiel-Anmeldung speichern oder Feldfehler zurückgeben.
+	 *
+	 * @param int $uid User ID.
+	 * @return true|WP_Error
+	 */
 	private static function handle_join( $uid ) {
 		if ( self::is_joined( $uid ) || self::is_pending( $uid ) ) {
-			return;
+			return true;
 		}
-		$email      = self::account_email( $uid );
-		$nickname   = isset( $_POST['nickname'] ) ? sanitize_text_field( wp_unslash( $_POST['nickname'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
-		$name       = isset( $_POST['full_name'] ) ? sanitize_text_field( wp_unslash( $_POST['full_name'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
-		$wants_team = isset( $_POST['wants_team'] ) && '1' === (string) wp_unslash( $_POST['wants_team'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-		$dob        = isset( $_POST['dob'] ) ? sanitize_text_field( wp_unslash( $_POST['dob'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
-		$size       = isset( $_POST['size'] ) ? sanitize_text_field( wp_unslash( $_POST['size'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
-		$terms      = ! empty( $_POST['terms'] );
-		$newsletter = ! empty( $_POST['newsletter'] );
-		$keep       = ! empty( $_POST['keep_account'] );
+		$email       = self::account_email( $uid );
+		$nickname    = isset( $_POST['nickname'] ) ? sanitize_text_field( wp_unslash( $_POST['nickname'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$name        = isset( $_POST['full_name'] ) ? sanitize_text_field( wp_unslash( $_POST['full_name'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$wants_team  = isset( $_POST['wants_team'] ) && '1' === (string) wp_unslash( $_POST['wants_team'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$dob         = isset( $_POST['dob'] ) ? sanitize_text_field( wp_unslash( $_POST['dob'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$size        = isset( $_POST['size'] ) ? sanitize_text_field( wp_unslash( $_POST['size'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$terms       = ! empty( $_POST['terms'] );
+		$newsletter  = ! empty( $_POST['newsletter'] );
+		$keep        = ! empty( $_POST['keep_account'] );
+		$posted_team = isset( $_POST['ah_hwm27_team'] ) ? self::normalize_team( wp_unslash( $_POST['ah_hwm27_team'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$add_lead    = ! empty( $_POST['add_lead'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+
+		$errors = array();
+		$values = array(
+			'nickname'     => $nickname,
+			'full_name'    => $name,
+			'dob'          => $dob,
+			'size'         => $size,
+			'team'         => $posted_team,
+			'wants_team'   => $wants_team ? '1' : '0',
+			'newsletter'   => $newsletter ? 1 : 0,
+			'keep_account' => $keep ? 1 : 0,
+			'terms'        => $terms ? 1 : 0,
+		);
 
 		if ( ! $email ) {
-			wp_die( esc_html__( 'Bitte zuerst eine E-Mail unter Mein Konto hinterlegen.', 'ah-hwm27' ) );
+			$errors['email'] = __( 'Bitte zuerst eine E-Mail unter Mein Konto hinterlegen.', 'ah-hwm27' );
 		}
-		if ( '' === $nickname || '' === $name ) {
-			wp_die( esc_html__( 'Bitte Spielername und vollen Namen angeben.', 'ah-hwm27' ) );
+		if ( '' === $nickname ) {
+			$errors['nickname'] = __( 'Bitte einen Spielernamen angeben.', 'ah-hwm27' );
 		}
-		if ( ! $dob || ! $terms ) {
-			wp_die( esc_html__( 'Bitte Geburtsdatum angeben und die Teilnahmebedingungen akzeptieren.', 'ah-hwm27' ) );
+		if ( '' === $name ) {
+			$errors['full_name'] = __( 'Bitte den vollen Namen angeben.', 'ah-hwm27' );
+		}
+		if ( '' === $dob ) {
+			$errors['dob'] = __( 'Bitte dein Geburtsdatum angeben.', 'ah-hwm27' );
+		} else {
+			$age = self::age_from_dob( $dob );
+			if ( null === $age || $age < 18 ) {
+				$errors['dob'] = __( 'Du musst mindestens 18 Jahre alt sein.', 'ah-hwm27' );
+			}
+		}
+		if ( ! $terms ) {
+			$errors['terms'] = __( 'Bitte die Teilnahmebedingungen akzeptieren.', 'ah-hwm27' );
 		}
 		if ( ! in_array( $size, self::SIZES, true ) ) {
-			wp_die( esc_html__( 'Bitte eine verfügbare Größe wählen.', 'ah-hwm27' ) );
+			$errors['size'] = __( 'Bitte eine verfügbare Größe wählen.', 'ah-hwm27' );
+		} else {
+			$size_err = self::size_availability_error( $size );
+			if ( '' !== $size_err ) {
+				$errors['size'] = $size_err;
+			}
 		}
-		$age = self::age_from_dob( $dob );
-		if ( null === $age || $age < 18 ) {
-			wp_die( esc_html__( 'Die Teilnahme ist erst ab 18 Jahren möglich.', 'ah-hwm27' ) );
+		if ( $wants_team ) {
+			if ( '' === $posted_team ) {
+				$errors['team'] = __( 'Bitte den Namen der Mannschaft angeben.', 'ah-hwm27' );
+			} elseif ( ! self::team_exists( $posted_team ) && ! $add_lead ) {
+				$errors['add_lead'] = __( 'Neue Mannschaft: bitte „Teamlead hinzufügen“ wählen. Die Trikots gehen an diese Person.', 'ah-hwm27' );
+			}
 		}
-		self::assert_size_available( $size );
+
+		if ( $errors ) {
+			update_user_meta(
+				$uid,
+				self::META_JOIN_DRAFT,
+				array(
+					'errors' => $errors,
+					'values' => $values,
+				)
+			);
+			return new WP_Error( 'join_invalid', __( 'Bitte prüfe die markierten Felder.', 'ah-hwm27' ) );
+		}
 
 		$team = '';
 		if ( $wants_team ) {
-			$posted_team = isset( $_POST['ah_hwm27_team'] ) ? self::normalize_team( wp_unslash( $_POST['ah_hwm27_team'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-			if ( '' === $posted_team ) {
-				wp_die( esc_html__( 'Bitte den Namen der Mannschaft angeben.', 'ah-hwm27' ) );
-			}
 			$team = self::assign_team( $uid, $posted_team );
 		} else {
 			update_user_meta( $uid, self::META_TEAM, '' );
 		}
+
+		delete_user_meta( $uid, self::META_JOIN_DRAFT );
 
 		// Bestand erst bei Mail-Bestätigung abbuchen – hier nur Pending speichern.
 		$raw_token = wp_generate_password( 32, false, false );
@@ -5715,6 +6307,7 @@ JS;
 		);
 
 		self::send_confirm_mail( $uid, $raw_token );
+		return true;
 	}
 
 	/**
@@ -5735,8 +6328,19 @@ JS;
 		if ( is_wp_error( $result ) ) {
 			$code = $result->get_error_code();
 			if ( 'already' === $code ) {
-				update_user_meta( $uid, self::META_FLASH, __( 'Deine Teilnahme war schon bestätigt.', 'ah-hwm27' ) );
-				wp_safe_redirect( add_query_arg( 'view', 'tippen', $base ) );
+				$dest = add_query_arg(
+					array(
+						'view'     => 'tippen',
+						'ah_popup' => 'after_join',
+					),
+					$base
+				);
+				if ( ! is_user_logged_in() ) {
+					$login = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : wp_login_url( $dest );
+					wp_safe_redirect( $login );
+					exit;
+				}
+				wp_safe_redirect( $dest );
 				exit;
 			}
 			$login = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : wp_login_url();
@@ -5751,8 +6355,13 @@ JS;
 			exit;
 		}
 
-		update_user_meta( $uid, self::META_FLASH, __( 'Teilnahme bestätigt – viel Erfolg beim Tippen!', 'ah-hwm27' ) );
-		$dest = add_query_arg( 'view', 'tippen', $base );
+		$dest = add_query_arg(
+			array(
+				'view'     => 'tippen',
+				'ah_popup' => 'after_join',
+			),
+			$base
+		);
 		if ( ! is_user_logged_in() ) {
 			$login = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : wp_login_url( $dest );
 			wp_safe_redirect( $login );
@@ -6193,6 +6802,7 @@ JS;
 			$items[] = array(
 				'name'  => $team,
 				'count' => self::team_count( $team ),
+				'lead'  => self::team_lead_short_name( $team ),
 			);
 		}
 		usort(
@@ -6261,7 +6871,7 @@ JS;
 
 	public static function admin_current_tab() {
 		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'uebersicht'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$ok  = array( 'uebersicht', 'gewinner', 'spiele', 'laender', 'ergebnisse', 'bestand', 'teilnehmer', 'titelbilder', 'bedingungen', 'zuruecksetzen' );
+		$ok  = array( 'uebersicht', 'gewinner', 'spiele', 'laender', 'ergebnisse', 'bestand', 'teilnehmer', 'titelbilder', 'bedingungen', 'popups', 'zuruecksetzen' );
 		return in_array( $tab, $ok, true ) ? $tab : 'uebersicht';
 	}
 
@@ -6546,6 +7156,32 @@ JS;
 					$msg = 'Die Teilnahmebedingungen wurden gespeichert.';
 				}
 				$tab = 'bedingungen';
+				break;
+			case 'save_popups':
+				$defaults = self::default_popup_copy();
+				$posted   = isset( $_POST['ah_popups'] ) ? wp_unslash( $_POST['ah_popups'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+				$posted   = is_array( $posted ) ? $posted : array();
+				$clean    = array();
+				$all_empty = true;
+				foreach ( $defaults as $key => $fields ) {
+					$block = isset( $posted[ $key ] ) && is_array( $posted[ $key ] ) ? $posted[ $key ] : array();
+					$clean[ $key ] = array();
+					foreach ( $fields as $field => $fallback ) {
+						$val = isset( $block[ $field ] ) ? sanitize_text_field( (string) $block[ $field ] ) : '';
+						$clean[ $key ][ $field ] = $val;
+						if ( '' !== trim( $val ) ) {
+							$all_empty = false;
+						}
+					}
+				}
+				if ( $all_empty ) {
+					delete_option( self::OPT_POPUPS );
+					$msg = 'Popup-Texte auf Standard zurückgesetzt.';
+				} else {
+					update_option( self::OPT_POPUPS, $clean, false );
+					$msg = 'Popup-Texte wurden gespeichert.';
+				}
+				$tab = 'popups';
 				break;
 			case 'delete_participant':
 				$deleted = self::admin_delete_participant( isset( $_POST['user_id'] ) ? (int) $_POST['user_id'] : 0 );
@@ -6842,6 +7478,7 @@ JS;
 			'teilnehmer'    => 'Teilnehmer',
 			'titelbilder'   => 'Titelbilder',
 			'bedingungen'   => 'Teilnahmebedingungen',
+			'popups'        => 'Popups',
 			'zuruecksetzen' => 'Zurücksetzen',
 		);
 		echo '<nav class="nav-tab-wrapper wp-clearfix" aria-label="Tippspiel Bereiche">';
@@ -6880,6 +7517,9 @@ JS;
 			case 'bedingungen':
 				self::admin_tab_terms();
 				break;
+			case 'popups':
+				self::admin_tab_popups();
+				break;
 			case 'zuruecksetzen':
 				self::admin_tab_reset();
 				break;
@@ -6905,6 +7545,56 @@ JS;
 		echo '<textarea name="ah_nations" rows="18" class="large-text code" maxlength="8000">' . esc_textarea( $value ) . '</textarea>';
 		echo '</div>';
 		echo '<p><button type="submit" class="button button-primary">Länder speichern</button></p>';
+		echo '</form>';
+	}
+
+	/**
+	 * Backend „Popups“: Texte für Übergabe-Dialoge.
+	 */
+	private static function admin_tab_popups() {
+		$defaults = self::default_popup_copy();
+		$stored   = get_option( self::OPT_POPUPS, array() );
+		$stored   = is_array( $stored ) ? $stored : array();
+		$labels   = array(
+			'after_tips' => 'Nach Tipps abgeben',
+			'after_join' => 'Nach Anmeldung / E-Mail-Bestätigung',
+		);
+		$fields   = array(
+			'title'         => 'Titel',
+			'text'          => 'Haupttext',
+			'team_text'     => 'Zusatz (z. B. Mannschaft / Trikots)',
+			'winners_text'  => 'Hinweis Gewinner',
+			'btn_primary'   => 'Primär-Button',
+			'btn_secondary' => 'Sekundär-Button',
+		);
+
+		echo '<form method="post" action="' . esc_url( self::admin_page_url( 'popups' ) ) . '">';
+		wp_nonce_field( self::NONCE, 'ah_nonce' );
+		echo '<input type="hidden" name="ah_hwm27_admin" value="save_popups" />';
+		echo '<div class="ah-admin-panel"><h2>Übergabe-Popups</h2>';
+		echo '<p class="description">Texte der Dialoge nach dem Tippen und nach der Anmeldungsbestätigung. Leere Felder nutzen den Standard. Alles leer speichern setzt auf Standard zurück.</p>';
+		foreach ( $defaults as $key => $fallback ) {
+			$block = isset( $stored[ $key ] ) && is_array( $stored[ $key ] ) ? $stored[ $key ] : array();
+			echo '<h3 style="margin-top:1.5rem">' . esc_html( $labels[ $key ] ?? $key ) . '</h3>';
+			echo '<table class="form-table" role="presentation"><tbody>';
+			foreach ( $fields as $field => $label ) {
+				$val = isset( $block[ $field ] ) && is_string( $block[ $field ] ) && '' !== trim( $block[ $field ] )
+					? $block[ $field ]
+					: (string) ( $fallback[ $field ] ?? '' );
+				echo '<tr><th scope="row"><label for="ah-popup-' . esc_attr( $key . '-' . $field ) . '">' . esc_html( $label ) . '</label></th><td>';
+				$name = 'ah_popups[' . $key . '][' . $field . ']';
+				if ( in_array( $field, array( 'text', 'team_text', 'winners_text' ), true ) ) {
+					echo '<textarea class="large-text" rows="3" id="ah-popup-' . esc_attr( $key . '-' . $field ) . '" name="' . esc_attr( $name ) . '">' . esc_textarea( $val ) . '</textarea>';
+				} else {
+					echo '<input type="text" class="regular-text" id="ah-popup-' . esc_attr( $key . '-' . $field ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $val ) . '" />';
+				}
+				echo '<p class="description">Standard: ' . esc_html( (string) ( $fallback[ $field ] ?? '' ) ) . '</p>';
+				echo '</td></tr>';
+			}
+			echo '</tbody></table>';
+		}
+		echo '</div>';
+		echo '<p><button type="submit" class="button button-primary">Popup-Texte speichern</button></p>';
 		echo '</form>';
 	}
 
@@ -6974,7 +7664,7 @@ JS;
 		}
 		echo '</div>';
 		echo '<h3>Hintergrundbild</h3>';
-		echo '<p class="description">Gilt für alle Seiten außer Start und Wie es geht. Der Balken ist dort nur so hoch wie Übertitel und Titel.</p>';
+		echo '<p class="description">Fallback, wenn für einen Bereich kein Titelbild gesetzt ist. Dann erscheint nur ein schmaler Balken mit Übertitel und Titel.</p>';
 		echo '<div class="ah-hero-grid">';
 		self::admin_hero_pick( 'hintergrund', 'Hintergrundbild', $heroes );
 		echo '</div></div>';

@@ -162,14 +162,17 @@ do_action( 'woocommerce_before_customer_login_form' );
 
 					<p class="woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide">
 						<label for="reg_password"><?php esc_html_e( 'Passwort', 'fairflock' ); ?>&nbsp;<span class="required" aria-hidden="true">*</span><span class="screen-reader-text"><?php esc_html_e( 'Required', 'woocommerce' ); ?></span></label>
-						<input type="password" class="woocommerce-Input woocommerce-Input--text input-text" name="password" id="reg_password" autocomplete="new-password" required aria-required="true" />
+						<input type="password" class="woocommerce-Input woocommerce-Input--text input-text" name="password" id="reg_password" autocomplete="new-password" required aria-required="true" minlength="6" />
+						<span class="description"><?php esc_html_e( 'Mindestens 6 Zeichen.', 'fairflock' ); ?></span>
 					</p>
 					<p class="woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide">
 						<label for="reg_password2"><?php esc_html_e( 'Passwort wiederholen', 'fairflock' ); ?>&nbsp;<span class="required" aria-hidden="true">*</span><span class="screen-reader-text"><?php esc_html_e( 'Required', 'woocommerce' ); ?></span></label>
-						<input type="password" class="woocommerce-Input woocommerce-Input--text input-text" name="password2" id="reg_password2" autocomplete="new-password" required aria-required="true" />
+						<input type="password" class="woocommerce-Input woocommerce-Input--text input-text" name="password2" id="reg_password2" autocomplete="new-password" required aria-required="true" minlength="6" />
 					</p>
 
 					<?php do_action( 'woocommerce_register_form' ); ?>
+
+					<p class="ff-auth__email-hint"><?php esc_html_e( 'Nach dem Anlegen bekommst du eine E-Mail. Bitte den Link darin nutzen und bei Bedarf den Spam-Ordner prüfen – in der Mail steht kein Passwort.', 'fairflock' ); ?></p>
 
 					<p class="woocommerce-form-row form-row ff-auth__submit">
 						<?php wp_nonce_field( 'woocommerce-register', 'woocommerce-register-nonce' ); ?>

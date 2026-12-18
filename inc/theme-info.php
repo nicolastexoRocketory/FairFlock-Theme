@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
-			'version' => '0.9.745',
+			'version' => '0.9.746',
 			'items'   => array(
 				__( 'Konto erstellen: Der Markierungsrahmen eines angewählten Feldes wird an den Seiten nicht mehr abgeschnitten.', 'fairflock' ),
 			),

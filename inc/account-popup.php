@@ -216,14 +216,27 @@ function fairflock_validate_registration_password( $errors, $username, $password
 
 	if ( '' === $password ) {
 		$errors->add( 'registration-error-missing-password', __( 'Bitte lege ein Passwort fest.', 'fairflock' ) );
-	} elseif ( $length < 8 ) {
-		$errors->add( 'registration-error-short-password', __( 'Das Passwort muss mindestens 8 Zeichen haben.', 'fairflock' ) );
+	} elseif ( $length < 6 ) {
+		$errors->add( 'registration-error-short-password', __( 'Das Passwort muss mindestens 6 Zeichen haben.', 'fairflock' ) );
 	} elseif ( ! hash_equals( $password, $confirm ) ) {
 		$errors->add( 'registration-error-password-mismatch', __( 'Die beiden Passwörter stimmen nicht überein.', 'fairflock' ) );
 	}
 	return $errors;
 }
 add_filter( 'woocommerce_process_registration_errors', 'fairflock_validate_registration_password', 10, 4 );
+
+/**
+ * WooCommerce password meter: allow weak passwords (0–4 scale, default 3).
+ * Registration already enforces a short minimum length server-side.
+ *
+ * @since 0.9.746
+ *
+ * @return int
+ */
+function fairflock_min_password_strength() {
+	return 1;
+}
+add_filter( 'woocommerce_min_password_strength', 'fairflock_min_password_strength' );
 
 /**
  * One name part from “Konto erstellen”, or empty when this is not that form.
@@ -327,8 +340,9 @@ function fairflock_registration_success_text( $translation, $text, $domain ) {
 		return $translation;
 	}
 	if ( 'Your account was created successfully. Your login details have been sent to your email address.' === $text
-		|| 'Your account was created successfully and a password has been sent to your email address.' === $text ) {
-		return __( 'Dein Konto ist angelegt. Du meldest dich mit dem Passwort an, das du gerade festgelegt hast. In der E-Mail steht kein Passwort, nur ein Link, falls du es neu festlegen musst.', 'fairflock' );
+		|| 'Your account was created successfully and a password has been sent to your email address.' === $text
+		|| 'Your account was created successfully and a password has been sent to your email address' === $text ) {
+		return __( 'Dein Konto ist angelegt. Melde dich mit dem Passwort an, das du gerade gewählt hast. Du bekommst eine Bestätigungsmail – bitte auch den Spam-Ordner prüfen.', 'fairflock' );
 	}
 	return $translation;
 }

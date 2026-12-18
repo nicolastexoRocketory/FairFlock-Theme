@@ -1970,6 +1970,13 @@ body.woocommerce-account .ff-auth .woocommerce-password-strength {
 	font-weight: 600;
 }
 
+body.woocommerce-account .ff-auth__email-hint {
+	margin: 0 0 14px;
+	font-size: 0.875rem;
+	line-height: 1.45;
+	color: var(--ff-trust-muted, rgba(255, 255, 255, 0.72));
+}
+
 body.woocommerce-account .ff-auth .ff-auth__submit .button {
 	width: 100%;
 	margin: 4px 0 0;

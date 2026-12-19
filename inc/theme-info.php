@@ -20,6 +20,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.750',
+			'items'   => array(
+				__( 'Widerrufsformular: Eingabetext bleibt auf hellen und dunklen Shops lesbar.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.749',
 			'items'   => array(
 				__( 'Kasse: Bestellbutton heißt „Zahlungspflichtig bestellen“. AGB- und Widerrufslinks zeigen auf die aktuellen Rechtsseiten.', 'fairflock' ),

@@ -37,14 +37,22 @@
 	border-radius: 8px;
 	font: inherit;
 	background: #fff;
-	color: inherit;
+	color: #0e1114;
+	caret-color: #0e1114;
+	color-scheme: light;
+}
+
+.ff-withdrawal input:-webkit-autofill,
+.ff-withdrawal textarea:-webkit-autofill {
+	-webkit-text-fill-color: #0e1114;
+	box-shadow: 0 0 0 1000px #fff inset;
 }
 
 .ff-withdrawal input:focus-visible,
 .ff-withdrawal textarea:focus-visible,
 .ff-withdrawal button:focus-visible,
 .ff-withdrawal a:focus-visible {
-	outline: 2px solid #0e1114;
+	outline: 2px solid var(--wp--preset--color--contrast, #0e1114);
 	outline-offset: 2px;
 }
 
@@ -56,8 +64,8 @@
 	padding: 0.75rem 1.1rem;
 	border: 0;
 	border-radius: 8px;
-	background: #0e1114;
-	color: #fff;
+	background: var(--wp--preset--color--contrast, #0e1114);
+	color: var(--wp--preset--color--base, #fff);
 	font: inherit;
 	font-weight: 650;
 	cursor: pointer;

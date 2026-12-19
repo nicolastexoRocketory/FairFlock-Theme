@@ -140,11 +140,17 @@
 			return;
 		}
 
-		var official = document.querySelector(".wc-gzd-legal-guarantee-checkout");
-		var themeNotice = document.querySelector(".ff-legal-guarantee:not(.ff-legal-guarantee--fallback)");
-		var fallback = document.querySelector(".ff-legal-guarantee--fallback");
-		var notice = official || themeNotice;
+		document.querySelectorAll(".wc-gzd-legal-guarantee-checkout, .ff-legal-guarantee").forEach(function (el) {
+			el.hidden = true;
+		});
 
+		var notices = document.querySelectorAll(".ff-checkout-guarantee-link");
+		var notice = notices[0] || null;
+		Array.prototype.forEach.call(notices, function (el, index) {
+			if (index > 0) {
+				el.remove();
+			}
+		});
 		if (!notice && guaranteeHtml) {
 			var wrap = document.createElement("div");
 			wrap.innerHTML = guaranteeHtml;
@@ -157,12 +163,6 @@
 		var anchor = slot.querySelector(".wc-gzd-checkboxes, .wc-block-checkout__terms, .wc-block-checkout__actions") || button;
 		if (notice.parentNode !== slot || notice.nextElementSibling !== anchor) {
 			slot.insertBefore(notice, anchor);
-		}
-		if (fallback && fallback !== notice) {
-			fallback.hidden = true;
-		}
-		if (themeNotice && themeNotice !== notice) {
-			themeNotice.hidden = true;
 		}
 	}
 

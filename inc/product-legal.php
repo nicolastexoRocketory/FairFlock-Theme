@@ -191,13 +191,79 @@ function fairflock_checkout_guarantee_notice( $content, $block ) {
 	if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-received' ) ) {
 		return $content;
 	}
-	if ( str_contains( $content, 'ff-legal-guarantee' ) ) {
+	if ( str_contains( $content, 'ff-checkout-guarantee-link' ) ) {
 		return $content;
 	}
 
-	return fairflock_legal_guarantee_markup() . $content;
+	return fairflock_checkout_guarantee_link_markup() . $content;
 }
 add_filter( 'render_block', 'fairflock_checkout_guarantee_notice', 20, 2 );
+
+/**
+ * Official guarantee notice image URL.
+ *
+ * @since 0.9.753
+ *
+ * @return string
+ */
+function fairflock_legal_guarantee_notice_url() {
+	return content_url( '/plugins/woocommerce-germanized/assets/images/legal-guarantee/legal_guarantee_notice-de.png' );
+}
+
+/**
+ * Checkout text link that opens the official guarantee notice.
+ *
+ * @since 0.9.753
+ *
+ * @return string
+ */
+function fairflock_checkout_guarantee_link_markup() {
+	return '<p class="ff-checkout-guarantee-link"><a href="' . esc_url( fairflock_legal_guarantee_notice_url() ) . '" target="_blank" rel="noopener noreferrer">'
+		. esc_html__( 'Deine gesetzlichen Gewährleistungsrechte', 'fairflock' )
+		. '</a></p>';
+}
+
+/**
+ * Keep the footer guarantee link in the legal line and drop broken shortcode markup.
+ *
+ * @since 0.9.753
+ *
+ * @param string $content Rendered HTML.
+ * @param array  $block   Block.
+ * @return string
+ */
+function fairflock_footer_guarantee_link( $content, $block ) {
+	if ( ( $block['blockName'] ?? '' ) !== 'core/template-part' ) {
+		return $content;
+	}
+	if ( ( $block['attrs']['slug'] ?? '' ) !== 'footer' || ! is_string( $content ) ) {
+		return $content;
+	}
+
+	$content = preg_replace( '/(<a\b[^>]*\bwc-gzd-popover-trigger\b[^>]*>.*?<\/a>)\s*<\/p>/s', '$1', $content );
+	if ( ! is_string( $content ) ) {
+		return '';
+	}
+	if ( ! preg_match( '/<a\b[^>]*\bwc-gzd-popover-trigger\b[^>]*>.*?<\/a>/s', $content, $match ) ) {
+		return $content;
+	}
+	if ( ! str_contains( $content, 'ff-footer__legal-inline' ) ) {
+		return $content;
+	}
+
+	$link    = $match[0];
+	$content = str_replace( $link, '', $content );
+	$updated = preg_replace(
+		'/(<p class="[^"]*ff-footer__legal-inline[^"]*"[^>]*>)(.*?)(<\/p>)/s',
+		'$1$2 ' . $link . '$3',
+		$content,
+		1,
+		$count
+	);
+
+	return ( is_string( $updated ) && $count > 0 ) ? $updated : $content . $link;
+}
+add_filter( 'render_block', 'fairflock_footer_guarantee_link', 30, 2 );
 
 /**
  * Enqueue product legal styles on product and checkout.

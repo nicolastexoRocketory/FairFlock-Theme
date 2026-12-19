@@ -20,6 +20,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.753',
+			'items'   => array(
+				__( 'Kasse: Der Gewährleistungshinweis ist ein Textlink in derselben Schrift wie der AGB-Hinweis.', 'fairflock' ),
+				__( 'Footer: Der Gewährleistungslink steht in der rechtlichen Zeile. Der zusätzliche Widerrufen-Button entfällt, weil der Link „Vertrag widerrufen“ schon im Footer steht.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.752',
 			'items'   => array(
 				__( 'Kasse: Der amtliche Gewährleistungshinweis steht vor dem Bestellbutton.', 'fairflock' ),

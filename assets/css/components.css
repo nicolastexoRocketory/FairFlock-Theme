@@ -11739,17 +11739,19 @@ body.is-ff-ptable-open {
 	opacity: 0.92;
 }
 
-.ff-footer .wc-gzd-legal-guarantee,
-.ff-footer .wc-gzd-legal-guarantee-label-link {
-	margin: 0;
+.ff-footer .wc-gzd-legal-guarantee:not(:has(a)),
+.ff-footer .wc-gzd-legal-guarantee-label-link:not(:has(a)) {
+	display: none;
 }
 
-.ff-footer .wc-gzd-legal-guarantee-label-link a {
+.ff-footer__legal-inline .wc-gzd-popover-trigger {
 	color: inherit;
-	font-size: 0.875rem;
-	line-height: 1.4;
-	text-decoration: underline;
-	text-underline-offset: 0.15em;
+	opacity: 0.92;
+	text-decoration: none;
+}
+
+.eu-owb-order-withdraw-from-contract-button {
+	display: none;
 }
 
 .ff-footer__unsplash {

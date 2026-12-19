@@ -382,7 +382,7 @@ function fairflock_checkout_enqueue_script() {
 				'trust'       => fairflock_checkout_trust_items(),
 				'agbUrl'      => fairflock_checkout_page_url( 'agb' ),
 				'widerrufUrl' => fairflock_checkout_page_url( 'widerruf' ),
-				'guarantee'   => function_exists( 'fairflock_legal_guarantee_markup' ) ? fairflock_legal_guarantee_markup() : '',
+				'guarantee'   => function_exists( 'fairflock_checkout_guarantee_link_markup' ) ? fairflock_checkout_guarantee_link_markup() : '',
 			)
 		) . ';',
 		'before'

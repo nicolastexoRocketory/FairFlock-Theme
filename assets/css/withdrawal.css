@@ -1,0 +1,105 @@
+.ff-withdrawal {
+	width: min(42rem, calc(100% - 2rem));
+	margin: 0 auto;
+	padding: calc(var(--ff-header-clearance, 7rem) + 2rem) 0 4rem;
+	color: var(--wp--preset--color--contrast, #0e1114);
+}
+
+.ff-withdrawal h1 {
+	margin: 0 0 1rem;
+	font-size: clamp(1.75rem, 3vw, 2.25rem);
+	line-height: 1.2;
+}
+
+.ff-withdrawal p,
+.ff-withdrawal label {
+	font-size: 1rem;
+	line-height: 1.5;
+}
+
+.ff-withdrawal__form p,
+.ff-withdrawal__summary {
+	margin: 0 0 1rem;
+}
+
+.ff-withdrawal label {
+	display: block;
+	margin-bottom: 0.35rem;
+	font-weight: 600;
+}
+
+.ff-withdrawal input,
+.ff-withdrawal textarea {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 0.75rem 0.85rem;
+	border: 1px solid #c5ccd3;
+	border-radius: 8px;
+	font: inherit;
+	background: #fff;
+	color: inherit;
+}
+
+.ff-withdrawal input:focus-visible,
+.ff-withdrawal textarea:focus-visible,
+.ff-withdrawal button:focus-visible,
+.ff-withdrawal a:focus-visible {
+	outline: 2px solid #0e1114;
+	outline-offset: 2px;
+}
+
+.ff-withdrawal button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 48px;
+	padding: 0.75rem 1.1rem;
+	border: 0;
+	border-radius: 8px;
+	background: #0e1114;
+	color: #fff;
+	font: inherit;
+	font-weight: 650;
+	cursor: pointer;
+}
+
+.ff-withdrawal__errors {
+	margin: 0 0 1rem;
+	padding: 0.75rem 1rem;
+	border: 1px solid #8a1f1f;
+	border-radius: 8px;
+}
+
+.ff-withdrawal__summary div {
+	display: grid;
+	gap: 0.15rem;
+	margin-bottom: 0.75rem;
+}
+
+.ff-withdrawal__summary dt {
+	font-weight: 650;
+}
+
+.ff-withdrawal__summary dd {
+	margin: 0;
+}
+
+.ff-withdrawal__hp {
+	position: absolute;
+	left: -10000px;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+}
+
+.ff-footer__withdrawal {
+	margin: 1rem 0 0;
+}
+
+.ff-withdrawal-policy-link {
+	margin-top: 1.5rem;
+}
+
+.ff-withdrawal-policy-link a {
+	font-weight: 650;
+}

@@ -12,9 +12,12 @@
 	"use strict";
 
 	var cfg = window.fairflockCheckout || {};
-	var cta = cfg.cta || "Jetzt kaufen";
+	var cta = cfg.cta || "Zahlungspflichtig bestellen";
 	var termsHtml = cfg.terms || "";
 	var termsError = cfg.termsError || "";
+	var agbUrl = cfg.agbUrl || "/agb/";
+	var widerrufUrl = cfg.widerrufUrl || "/widerruf/";
+	var guaranteeHtml = cfg.guarantee || "";
 	var trust = Array.isArray(cfg.trust) ? cfg.trust : [];
 
 	var ICONS = {
@@ -111,7 +114,7 @@
 			var walker = document.createTreeWalker(btn, NodeFilter.SHOW_TEXT, null);
 			var node;
 			while ((node = walker.nextNode())) {
-				if (/^(buy now|place order)$/i.test(normalize(node.nodeValue))) {
+				if (/^(buy now|place order|jetzt kaufen)$/i.test(normalize(node.nodeValue))) {
 					node.nodeValue = cta;
 				}
 			}
@@ -124,8 +127,37 @@
 		}
 		root.querySelectorAll(".wc-block-checkout__terms .wc-block-components-checkbox__label").forEach(function (label) {
 			var text = normalize(label.textContent);
-			if (!text || EN_TERMS.test(text)) {
+			if (!text || EN_TERMS.test(text) || /page_id=/i.test(label.innerHTML)) {
 				label.innerHTML = termsHtml;
+			}
+		});
+	}
+
+	function ensureGuarantee(root) {
+		if (!guaranteeHtml || document.querySelector(".ff-legal-guarantee")) {
+			return;
+		}
+		var button = root.querySelector(".wc-block-components-checkout-place-order-button");
+		if (!button || !button.parentNode) {
+			return;
+		}
+		var wrap = document.createElement("div");
+		wrap.innerHTML = guaranteeHtml;
+		button.parentNode.insertBefore(wrap.firstElementChild || wrap, button);
+	}
+
+	function fixStaleLegalLinks(root) {
+		root.querySelectorAll("a[href]").forEach(function (link) {
+			var href = link.getAttribute("href") || "";
+			var text = normalize(link.textContent);
+			if (!/page_id=/i.test(href)) {
+				return;
+			}
+			if (/^agb$/i.test(text)) {
+				link.setAttribute("href", agbUrl);
+			}
+			if (/widerruf/i.test(text)) {
+				link.setAttribute("href", widerrufUrl);
 			}
 		});
 	}
@@ -159,6 +191,8 @@
 		placeBuyArea(root);
 		translateButton(root);
 		translateTerms(root);
+		fixStaleLegalLinks(root);
+		ensureGuarantee(root);
 		translateErrors(root);
 		hideEnglishDescriptions(root);
 	}

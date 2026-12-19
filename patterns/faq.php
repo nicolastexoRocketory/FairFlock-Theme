@@ -29,7 +29,7 @@
 			<details class="wp-block-details ff-faq-item" open>
 				<summary>Wie lange dauert die Lieferung?</summary>
 				<!-- wp:paragraph -->
-				<p>In der Regel 3–10 Werktage. Personalisierte Artikel können etwas länger brauchen — die Angabe steht am Produkt.</p>
+				<p>Die Lieferzeit steht beim jeweiligen Produkt. Personalisierte Artikel können etwas länger brauchen.</p>
 				<!-- /wp:paragraph -->
 			</details>
 			<!-- /wp:details -->

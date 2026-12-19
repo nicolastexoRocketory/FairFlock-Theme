@@ -198,17 +198,11 @@ function fairflock_legal_content_impressum( $intro, $addr, $c ) {
 	$parts[] = fairflock_legal_block_h( __( 'Urheberrecht', 'fairflock' ), 2 );
 	$parts[] = fairflock_legal_block_p( esc_html__( 'Die durch die Seitenbetreiber erstellten Inhalte und Werke auf diesen Seiten unterliegen dem deutschen Urheberrecht. Die Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der Grenzen des Urheberrechtes bedürfen der schriftlichen Zustimmung des jeweiligen Autors bzw. Erstellers. Downloads und Kopien dieser Seite sind nur für den privaten, nicht kommerziellen Gebrauch gestattet. Soweit die Inhalte auf dieser Seite nicht vom Betreiber erstellt wurden, werden die Urheberrechte Dritter beachtet. Insbesondere werden Inhalte Dritter als solche gekennzeichnet. Sollten Sie trotzdem auf eine Urheberrechtsverletzung aufmerksam werden, bitten wir um einen entsprechenden Hinweis. Bei Bekanntwerden von Rechtsverletzungen werden wir derartige Inhalte umgehend entfernen.', 'fairflock' ) );
 	$parts[] = fairflock_legal_block_h( __( 'Haftung für Inhalte', 'fairflock' ), 2 );
-	$parts[] = fairflock_legal_block_p( esc_html__( 'Die Inhalte unserer Seiten wurden mit größter Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität der Inhalte können wir jedoch keine Gewähr übernehmen. Als Diensteanbieter sind wir gemäß § 7 Abs.1 TMG für eigene Inhalte auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich. Nach §§ 8 bis 10 TMG sind wir als Diensteanbieter jedoch nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen zu überwachen oder nach Umständen zu forschen, die auf eine rechtswidrige Tätigkeit hinweisen. Verpflichtungen zur Entfernung oder Sperrung der Nutzung von Informationen nach den allgemeinen Gesetzen bleiben hiervon unberührt. Eine diesbezügliche Haftung ist jedoch erst ab dem Zeitpunkt der Kenntnis einer konkreten Rechtsverletzung möglich. Bei Bekanntwerden von entsprechenden Rechtsverletzungen werden wir diese Inhalte umgehend entfernen.', 'fairflock' ) );
+	$parts[] = fairflock_legal_block_p( esc_html__( 'Die Inhalte unserer Seiten wurden mit größter Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität der Inhalte können wir jedoch keine Gewähr übernehmen. Für eigene Inhalte sind wir nach den allgemeinen Gesetzen verantwortlich. Für fremde Informationen gelten die Haftungsregeln der Artikel 4 bis 8 der Verordnung (EU) 2022/2065 sowie § 7 DDG. Eine Pflicht zur allgemeinen Überwachung fremder Informationen besteht nicht. Bei Kenntnis einer konkreten Rechtsverletzung entfernen wir die betreffenden Inhalte.', 'fairflock' ) );
 	if ( ! empty( $c['news_url'] ) ) {
 		$parts[] = fairflock_legal_block_h( __( 'News', 'fairflock' ), 2 );
 		$parts[] = fairflock_legal_block_p( esc_html__( 'Alle Neuigkeiten findet ihr unter', 'fairflock' ) . ' ' . $link( $c['news_url'] ) );
 	}
-	$parts[] = fairflock_legal_block_h( __( 'Hinweis zur Online-Streitbeilegung', 'fairflock' ), 2 );
-	$parts[] = fairflock_legal_block_p(
-		esc_html__( 'Die EU-Kommission bietet die Möglichkeit zur Online-Streitbeilegung auf einer von ihr betriebenen Online-Plattform. Diese Plattform ist über den externen Link', 'fairflock' ) . ' '
-		. $link( 'http://ec.europa.eu/consumers/odr/' ) . ' '
-		. esc_html__( 'zu erreichen.', 'fairflock' )
-	);
 	if ( ! empty( $c['jobs_url'] ) ) {
 		$parts[] = fairflock_legal_block_h( __( 'Karriere / Jobs', 'fairflock' ), 2 );
 		$parts[] = fairflock_legal_block_p(
@@ -244,7 +238,7 @@ function fairflock_legal_content_datenschutz( $intro, $addr, $c ) {
 	$parts[] = fairflock_legal_block_h( __( 'Datenerfassung auf unserer Website', 'fairflock' ), 2 );
 	$parts[] = fairflock_legal_block_p( esc_html__( 'Ihre Daten werden zum einen dadurch erhoben, dass Sie uns diese mitteilen (z. B. in Formularen oder bei einer Bestellung). Andere Daten werden automatisch beim Besuch der Website durch unsere IT-Systeme erfasst — vor allem technische Daten (z. B. Internetbrowser, Betriebssystem oder Uhrzeit des Seitenaufrufs).', 'fairflock' ) );
 	$parts[] = fairflock_legal_block_h( __( 'Ihre Rechte', 'fairflock' ), 2 );
-	$parts[] = fairflock_legal_block_p( esc_html__( 'Sie haben jederzeit das Recht, unentgeltlich Auskunft über Herkunft, Empfänger und Zweck Ihrer gespeicherten personenbezogenen Daten zu erhalten. Sie haben außerdem ein Recht auf Berichtigung, Sperrung oder Löschung dieser Daten sowie auf Datenübertragbarkeit. Hierzu sowie zu weiteren Fragen zum Thema Datenschutz können Sie sich jederzeit unter der im Impressum angegebenen Adresse an uns wenden. Des Weiteren steht Ihnen ein Beschwerderecht bei der zuständigen Aufsichtsbehörde zu.', 'fairflock' ) );
+	$parts[] = fairflock_legal_block_p( esc_html__( 'Sie haben jederzeit das Recht, unentgeltlich Auskunft über Herkunft, Empfänger und Zweck Ihrer gespeicherten personenbezogenen Daten zu erhalten. Sie haben außerdem ein Recht auf Berichtigung, Löschung, Einschränkung der Verarbeitung sowie auf Datenübertragbarkeit. Hierzu sowie zu weiteren Fragen zum Thema Datenschutz können Sie sich jederzeit unter der im Impressum angegebenen Adresse an uns wenden. Des Weiteren steht Ihnen ein Beschwerderecht bei der zuständigen Aufsichtsbehörde zu.', 'fairflock' ) );
 	$parts[] = fairflock_legal_block_h( __( 'Widerruf Ihrer Einwilligung', 'fairflock' ), 2 );
 	$parts[] = fairflock_legal_block_p( esc_html__( 'Viele Datenverarbeitungsvorgänge sind nur mit Ihrer ausdrücklichen Einwilligung möglich. Sie können eine bereits erteilte Einwilligung jederzeit widerrufen. Dazu reicht eine formlose Mitteilung per E-Mail an uns. Die Rechtmäßigkeit der bis zum Widerruf erfolgten Datenverarbeitung bleibt vom Widerruf unberührt.', 'fairflock' ) );
 	$parts[] = fairflock_legal_block_h( __( 'SSL- bzw. TLS-Verschlüsselung', 'fairflock' ), 2 );
@@ -313,7 +307,7 @@ function fairflock_legal_content_agb( $intro, $addr, $c ) {
 		)
 	);
 	$parts[] = fairflock_legal_block_h( __( '§7 Rücksendekosten bei Widerruf', 'fairflock' ), 2 );
-	$parts[] = fairflock_legal_block_p( esc_html__( 'Sollten Sie von Ihrem Widerrufsrecht Gebrauch machen, so gilt im Einklang mit § 357 Abs. 2 BGB, dass Sie die regelmäßigen Kosten der Rücksendung zu tragen haben, wenn die gelieferte Ware der bestellten entspricht und wenn der Preis der zurückzusendenden Sache einen Betrag von 40 Euro nicht übersteigt oder wenn Sie bei einem höheren Preis der Sache zum Zeitpunkt des Widerrufs noch nicht die Gegenleistung oder eine vertraglich vereinbarte Teilzahlung erbracht haben. Anderenfalls ist die Rücksendung für Sie kostenfrei.', 'fairflock' ) );
+	$parts[] = fairflock_legal_block_p( esc_html__( 'Wenn Sie von Ihrem Widerrufsrecht Gebrauch machen, tragen Sie die unmittelbaren Kosten der Rücksendung der Waren.', 'fairflock' ) );
 	$parts[] = fairflock_legal_block_h( __( '§8 Vertragssprache', 'fairflock' ), 2 );
 	$parts[] = fairflock_legal_block_p( esc_html__( 'Als Vertragssprache steht ausschließlich Deutsch zur Verfügung.', 'fairflock' ) );
 	$parts[] = fairflock_legal_block_h( __( '§9 Gestaltung durch den Kunden', 'fairflock' ), 2 );
@@ -321,7 +315,7 @@ function fairflock_legal_content_agb( $intro, $addr, $c ) {
 	$parts[] = fairflock_legal_block_p( esc_html__( '(2) Die angezeigten Farben, Größen und Ausrichtungen können aus darstellungs- oder produktionstechnischen Gründen vom späteren Ergebnis abweichen. Wir produzieren jedes Teil als Einzelstück, welches kleinere Abweichungen enthalten kann.', 'fairflock' ) );
 	$parts[] = fairflock_legal_block_h( __( '§10 Streitschlichtung', 'fairflock' ), 2 );
 	$parts[] = fairflock_legal_block_p(
-		esc_html__( 'Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung (OS) bereit:', 'fairflock' ) . ' <a href="https://ec.europa.eu/consumers/odr/" target="_blank" rel="noopener noreferrer">https://ec.europa.eu/consumers/odr/</a>. ' . esc_html__( 'Wir sind bereit, an einem außergerichtlichen Schlichtungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.', 'fairflock' )
+		esc_html__( 'Wir sind bereit, an einem außergerichtlichen Schlichtungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.', 'fairflock' )
 	);
 	return implode( "\n\n", $parts );
 }
@@ -340,10 +334,12 @@ function fairflock_legal_content_widerruf( $intro, $c ) {
 	$parts[] = fairflock_legal_block_p( $intro );
 	$parts[] = fairflock_legal_block_p(
 		sprintf(
-			/* translators: 1: company, 2: email */
-			esc_html__( 'Du hast das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen. Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag, an dem Du oder ein von Dir benannter Dritter, der nicht der Beförderer ist, die Waren in Besitz genommen hat. Um Dein Widerrufsrecht auszuüben, musst Du uns (%1$s, E-Mail: %2$s) mittels einer eindeutigen Erklärung (z. B. Brief oder E-Mail) über Deinen Entschluss informieren. Zur Wahrung der Widerrufsfrist reicht es aus, dass Du die Mitteilung vor Ablauf der Widerrufsfrist absendest.', 'fairflock' ),
+			/* translators: 1: company, 2: address, 3: email, 4: withdrawal URL */
+			esc_html__( 'Du hast das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen. Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag, an dem Du oder ein von Dir benannter Dritter, der nicht der Beförderer ist, die Waren in Besitz genommen hat. Um Dein Widerrufsrecht auszuüben, musst Du uns (%1$s, %2$s, E-Mail: %3$s) mittels einer eindeutigen Erklärung (z. B. Brief oder E-Mail) über Deinen Entschluss informieren. Du kannst den Widerruf auch über die Funktion „Vertrag widerrufen“ auf unserer Website erklären: %4$s. Zur Wahrung der Widerrufsfrist reicht es aus, dass Du die Mitteilung vor Ablauf der Widerrufsfrist absendest.', 'fairflock' ),
 			esc_html( $c['name'] ),
-			esc_html( $c['email'] )
+			esc_html( $c['street'] . ', ' . $c['zip'] . ' ' . $c['city'] ),
+			esc_html( $c['email'] ),
+			esc_url( home_url( '/vertrag-widerrufen/' ) )
 		)
 	);
 	$parts[] = fairflock_legal_block_h( __( 'Folgen des Widerrufs', 'fairflock' ), 2 );
@@ -353,7 +349,10 @@ function fairflock_legal_content_widerruf( $intro, $c ) {
 	$parts[] = fairflock_legal_block_h( __( 'Muster-Widerrufsformular', 'fairflock' ), 2 );
 	$parts[] = fairflock_legal_block_p(
 		esc_html__( 'Wenn Du den Vertrag widerrufen willst, dann teile uns Folgendes mit:', 'fairflock' ) . '<br><br>'
-		. esc_html__( 'An', 'fairflock' ) . ' ' . esc_html( $c['name'] ) . ' / ' . esc_html( $c['email'] ) . '<br>'
+		. esc_html__( 'An', 'fairflock' ) . ' ' . esc_html( $c['name'] ) . '<br>'
+		. esc_html( $c['street'] ) . '<br>'
+		. esc_html( $c['zip'] . ' ' . $c['city'] ) . '<br>'
+		. esc_html( $c['email'] ) . '<br><br>'
 		. esc_html__( 'Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über den Kauf der folgenden Waren (*)/die Erbringung der folgenden Dienstleistung (*)', 'fairflock' ) . '<br>'
 		. esc_html__( 'Bestellt am (*)/erhalten am (*)', 'fairflock' ) . '<br>'
 		. esc_html__( 'Name des/der Verbraucher(s)', 'fairflock' ) . '<br>'

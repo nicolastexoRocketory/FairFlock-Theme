@@ -20,6 +20,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.749',
+			'items'   => array(
+				__( 'Kasse: Bestellbutton heißt „Zahlungspflichtig bestellen“. AGB- und Widerrufslinks zeigen auf die aktuellen Rechtsseiten.', 'fairflock' ),
+				__( 'Widerruf: Funktion „Vertrag widerrufen“ mit Bestätigungsschritt und Eingangsmail.', 'fairflock' ),
+				__( 'Produktseite und Kasse: Hinweis zur gesetzlichen Gewährleistung. Herstellerangaben erscheinen, sobald sie in Germanized hinterlegt sind.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.748',
 			'items'   => array(
 				__( 'Produktseite & Produktpopup: Akkordeon „Produktdetails“ ist standardmäßig ausgeklappt.', 'fairflock' ),

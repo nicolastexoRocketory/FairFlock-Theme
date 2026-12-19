@@ -1,0 +1,28 @@
+.ff-product-legal,
+.ff-legal-guarantee {
+	margin-top: 1rem;
+	color: var(--wp--preset--color--contrast, #0e1114);
+	font-size: 0.9375rem;
+	line-height: 1.5;
+}
+
+.ff-legal-guarantee,
+.ff-legal-manufacturer,
+.ff-legal-personalized {
+	margin: 0 0 0.75rem;
+}
+
+.ff-legal-guarantee p,
+.ff-legal-personalized {
+	margin: 0 0 0.4rem;
+}
+
+.ff-legal-manufacturer h3 {
+	margin: 0 0 0.4rem;
+	font-size: 1rem;
+	line-height: 1.4;
+}
+
+.ff-checkout .ff-legal-guarantee {
+	margin: 0 0 0.75rem;
+}

@@ -72,7 +72,26 @@ function fairflock_checkout_is_english_step_description( $text ) {
  * @return string
  */
 function fairflock_checkout_cta_label() {
-	return __( 'Jetzt kaufen', 'fairflock' );
+	return __( 'Zahlungspflichtig bestellen', 'fairflock' );
+}
+
+/**
+ * Permalink for a legal page, with a path fallback.
+ *
+ * @since 0.9.749
+ *
+ * @param string $slug Page slug.
+ * @return string
+ */
+function fairflock_checkout_page_url( $slug ) {
+	$page = get_page_by_path( $slug );
+	if ( $page instanceof WP_Post ) {
+		$url = get_permalink( $page );
+		if ( is_string( $url ) && '' !== $url ) {
+			return $url;
+		}
+	}
+	return home_url( '/' . trim( (string) $slug, '/' ) . '/' );
 }
 
 /**
@@ -104,14 +123,17 @@ function fairflock_checkout_linked_label( $page_id, $fallback ) {
  * @return string
  */
 function fairflock_checkout_terms_text() {
-	$terms_id = function_exists( 'wc_terms_and_conditions_page_id' ) ? (int) wc_terms_and_conditions_page_id() : 0;
-	if ( $terms_id <= 0 ) {
-		$agb      = get_page_by_path( 'agb' );
-		$terms_id = $agb instanceof WP_Post ? (int) $agb->ID : 0;
-	}
-
+	$agb         = get_page_by_path( 'agb' );
+	$terms_id    = $agb instanceof WP_Post && 'publish' === $agb->post_status ? (int) $agb->ID : 0;
 	$widerruf    = get_page_by_path( 'widerruf' );
-	$widerruf_id = $widerruf instanceof WP_Post ? (int) $widerruf->ID : 0;
+	$widerruf_id = $widerruf instanceof WP_Post && 'publish' === $widerruf->post_status ? (int) $widerruf->ID : 0;
+
+	if ( $terms_id <= 0 && function_exists( 'wc_terms_and_conditions_page_id' ) ) {
+		$configured = get_post( (int) wc_terms_and_conditions_page_id() );
+		if ( $configured instanceof WP_Post && 'publish' === $configured->post_status ) {
+			$terms_id = (int) $configured->ID;
+		}
+	}
 
 	$terms_link  = fairflock_checkout_linked_label( $terms_id, __( 'AGB', 'fairflock' ) );
 	$refund_link = fairflock_checkout_linked_label( $widerruf_id, __( 'Widerrufsbelehrung', 'fairflock' ) );
@@ -149,25 +171,14 @@ function fairflock_checkout_render_block_data( $parsed_block ) {
 	}
 
 	if ( 'woocommerce/checkout-actions-block' === $parsed_block['blockName'] ) {
-		$current = isset( $parsed_block['attrs']['placeOrderButtonLabel'] )
-			? (string) $parsed_block['attrs']['placeOrderButtonLabel']
-			: '';
-		if ( fairflock_checkout_is_english_cta( $current ) ) {
-			$parsed_block['attrs']['placeOrderButtonLabel'] = fairflock_checkout_cta_label();
-		}
+		$parsed_block['attrs']['placeOrderButtonLabel'] = fairflock_checkout_cta_label();
 	}
 
 	if ( 'woocommerce/checkout-terms-block' === $parsed_block['blockName'] ) {
 		// Woo default: checkbox=false → kein Kästchen, aber Validierung/Germanized blockiert.
 		$parsed_block['attrs']['checkbox'] = true;
-		$current = isset( $parsed_block['attrs']['text'] ) ? (string) $parsed_block['attrs']['text'] : '';
-		if (
-			fairflock_checkout_is_english_terms( $current )
-			|| '' === trim( wp_strip_all_tags( $current ) )
-			|| false !== stripos( $current, 'Mit deiner Bestellung bestätigst du' )
-		) {
-			$parsed_block['attrs']['text'] = fairflock_checkout_terms_text();
-		}
+		// Always use current AGB/Widerruf permalinks. Stored Germanized labels can still point at deleted page IDs.
+		$parsed_block['attrs']['text'] = fairflock_checkout_terms_text();
 	}
 
 	// Englische Step-Beschreibungen ausblenden (Block-Attr leeren).
@@ -204,10 +215,11 @@ add_filter( 'render_block_data', 'fairflock_checkout_render_block_data' );
 function fairflock_checkout_gettext( $translation, $text, $domain ) {
 	if ( 'woocommerce' === $domain ) {
 		$map = array(
-			'Buy now'     => fairflock_checkout_cta_label(),
-			'Buy Now'     => fairflock_checkout_cta_label(),
-			'Place order' => fairflock_checkout_cta_label(),
-			'Place Order' => fairflock_checkout_cta_label(),
+			'Buy now'      => fairflock_checkout_cta_label(),
+			'Buy Now'      => fairflock_checkout_cta_label(),
+			'Place order'  => fairflock_checkout_cta_label(),
+			'Place Order'  => fairflock_checkout_cta_label(),
+			'Jetzt kaufen' => fairflock_checkout_cta_label(),
 		);
 		if ( isset( $map[ $text ] ) ) {
 			return $map[ $text ];
@@ -241,15 +253,7 @@ add_filter( 'gettext', 'fairflock_checkout_gettext', 20, 3 );
  * @return string
  */
 function fairflock_checkout_gzd_terms_label( $label, $checkbox = null ) {
-	if ( ! fairflock_checkout_is_english_terms( $label ) && false === stripos( (string) $label, 'agree to have read' ) ) {
-		return $label;
-	}
-
-	$german = __( 'Ich habe die {term_link}AGB{/term_link} und die {revocation_link}Widerrufsbelehrung{/revocation_link} gelesen und stimme zu.', 'fairflock' );
-	if ( function_exists( 'wc_gzd_replace_label_shortcodes' ) && is_object( $checkbox ) && method_exists( $checkbox, 'get_label_args' ) ) {
-		return wc_gzd_replace_label_shortcodes( $german, $checkbox->get_label_args() );
-	}
-
+	unset( $label, $checkbox );
 	return fairflock_checkout_terms_text();
 }
 add_filter( 'woocommerce_gzd_legal_checkbox_terms_label', 'fairflock_checkout_gzd_terms_label', 20, 2 );
@@ -372,10 +376,13 @@ function fairflock_checkout_enqueue_script() {
 		'fairflock-checkout',
 		'window.fairflockCheckout=' . wp_json_encode(
 			array(
-				'cta'        => fairflock_checkout_cta_label(),
-				'terms'      => fairflock_checkout_terms_text(),
-				'termsError' => fairflock_checkout_terms_error(),
-				'trust'      => fairflock_checkout_trust_items(),
+				'cta'         => fairflock_checkout_cta_label(),
+				'terms'       => fairflock_checkout_terms_text(),
+				'termsError'  => fairflock_checkout_terms_error(),
+				'trust'       => fairflock_checkout_trust_items(),
+				'agbUrl'      => fairflock_checkout_page_url( 'agb' ),
+				'widerrufUrl' => fairflock_checkout_page_url( 'widerruf' ),
+				'guarantee'   => function_exists( 'fairflock_legal_guarantee_markup' ) ? fairflock_legal_guarantee_markup() : '',
 			)
 		) . ';',
 		'before'

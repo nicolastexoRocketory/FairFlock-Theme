@@ -30,7 +30,7 @@
 			<!-- /wp:paragraph -->
 
 			<!-- wp:paragraph -->
-			<p>Lieferung in 3–10 Werktagen</p>
+			<p>Lieferzeit steht am Produkt</p>
 			<!-- /wp:paragraph -->
 		</div>
 		<!-- /wp:group -->

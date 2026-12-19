@@ -22,6 +22,8 @@ require_once FAIRFLOCK_DIR . '/inc/tenant-safety.php';
 require_once FAIRFLOCK_DIR . '/inc/icons.php';
 require_once FAIRFLOCK_DIR . '/inc/setup.php';
 require_once FAIRFLOCK_DIR . '/inc/legal-pages.php';
+require_once FAIRFLOCK_DIR . '/inc/withdrawal.php';
+require_once FAIRFLOCK_DIR . '/inc/product-legal.php';
 require_once FAIRFLOCK_DIR . '/inc/defaults.php';
 require_once FAIRFLOCK_DIR . '/inc/patterns.php';
 require_once FAIRFLOCK_DIR . '/inc/editor-faq.php';

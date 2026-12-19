@@ -1476,7 +1476,9 @@ body.ff-checkout-dark .ff-checkout {
 	font-size: 16px;
 	line-height: 24px;
 	font-weight: 600;
+	text-align: center;
 	text-decoration: none;
+	white-space: normal;
 	cursor: pointer;
 	transition: background-color 0.15s ease;
 }

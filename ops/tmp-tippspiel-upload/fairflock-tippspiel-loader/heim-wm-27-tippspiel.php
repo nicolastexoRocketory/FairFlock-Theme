@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( 'AH_Hwm27_Tippspiel_App', false ) ) {
 
 final class AH_Hwm27_Tippspiel_App {
-	const VERSION         = '0.15.22';
+	const VERSION         = '0.15.23';
 	const ENDPOINT        = 'tippspiel';
 	const OPT_MATCHES     = 'ah_hwm27_matches';
 	const OPT_RESULTS     = 'ah_hwm27_results';
@@ -58,6 +58,9 @@ final class AH_Hwm27_Tippspiel_App {
 	/** @var string Rücksprung nach Formularen, wenn per Shortcode eingebettet. */
 	private static $return_override = '';
 
+	/** @var bool Shortcode wurde in diesem Request schon gerendert. */
+	private static $shortcode_rendered = false;
+
 	public static function init() {
 		// WPCode lädt oft erst nach plugins_loaded – deshalb sofort booten, wenn möglich.
 		if ( class_exists( 'WooCommerce', false ) || did_action( 'woocommerce_loaded' ) || did_action( 'plugins_loaded' ) ) {
@@ -82,7 +85,10 @@ final class AH_Hwm27_Tippspiel_App {
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'assets' ), 100 );
 		add_shortcode( self::SHORTCODE, array( __CLASS__, 'shortcode' ) );
 		add_shortcode( 'gewinnspiel', array( __CLASS__, 'shortcode' ) );
-		add_action( 'template_redirect', array( __CLASS__, 'shortcode_nocache' ) );
+		add_action( 'wp', array( __CLASS__, 'shortcode_nocache' ), 0 );
+		add_action( 'send_headers', array( __CLASS__, 'shortcode_nocache' ), 0 );
+		add_action( 'template_redirect', array( __CLASS__, 'shortcode_nocache' ), 0 );
+		add_filter( 'wp_headers', array( __CLASS__, 'shortcode_cache_headers' ), 20 );
 		add_action( 'template_redirect', array( __CLASS__, 'remember_embed_return' ) );
 		add_filter( 'woocommerce_registration_redirect', array( __CLASS__, 'wc_register_redirect' ) );
 		add_action( 'admin_post_ah_hwm27_action', array( __CLASS__, 'handle_post' ) );
@@ -209,6 +215,37 @@ final class AH_Hwm27_Tippspiel_App {
 				false
 			);
 		}
+
+		self::maybe_migrate_live_data();
+	}
+
+	/**
+	 * Kleine, nicht-destruktive Korrekturen bestehender Live-Daten.
+	 * Benutzer, Teilnehmer, Größenbestände und Spiele bleiben unverändert.
+	 */
+	private static function maybe_migrate_live_data() {
+		$flag = (string) get_option( 'ah_hwm27_migrated', '' );
+		if ( self::VERSION === $flag ) {
+			return;
+		}
+
+		$html = get_option( self::OPT_TERMS, '' );
+		if ( is_string( $html ) && '' !== $html ) {
+			$fixed = self::normalize_terms_copy( $html );
+			if ( $fixed !== $html ) {
+				update_option( self::OPT_TERMS, $fixed, false );
+			}
+		}
+
+		$stock = get_option( self::OPT_STOCK, array() );
+		if ( is_array( $stock ) && self::tracks_jersey_by_size( $stock ) ) {
+			$synced = self::sync_stock_totals_from_sizes( $stock );
+			if ( $synced !== $stock ) {
+				update_option( self::OPT_STOCK, $synced, false );
+			}
+		}
+
+		update_option( 'ah_hwm27_migrated', self::VERSION, false );
 	}
 
 	/**
@@ -305,19 +342,39 @@ final class AH_Hwm27_Tippspiel_App {
 	 * Aktuelle Seite enthält [tippspiel] (Editor-Inhalt oder Elementor-Daten).
 	 */
 	private static function page_has_shortcode() {
+		if ( self::$shortcode_rendered ) {
+			return true;
+		}
 		if ( ! is_singular() ) {
 			return false;
 		}
-		$post = get_post();
-		if ( ! $post ) {
+		$post = get_queried_object();
+		if ( ! $post instanceof WP_Post ) {
+			$post = get_post();
+		}
+		return self::post_has_tippspiel_shortcode( $post );
+	}
+
+	/**
+	 * @param mixed $post Post object.
+	 */
+	private static function post_has_tippspiel_shortcode( $post ) {
+		if ( ! $post instanceof WP_Post ) {
 			return false;
 		}
 		$content   = (string) $post->post_content;
 		$elementor = (string) get_post_meta( $post->ID, '_elementor_data', true );
 		foreach ( array( self::SHORTCODE, 'gewinnspiel' ) as $tag ) {
-			if ( has_shortcode( $content, $tag ) || ( '' !== $elementor && false !== strpos( $elementor, '[' . $tag ) ) ) {
+			if ( has_shortcode( $content, $tag ) ) {
 				return true;
 			}
+			if ( '' !== $elementor && false !== stripos( $elementor, '[' . $tag ) ) {
+				return true;
+			}
+		}
+		// Öffentliche Gewinnspiel-Seite: Shortcode kann im Builder liegen, ohne im Roh-Inhalt zu stehen.
+		if ( in_array( (string) $post->post_name, array( 'gewinnspiel-2027', 'gewinnspiel', 'tippspiel' ), true ) ) {
+			return true;
 		}
 		return false;
 	}
@@ -332,7 +389,35 @@ final class AH_Hwm27_Tippspiel_App {
 		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
 			define( 'DONOTCACHEPAGE', true );
 		}
+		if ( ! defined( 'DONOTCACHEOBJECT' ) ) {
+			define( 'DONOTCACHEOBJECT', true );
+		}
+		if ( ! defined( 'DONOTCACHEDB' ) ) {
+			define( 'DONOTCACHEDB', true );
+		}
 		nocache_headers();
+		if ( ! headers_sent() ) {
+			header( 'Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0' );
+			header( 'CDN-Cache-Control: no-store' );
+			header( 'Cloudflare-CDN-Cache-Control: no-store' );
+			header( 'Vary: Cookie', false );
+		}
+	}
+
+	/**
+	 * @param array<string,string> $headers Response headers.
+	 * @return array<string,string>
+	 */
+	public static function shortcode_cache_headers( $headers ) {
+		if ( ! self::page_has_shortcode() ) {
+			return $headers;
+		}
+		$headers['Cache-Control']                  = 'private, no-store, no-cache, must-revalidate, max-age=0';
+		$headers['CDN-Cache-Control']              = 'no-store';
+		$headers['Cloudflare-CDN-Cache-Control']   = 'no-store';
+		$headers['Pragma']                         = 'no-cache';
+		$headers['Expires']                        = 'Wed, 11 Jan 1984 05:00:00 GMT';
+		return $headers;
 	}
 
 	/**
@@ -377,14 +462,7 @@ final class AH_Hwm27_Tippspiel_App {
 		if ( ! $post ) {
 			return false;
 		}
-		$content   = (string) $post->post_content;
-		$elementor = (string) get_post_meta( $post_id, '_elementor_data', true );
-		foreach ( array( self::SHORTCODE, 'gewinnspiel' ) as $tag ) {
-			if ( has_shortcode( $content, $tag ) || ( '' !== $elementor && false !== strpos( $elementor, '[' . $tag ) ) ) {
-				return true;
-			}
-		}
-		return false;
+		return self::post_has_tippspiel_shortcode( $post );
 	}
 
 	/**
@@ -3105,7 +3183,7 @@ JS;
 	public static function account_team_field() {
 		$user_id = get_current_user_id();
 		$team    = self::account_team( $user_id );
-		$teams   = get_option( self::OPT_TEAMS, array() );
+		$teams   = self::suggested_teams();
 		echo '<fieldset class="ah-hwm27 ah-hwm27-account-team">';
 		echo '<legend>' . esc_html__( 'Tippspiel', 'ah-hwm27' ) . '</legend>';
 		echo '<div class="woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide ah-field">';
@@ -3215,6 +3293,108 @@ JS;
 			}
 		}
 		return $count;
+	}
+
+	/**
+	 * Mannschaften mit mindestens einem bestätigten Mitglied – für Autocomplete und Chips.
+	 *
+	 * @return string[]
+	 */
+	public static function suggested_teams() {
+		$out = array();
+		foreach ( (array) get_option( self::OPT_TEAMS, array() ) as $team ) {
+			$team = self::normalize_team( $team );
+			if ( '' === $team || self::team_count( $team ) < 1 ) {
+				continue;
+			}
+			$out[] = $team;
+		}
+		return $out;
+	}
+
+	/**
+	 * Noch offene (nicht bestätigte) Anmeldungen zu dieser Mannschaft.
+	 *
+	 * @param string $name Team name.
+	 */
+	private static function team_pending_count( $name ) {
+		$name  = strtolower( self::normalize_team( $name ) );
+		$count = 0;
+		$users = get_users(
+			array(
+				'meta_key' => self::META_PROFILE,
+				'fields'   => array( 'ID' ),
+				'number'   => 5000,
+			)
+		);
+		foreach ( $users as $user ) {
+			$raw = get_user_meta( $user->ID, self::META_PROFILE, true );
+			if ( ! is_array( $raw ) || ! empty( $raw['confirmed'] ) ) {
+				continue;
+			}
+			$team = self::normalize_team( $raw['team'] ?? get_user_meta( $user->ID, self::META_TEAM, true ) );
+			if ( strtolower( $team ) === $name ) {
+				++$count;
+			}
+		}
+		return $count;
+	}
+
+	/**
+	 * Mannschaft aus der gespeicherten Liste und den Teamlead-Daten entfernen.
+	 *
+	 * @param string $name Team name.
+	 * @return bool
+	 */
+	private static function remove_team_record( $name ) {
+		$name = self::normalize_team( $name );
+		if ( '' === $name ) {
+			return false;
+		}
+		$teams   = get_option( self::OPT_TEAMS, array() );
+		$teams   = is_array( $teams ) ? $teams : array();
+		$kept    = array();
+		$removed = false;
+		foreach ( $teams as $existing ) {
+			if ( 0 === strcasecmp( self::normalize_team( $existing ), $name ) ) {
+				$removed = true;
+				continue;
+			}
+			$kept[] = $existing;
+		}
+		if ( $removed ) {
+			update_option( self::OPT_TEAMS, array_values( $kept ), false );
+		}
+		$leads = get_option( self::OPT_LEADS, array() );
+		if ( is_array( $leads ) && isset( $leads[ self::team_key( $name ) ] ) ) {
+			unset( $leads[ self::team_key( $name ) ] );
+			update_option( self::OPT_LEADS, $leads, false );
+			$removed = true;
+		}
+		return $removed;
+	}
+
+	/**
+	 * Leere Mannschaft löschen. Belegte Mannschaften bleiben unangetastet.
+	 *
+	 * @param string $name Team name.
+	 * @return true|WP_Error
+	 */
+	private static function admin_delete_team( $name ) {
+		$name = self::normalize_team( $name );
+		if ( '' === $name || ! self::team_exists( $name ) ) {
+			return new WP_Error( 'missing', 'Mannschaft nicht gefunden.' );
+		}
+		if ( self::team_count( $name ) > 0 ) {
+			return new WP_Error( 'occupied', 'Diese Mannschaft hat noch bestätigte Mitspieler und kann nicht gelöscht werden.' );
+		}
+		if ( self::team_pending_count( $name ) > 0 ) {
+			return new WP_Error( 'pending', 'Zu dieser Mannschaft gibt es noch eine offene Anmeldung. Bitte zuerst die Bestätigung abwarten oder die Anmeldung löschen.' );
+		}
+		if ( ! self::remove_team_record( $name ) ) {
+			return new WP_Error( 'missing', 'Mannschaft nicht gefunden.' );
+		}
+		return true;
 	}
 
 	public static function tip_points( $tip, $result, $double ) {
@@ -3811,6 +3991,8 @@ JS;
 	 * @return string
 	 */
 	public static function shortcode( $atts ) {
+		self::$shortcode_rendered = true;
+		self::shortcode_nocache();
 		$atts   = shortcode_atts( array( 'ansicht' => '' ), $atts, self::SHORTCODE );
 		$single = sanitize_key( (string) $atts['ansicht'] );
 		$single = in_array( $single, array( '', 'komplett', 'alle' ), true ) ? '' : $single;
@@ -4979,7 +5161,7 @@ JS;
 	}
 
 	public static function render_teams( $uid, $base ) {
-		$teams = (array) get_option( self::OPT_TEAMS, array() );
+		$teams = self::suggested_teams();
 		$my    = self::account_team( $uid );
 		echo '<div class="ah-card"><h2>Team zusammenstellen</h2>';
 		echo '<p class="ah-muted">Verein eintragen, Mitspieler einladen – unabhängig von der Tipprangliste.</p>';
@@ -5266,7 +5448,7 @@ JS;
 	 * Standard-Teilnahmebedingungen (HTML), bis im Backend etwas anderes gespeichert wurde.
 	 */
 	public static function default_terms_html() {
-		return '<p>Teilnahme nur mit Shop-Konto. Pro Person eine Anmeldung. Gespeicherte Tipps sind endgültig und nicht mehr änderbar.</p>'
+		return '<p>Teilnahme nur mit Shop-Konto. Pro Person eine Anmeldung. Gespeicherte Tipps bleiben bis 5 Minuten vor dem jeweiligen Anpfiff änderbar.</p>'
 			. '<p>Gewinne: Extra-Pakete für die besten ' . (int) self::TOP_TIPPERS . ' Tipper sowie Mannschafts-Trikots ab ' . (int) self::SHIP_MIN . ' bestätigten Mitspielern einer Mannschaft.</p>'
 			. '<p>Gewinner werden per E-Mail benachrichtigt und müssen sich innerhalb von 14 Tagen zurückmelden.</p>'
 			. '<p>Die Teilnahmebestätigung erfolgt per E-Mail. Ohne Bestätigung ist kein Tippen möglich. Der Rechtsweg ist ausgeschlossen.</p>'
@@ -5282,7 +5464,18 @@ JS;
 		if ( ! is_string( $html ) || '' === trim( wp_strip_all_tags( $html ) ) ) {
 			return self::default_terms_html();
 		}
-		return wp_kses_post( $html );
+		return wp_kses_post( self::normalize_terms_copy( $html ) );
+	}
+
+	/**
+	 * Veralteten Satz zur Tipp-Sperre an die echte 5-Minuten-Regel angleichen.
+	 *
+	 * @param string $html Terms HTML.
+	 */
+	private static function normalize_terms_copy( $html ) {
+		$old = 'Gespeicherte Tipps sind endgültig und nicht mehr änderbar.';
+		$new = 'Gespeicherte Tipps bleiben bis 5 Minuten vor dem jeweiligen Anpfiff änderbar.';
+		return str_replace( $old, $new, (string) $html );
 	}
 
 	/**
@@ -5298,7 +5491,7 @@ JS;
 		if ( self::is_joined( $uid ) ) {
 			$p      = self::get_profile( $uid );
 			$stock  = get_option( self::OPT_STOCK, array() );
-			$jersey = (int) ( $stock['jersey_left'] ?? 0 );
+			$jersey = self::stock_article_left( $stock, 'jersey' );
 			echo '<div class="ah-card"><h2>Meine Daten</h2>';
 			echo '<div class="ah-meta-box"><ul class="ah-facts">';
 			echo '<li><span class="ah-fact-label">Name</span><span class="ah-fact-value">' . esc_html( $p['name'] ?? '' ) . '</span></li>';
@@ -5340,7 +5533,7 @@ JS;
 
 		$email = self::account_email( $uid );
 		$stock = get_option( self::OPT_STOCK, array() );
-		$teams = (array) get_option( self::OPT_TEAMS, array() );
+		$teams = self::suggested_teams();
 		$draft = get_user_meta( $uid, self::META_JOIN_DRAFT, true );
 		$draft = is_array( $draft ) ? $draft : array();
 		if ( $draft ) {
@@ -5494,13 +5687,13 @@ JS;
 	 */
 	private static function render_size_field( $stock, $selected = '', $invalid = false ) {
 		$by_size = self::tracks_jersey_by_size( $stock );
-		$shirts  = (int) ( $stock['jersey_left'] ?? 0 ) <= 0;
+		$shirts  = self::stock_article_left( $stock, 'jersey' ) <= 0;
 		$label   = $shirts ? 'Heim-WM-T-Shirt' : 'Trikotgröße';
 		echo '<div class="ah-field' . ( $invalid ? ' is-invalid' : '' ) . '"><label for="ah-size">' . esc_html( $label ) . '</label><select name="size" id="ah-size" required>';
 		echo '<option value=""' . ( '' === $selected ? ' selected' : '' ) . ' disabled>Größe wählen</option>';
 		foreach ( self::SIZES as $size ) {
 			if ( $shirts ) {
-				$left = $by_size ? (int) ( $stock['shirt'][ $size ] ?? 0 ) : ( (int) ( $stock['shirt_left'] ?? 0 ) > 0 ? 1 : 0 );
+				$left = $by_size ? (int) ( $stock['shirt'][ $size ] ?? 0 ) : ( self::stock_article_left( $stock, 'shirt' ) > 0 ? 1 : 0 );
 			} else {
 				$left = $by_size ? (int) ( $stock['jersey'][ $size ] ?? 0 ) : 1;
 			}
@@ -5866,7 +6059,7 @@ JS;
 		$stock  = get_option( self::OPT_STOCK, array() );
 		$base   = self::admin_page_url();
 		$joined = count( self::joined_users_sorted() );
-		$jersey = (int) ( $stock['jersey_left'] ?? 0 );
+		$jersey = self::stock_article_left( $stock, 'jersey' );
 		echo '<div class="ah-card"><h2>Verwaltung</h2>';
 		echo '<p class="ah-muted">Nur für Administratoren und Shop-Manager. Hier pflegst du Spiele, Ergebnisse und den Trikot-Bestand – alles in der Shop-Verwaltung.</p>';
 		echo '<div class="ah-row" style="margin:12px 0">';
@@ -5979,13 +6172,17 @@ JS;
 			exit;
 		}
 		if ( 'tips' === $do ) {
-			self::handle_tips( $uid );
-			$args = array(
-				'view'     => 'tippen',
-				'ah_popup' => 'after_tips',
+			$invalid = self::handle_tips( $uid );
+			$args    = array(
+				'view' => 'tippen',
 			);
-			if ( ! self::bonus_locked() && ! self::bonus_tip_complete( $uid ) ) {
-				$args['ah_msg'] = rawurlencode( 'Bonusfragen: bitte Turniersieger und genau 4 Halbfinalisten wählen.' );
+			if ( $invalid ) {
+				$args['ah_err'] = rawurlencode( self::invalid_tips_message( $invalid ) );
+			} else {
+				$args['ah_popup'] = 'after_tips';
+				if ( ! self::bonus_locked() && ! self::bonus_tip_complete( $uid ) ) {
+					$args['ah_msg'] = rawurlencode( 'Bonusfragen: bitte Turniersieger und genau 4 Halbfinalisten wählen.' );
+				}
 			}
 			wp_safe_redirect( add_query_arg( $args, $base ) );
 			exit;
@@ -6143,7 +6340,7 @@ JS;
 			$stock = array();
 		}
 		$by_size = self::tracks_jersey_by_size( $stock );
-		$jerseys = (int) ( $stock['jersey_left'] ?? 0 ) > 0;
+		$jerseys = self::stock_article_left( $stock, 'jersey' ) > 0;
 		if ( $jerseys ) {
 			if ( $by_size && (int) ( $stock['jersey'][ $size ] ?? 0 ) <= 0 ) {
 				return __( 'Diese Trikotgröße ist nicht mehr verfügbar.', 'ah-hwm27' );
@@ -6152,7 +6349,7 @@ JS;
 		}
 		$shirt_ok = $by_size
 			? (int) ( $stock['shirt'][ $size ] ?? 0 ) > 0
-			: (int) ( $stock['shirt_left'] ?? 0 ) > 0;
+			: self::stock_article_left( $stock, 'shirt' ) > 0;
 		if ( ! $shirt_ok ) {
 			return __( 'Diese Größe ist nicht mehr verfügbar.', 'ah-hwm27' );
 		}
@@ -6367,20 +6564,35 @@ JS;
 			? wc_get_account_endpoint_url( self::ENDPOINT )
 			: home_url( '/' );
 
+		if ( self::is_joined( $uid ) ) {
+			$dest = add_query_arg(
+				array(
+					'view'   => 'tippen',
+					'ah_msg' => rawurlencode( 'Deine Teilnahme ist bereits bestätigt.' ),
+				),
+				$base
+			);
+			if ( ! is_user_logged_in() ) {
+				wp_safe_redirect( wp_login_url( $dest ) );
+				exit;
+			}
+			wp_safe_redirect( $dest );
+			exit;
+		}
+
 		$result = self::confirm_participation( $uid, $token );
 		if ( is_wp_error( $result ) ) {
 			$code = $result->get_error_code();
 			if ( 'already' === $code ) {
 				$dest = add_query_arg(
 					array(
-						'view'     => 'tippen',
-						'ah_popup' => 'after_join',
+						'view'   => 'tippen',
+						'ah_msg' => rawurlencode( 'Deine Teilnahme ist bereits bestätigt.' ),
 					),
 					$base
 				);
 				if ( ! is_user_logged_in() ) {
-					$login = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : wp_login_url( $dest );
-					wp_safe_redirect( $login );
+					wp_safe_redirect( wp_login_url( $dest ) );
 					exit;
 				}
 				wp_safe_redirect( $dest );
@@ -6481,25 +6693,25 @@ JS;
 				$article = 'jersey';
 
 				if ( $by_size ) {
-					if ( (int) ( $stock['jersey_left'] ?? 0 ) <= 0 || (int) ( $stock['jersey'][ $size ] ?? 0 ) <= 0 ) {
+					if ( self::stock_article_left( $stock, 'jersey' ) <= 0 || (int) ( $stock['jersey'][ $size ] ?? 0 ) <= 0 ) {
 						$article = 'shirt';
 						if ( (int) ( $stock['shirt'][ $size ] ?? 0 ) <= 0 ) {
 							return new WP_Error( 'sold_out', __( 'Diese Größe ist leider ausverkauft. Bitte eine andere Größe wählen und erneut teilnehmen.', 'ah-hwm27' ) );
 						}
 						$stock['shirt'][ $size ] = (int) $stock['shirt'][ $size ] - 1;
 					} else {
-						$stock['jersey_left']     = (int) $stock['jersey_left'] - 1;
 						$stock['jersey'][ $size ] = (int) $stock['jersey'][ $size ] - 1;
 					}
-				} elseif ( (int) ( $stock['jersey_left'] ?? 0 ) <= 0 ) {
+					$stock = self::sync_stock_totals_from_sizes( $stock );
+				} elseif ( self::stock_article_left( $stock, 'jersey' ) <= 0 ) {
 					$article    = 'shirt';
-					$shirt_left = (int) ( $stock['shirt_left'] ?? $stock['shirt_total'] ?? 0 );
+					$shirt_left = self::stock_article_left( $stock, 'shirt' );
 					if ( $shirt_left <= 0 ) {
 						return new WP_Error( 'sold_out', __( 'Leider sind keine Trikots oder T-Shirts mehr verfügbar.', 'ah-hwm27' ) );
 					}
 					$stock['shirt_left'] = $shirt_left - 1;
 				} else {
-					$stock['jersey_left'] = (int) $stock['jersey_left'] - 1;
+					$stock['jersey_left'] = self::stock_article_left( $stock, 'jersey' ) - 1;
 				}
 
 				update_option( self::OPT_STOCK, $stock, false );
@@ -6649,13 +6861,18 @@ JS;
 		}
 	}
 
+	/**
+	 * @param int $uid User ID.
+	 * @return string[] Labels of matches with invalid submitted scores.
+	 */
 	private static function handle_tips( $uid ) {
 		if ( ! self::is_joined( $uid ) ) {
-			return;
+			return array();
 		}
 		$posted  = isset( $_POST['tips'] ) && is_array( $_POST['tips'] ) ? wp_unslash( $_POST['tips'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$current = get_user_meta( $uid, self::META_TIPS, true );
 		$current = is_array( $current ) ? $current : array();
+		$invalid = array();
 		foreach ( get_option( self::OPT_MATCHES, array() ) as $match ) {
 			$id = $match['id'];
 			if ( self::match_locked( $match ) ) {
@@ -6666,7 +6883,12 @@ JS;
 			}
 			$h = isset( $posted[ $id ]['h'] ) ? trim( (string) $posted[ $id ]['h'] ) : '';
 			$a = isset( $posted[ $id ]['a'] ) ? trim( (string) $posted[ $id ]['a'] ) : '';
+			// Beide Felder leer: noch kein Tipp für dieses Spiel, vorhandener Tipp bleibt.
+			if ( '' === $h && '' === $a ) {
+				continue;
+			}
 			if ( ! preg_match( '/^\d{1,2}$/', $h ) || ! preg_match( '/^\d{1,2}$/', $a ) ) {
+				$invalid[] = self::match_label( $match );
 				continue;
 			}
 			$current[ $id ] = array(
@@ -6676,6 +6898,23 @@ JS;
 		}
 		update_user_meta( $uid, self::META_TIPS, $current );
 		self::handle_bonus_tip( $uid );
+		return $invalid;
+	}
+
+	/**
+	 * @param string[] $labels Match labels.
+	 */
+	private static function invalid_tips_message( $labels ) {
+		$labels = array_values( array_filter( array_map( 'strval', (array) $labels ) ) );
+		if ( ! $labels ) {
+			return 'Einige Tipps waren ungültig und wurden nicht gespeichert. Bitte nur ganze Zahlen von 0 bis 99 eintragen.';
+		}
+		$shown = array_slice( $labels, 0, 8 );
+		$list  = implode( ', ', $shown );
+		if ( count( $labels ) > 8 ) {
+			$list .= ' und ' . ( count( $labels ) - 8 ) . ' weitere';
+		}
+		return 'Einige Tipps waren ungültig und wurden nicht gespeichert: ' . $list . '. Bitte beide Tore als ganze Zahl von 0 bis 99 eintragen. Negative Zahlen und unvollständige Felder sind nicht erlaubt.';
 	}
 
 	private static function handle_bonus_tip( $uid ) {
@@ -6819,6 +7058,10 @@ JS;
 			$stock['shirt_left'] = (int) $stock['shirt_total'];
 		}
 
+		if ( ! empty( $stock['track_jersey_by_size'] ) ) {
+			$stock = self::sync_stock_totals_from_sizes( $stock );
+		}
+
 		update_option( self::OPT_STOCK, $stock, false );
 		return $stock;
 	}
@@ -6833,12 +7076,61 @@ JS;
 		return ! empty( $stock['track_jersey_by_size'] );
 	}
 
+	/**
+	 * Summe der Einzelgrößen XS–3XL.
+	 *
+	 * @param array<string,mixed> $stock   Stock option.
+	 * @param string              $article jersey|shirt.
+	 */
+	public static function stock_sizes_sum( $stock, $article ) {
+		$sum   = 0;
+		$sizes = ( is_array( $stock ) && isset( $stock[ $article ] ) && is_array( $stock[ $article ] ) ) ? $stock[ $article ] : array();
+		foreach ( self::SIZES as $size ) {
+			$sum += max( 0, (int) ( $sizes[ $size ] ?? 0 ) );
+		}
+		return $sum;
+	}
+
+	/**
+	 * Verfügbare Stückzahl. Bei Größenführung gilt die Summe der Einzelgrößen.
+	 *
+	 * @param array<string,mixed> $stock   Stock option.
+	 * @param string              $article jersey|shirt.
+	 */
+	public static function stock_article_left( $stock, $article = 'jersey' ) {
+		if ( ! is_array( $stock ) ) {
+			$stock = array();
+		}
+		if ( self::tracks_jersey_by_size( $stock ) ) {
+			return self::stock_sizes_sum( $stock, $article );
+		}
+		if ( 'shirt' === $article ) {
+			return max( 0, (int) ( $stock['shirt_left'] ?? $stock['shirt_total'] ?? 0 ) );
+		}
+		return max( 0, (int) ( $stock['jersey_left'] ?? 0 ) );
+	}
+
+	/**
+	 * Gesamtbestand aus den Einzelgrößen ableiten. Größenwerte selbst bleiben unverändert.
+	 *
+	 * @param array<string,mixed> $stock Stock option.
+	 * @return array<string,mixed>
+	 */
+	private static function sync_stock_totals_from_sizes( $stock ) {
+		if ( ! is_array( $stock ) ) {
+			return array();
+		}
+		$stock['jersey_left'] = self::stock_sizes_sum( $stock, 'jersey' );
+		$stock['shirt_left']  = self::stock_sizes_sum( $stock, 'shirt' );
+		return $stock;
+	}
+
 	public static function ajax_teams() {
 		check_ajax_referer( self::NONCE, 'nonce' );
 		$q = isset( $_POST['q'] ) ? self::normalize_team( wp_unslash( $_POST['q'] ) ) : '';
 		$q_l = strtolower( $q );
 		$items = array();
-		foreach ( (array) get_option( self::OPT_TEAMS, array() ) as $team ) {
+		foreach ( self::suggested_teams() as $team ) {
 			if ( $q_l && false === strpos( strtolower( $team ), $q_l ) ) {
 				continue;
 			}
@@ -7102,6 +7394,26 @@ JS;
 				if(!window.confirm('Dieses Spiel wirklich löschen?\n'+label)) return;
 		$row.remove();
 	});
+	function ahSyncStockTotals(){
+		var track=document.getElementById('track_jersey_by_size');
+		if(!track || !track.checked) return;
+		function sum(prefix){
+			var total=0;
+			document.querySelectorAll('input[name^="'+prefix+'["]').forEach(function(input){
+				total += Math.max(0, parseInt(input.value, 10) || 0);
+			});
+			return total;
+		}
+		var jersey=document.getElementById('jersey_left');
+		var shirt=document.getElementById('shirt_left');
+		if(jersey){ jersey.value=String(sum('jersey')); }
+		if(shirt){ shirt.value=String(sum('shirt')); }
+	}
+	document.querySelectorAll('#ah-hwm27-jersey-sizes input, #ah-hwm27-shirt-sizes input, #track_jersey_by_size').forEach(function(el){
+		el.addEventListener('input', ahSyncStockTotals);
+		el.addEventListener('change', ahSyncStockTotals);
+	});
+	ahSyncStockTotals();
 })(jQuery);
 JS;
 		if ( 'titelbilder' === self::admin_current_tab() ) {
@@ -7232,6 +7544,16 @@ JS;
 				$deleted = self::admin_delete_participant( isset( $_POST['user_id'] ) ? (int) $_POST['user_id'] : 0 );
 				$msg     = $deleted ? 'Teilnehmer wurde gelöscht. Bestand wurde zurückgebucht.' : 'Teilnehmer konnte nicht gelöscht werden.';
 				$tab     = 'teilnehmer';
+				break;
+			case 'delete_team':
+				$team_name = isset( $_POST['team'] ) ? self::normalize_team( wp_unslash( $_POST['team'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+				$removed   = self::admin_delete_team( $team_name );
+				if ( is_wp_error( $removed ) ) {
+					$msg = $removed->get_error_message();
+				} else {
+					$msg = 'Mannschaft „' . $team_name . '“ wurde gelöscht.';
+				}
+				$tab = 'teilnehmer';
 				break;
 			case 'reset_all':
 				$confirm = isset( $_POST['ah_reset_confirm'] ) ? trim( (string) wp_unslash( $_POST['ah_reset_confirm'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
@@ -7423,12 +7745,19 @@ JS;
 					if ( $by_size && '' !== $size && isset( $stock['shirt'][ $size ] ) ) {
 						$stock['shirt'][ $size ] = (int) $stock['shirt'][ $size ] + 1;
 					}
-					$stock['shirt_left'] = (int) ( $stock['shirt_left'] ?? 0 ) + 1;
+					if ( ! $by_size ) {
+						$stock['shirt_left'] = (int) ( $stock['shirt_left'] ?? 0 ) + 1;
+					}
 				} else {
 					if ( $by_size && '' !== $size && isset( $stock['jersey'][ $size ] ) ) {
 						$stock['jersey'][ $size ] = (int) $stock['jersey'][ $size ] + 1;
 					}
-					$stock['jersey_left'] = (int) ( $stock['jersey_left'] ?? 0 ) + 1;
+					if ( ! $by_size ) {
+						$stock['jersey_left'] = (int) ( $stock['jersey_left'] ?? 0 ) + 1;
+					}
+				}
+				if ( $by_size ) {
+					$stock = self::sync_stock_totals_from_sizes( $stock );
 				}
 				update_option( self::OPT_STOCK, $stock, false );
 				return true;
@@ -7439,7 +7768,7 @@ JS;
 			return false;
 		}
 
-		$team = self::normalize_team( $profile['team'] ?? '' );
+		$team = self::normalize_team( $profile['team'] ?? get_user_meta( $user_id, self::META_TEAM, true ) );
 		if ( '' !== $team && self::team_lead_id( $team ) === $user_id ) {
 			$leads = get_option( self::OPT_LEADS, array() );
 			if ( is_array( $leads ) ) {
@@ -7451,6 +7780,11 @@ JS;
 		delete_user_meta( $user_id, self::META_TIPS );
 		delete_user_meta( $user_id, self::META_BONUS );
 		delete_user_meta( $user_id, self::META_ADDRESS );
+		delete_user_meta( $user_id, self::META_TEAM );
+		delete_user_meta( $user_id, self::META_SKIP_TEAM );
+		if ( '' !== $team && self::team_count( $team ) < 1 && self::team_pending_count( $team ) < 1 ) {
+			self::remove_team_record( $team );
+		}
 		return true;
 	}
 
@@ -7509,7 +7843,7 @@ JS;
 
 		if ( ! empty( $_GET['updated'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			$notice = sanitize_text_field( wp_unslash( $_GET['updated'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$class  = ( false !== stripos( $notice, 'abgebrochen' ) ) ? 'notice-error' : 'notice-success';
+			$class  = ( false !== stripos( $notice, 'abgebrochen' ) || false !== stripos( $notice, 'nicht' ) || false !== stripos( $notice, 'noch' ) ) ? 'notice-error' : 'notice-success';
 			echo '<div class="notice ' . esc_attr( $class ) . ' is-dismissible"><p>' . esc_html( $notice ) . '</p></div>';
 		}
 
@@ -7648,7 +7982,7 @@ JS;
 	 */
 	private static function admin_tab_terms() {
 		$stored = get_option( self::OPT_TERMS, '' );
-		$value  = ( is_string( $stored ) && '' !== trim( wp_strip_all_tags( $stored ) ) ) ? $stored : self::default_terms_html();
+		$value  = ( is_string( $stored ) && '' !== trim( wp_strip_all_tags( $stored ) ) ) ? self::normalize_terms_copy( $stored ) : self::default_terms_html();
 
 		echo '<form method="post" action="' . esc_url( self::admin_page_url( 'bedingungen' ) ) . '">';
 		wp_nonce_field( self::NONCE, 'ah_nonce' );
@@ -7790,7 +8124,7 @@ JS;
 		echo '<div class="ah-admin-card"><strong>' . esc_html( (string) count( $joined ) ) . '</strong><span>Angemeldete Mitspieler</span></div>';
 		echo '<div class="ah-admin-card"><strong>' . esc_html( (string) count( (array) $matches ) ) . '</strong><span>Spiele im Tippspiel</span></div>';
 		echo '<div class="ah-admin-card"><strong>' . esc_html( (string) $due ) . '</strong><span>Ergebnisse noch einzutragen</span></div>';
-		echo '<div class="ah-admin-card"><strong>' . esc_html( (string) (int) ( $stock['jersey_left'] ?? 0 ) ) . '</strong><span>Trikots noch verfügbar</span></div>';
+		echo '<div class="ah-admin-card"><strong>' . esc_html( (string) self::stock_article_left( $stock, 'jersey' ) ) . '</strong><span>Trikots noch verfügbar</span></div>';
 		echo '</div>';
 
 		echo '<div class="ah-admin-panel"><h2>Was möchtest du tun?</h2><div class="ah-admin-actions">';
@@ -8065,9 +8399,16 @@ JS;
 	private static function admin_tab_stock() {
 		$stock   = get_option( self::OPT_STOCK, array() );
 		$by_size = self::tracks_jersey_by_size( $stock );
+		$jersey_sum = self::stock_sizes_sum( is_array( $stock ) ? $stock : array(), 'jersey' );
+		$shirt_sum  = self::stock_sizes_sum( is_array( $stock ) ? $stock : array(), 'shirt' );
+		$jersey_left_stored = (int) ( is_array( $stock ) ? ( $stock['jersey_left'] ?? 0 ) : 0 );
+		$shirt_left_stored  = (int) ( is_array( $stock ) ? ( $stock['shirt_left'] ?? $stock['shirt_total'] ?? 0 ) : 0 );
 
 		echo '<div class="ah-admin-panel"><h2>Trikots &amp; T-Shirts</h2>';
 		echo '<p class="description">Hier stellst du ein, wie viele Trikots und T-Shirts noch vergeben werden können.</p>';
+		if ( $by_size && ( $jersey_left_stored !== $jersey_sum || $shirt_left_stored !== $shirt_sum ) ) {
+			echo '<div class="notice notice-warning inline"><p>Die gespeicherte Gesamtmenge weicht von der Summe der Einzelgrößen ab (Trikots ' . esc_html( (string) $jersey_left_stored ) . ' statt ' . esc_html( (string) $jersey_sum ) . ', T-Shirts ' . esc_html( (string) $shirt_left_stored ) . ' statt ' . esc_html( (string) $shirt_sum ) . '). Beim Speichern wird die Gesamtmenge aus den Größen übernommen.</p></div>';
+		}
 		echo '<form method="post" action="' . esc_url( self::admin_page_url( 'bestand' ) ) . '">';
 		wp_nonce_field( self::NONCE, 'ah_nonce' );
 		echo '<input type="hidden" name="ah_hwm27_admin" value="save_stock" />';
@@ -8080,8 +8421,13 @@ JS;
 		echo '<td><input name="jersey_total" id="jersey_total" type="number" min="0" class="small-text" value="' . esc_attr( (string) (int) ( $stock['jersey_total'] ?? $stock['jersey_left'] ?? 0 ) ) . '" />';
 		echo '<p class="description">z. B. 300 – nur zur Übersicht.</p></td></tr>';
 		echo '<tr><th scope="row"><label for="jersey_left">Trikots noch verfügbar</label></th>';
-		echo '<td><input name="jersey_left" id="jersey_left" type="number" min="0" class="small-text" value="' . esc_attr( (string) (int) ( $stock['jersey_left'] ?? 0 ) ) . '" />';
-		echo '<p class="description">Das sehen die Mitspieler auf der Tippspiel-Seite. Bei jeder Anmeldung sinkt die Zahl um 1.</p></td></tr>';
+		if ( $by_size ) {
+			echo '<td><input name="jersey_left" id="jersey_left" type="number" min="0" class="small-text" value="' . esc_attr( (string) $jersey_sum ) . '" readonly />';
+			echo '<p class="description">Wird automatisch aus der Summe der Größen XS–3XL berechnet. Bitte die Stückzahlen unten anpassen.</p></td></tr>';
+		} else {
+			echo '<td><input name="jersey_left" id="jersey_left" type="number" min="0" class="small-text" value="' . esc_attr( (string) (int) ( $stock['jersey_left'] ?? 0 ) ) . '" />';
+			echo '<p class="description">Das sehen die Mitspieler auf der Tippspiel-Seite. Bei jeder Anmeldung sinkt die Zahl um 1.</p></td></tr>';
+		}
 		echo '</tbody></table>';
 
 		echo '<div id="ah-hwm27-jersey-sizes"' . ( $by_size ? '' : ' hidden' ) . '>';
@@ -8099,8 +8445,13 @@ JS;
 		echo '<tr><th scope="row"><label for="shirt_total">T-Shirts insgesamt geplant</label></th>';
 		echo '<td><input name="shirt_total" id="shirt_total" type="number" min="0" class="small-text" value="' . esc_attr( (string) (int) ( $stock['shirt_total'] ?? 500 ) ) . '" /></td></tr>';
 		echo '<tr><th scope="row"><label for="shirt_left">T-Shirts noch verfügbar</label></th>';
-		echo '<td><input name="shirt_left" id="shirt_left" type="number" min="0" class="small-text" value="' . esc_attr( (string) (int) ( $stock['shirt_left'] ?? $stock['shirt_total'] ?? 500 ) ) . '" />';
-		echo '<p class="description">Nur nötig, wenn die Trikots aufgebraucht sind und du nicht nach Größe führst.</p></td></tr>';
+		if ( $by_size ) {
+			echo '<td><input name="shirt_left" id="shirt_left" type="number" min="0" class="small-text" value="' . esc_attr( (string) $shirt_sum ) . '" readonly />';
+			echo '<p class="description">Wird automatisch aus der Summe der T-Shirt-Größen berechnet.</p></td></tr>';
+		} else {
+			echo '<td><input name="shirt_left" id="shirt_left" type="number" min="0" class="small-text" value="' . esc_attr( (string) (int) ( $stock['shirt_left'] ?? $stock['shirt_total'] ?? 500 ) ) . '" />';
+			echo '<p class="description">Nur nötig, wenn die Trikots aufgebraucht sind und du nicht nach Größe führst.</p></td></tr>';
+		}
 		echo '</tbody></table>';
 
 		echo '<div id="ah-hwm27-shirt-sizes"' . ( $by_size ? '' : ' hidden' ) . '>';
@@ -8115,6 +8466,49 @@ JS;
 
 		echo '<div class="ah-sticky-bar"><button type="submit" class="button button-primary button-large">Bestand speichern</button></div>';
 		echo '</form></div>';
+	}
+
+	/**
+	 * Gespeicherte Mannschaften inkl. leerer Einträge, damit sie im Admin löschbar sind.
+	 */
+	private static function admin_render_team_cleanup() {
+		$teams = (array) get_option( self::OPT_TEAMS, array() );
+		echo '<div class="ah-admin-panel"><h3>Mannschaften</h3>';
+		echo '<p class="description">Leere Mannschaften bleiben sonst in der gespeicherten Liste und tauchen im Team-Vorschlag wieder auf. Löschen geht nur, wenn keine bestätigten Mitspieler und keine offenen Anmeldungen mehr dazugehören.</p>';
+		if ( ! $teams ) {
+			echo '<p><em>Keine Mannschaften gespeichert.</em></p></div>';
+			return;
+		}
+		echo '<table class="widefat striped"><thead><tr><th>Mannschaft</th><th>Mitspieler</th><th>Status</th><th></th></tr></thead><tbody>';
+		foreach ( $teams as $team ) {
+			$team    = self::normalize_team( $team );
+			$count   = self::team_count( $team );
+			$pending = self::team_pending_count( $team );
+			$empty   = ( $count < 1 && $pending < 1 );
+			echo '<tr>';
+			echo '<td><strong>' . esc_html( $team ) . '</strong></td>';
+			echo '<td>' . esc_html( (string) $count ) . '</td>';
+			if ( $empty ) {
+				echo '<td><span class="ah-badge is-open">Leer</span></td>';
+			} elseif ( $count < 1 ) {
+				echo '<td><span class="ah-badge is-open">Anmeldung offen</span></td>';
+			} else {
+				echo '<td><span class="ah-badge is-done">Aktiv</span></td>';
+			}
+			echo '<td style="white-space:nowrap">';
+			if ( $empty ) {
+				echo '<form method="post" action="' . esc_url( self::admin_page_url( 'teilnehmer' ) ) . '" style="display:inline" onsubmit="return confirm(' . esc_attr( wp_json_encode( 'Mannschaft „' . $team . '“ wirklich aus der Liste löschen?' ) ) . ');">';
+				wp_nonce_field( self::NONCE, 'ah_nonce' );
+				echo '<input type="hidden" name="ah_hwm27_admin" value="delete_team" />';
+				echo '<input type="hidden" name="team" value="' . esc_attr( $team ) . '" />';
+				echo '<button type="submit" class="button-link-delete">Löschen</button>';
+				echo '</form>';
+			} else {
+				echo '<span class="description">—</span>';
+			}
+			echo '</td></tr>';
+		}
+		echo '</tbody></table></div>';
 	}
 
 	private static function admin_tab_participants() {
@@ -8144,6 +8538,8 @@ JS;
 		echo '<a class="button" href="' . esc_url( $export_url ) . '">Liste herunterladen</a>';
 		echo '</div>';
 		echo '<p><strong>' . esc_html( (string) count( $joined ) ) . '</strong> ' . esc_html( 1 === count( $joined ) ? 'angemeldeter Mitspieler' : 'angemeldete Mitspieler' ) . '</p>';
+
+		self::admin_render_team_cleanup();
 
 		if ( ! $joined ) {
 			echo '<div class="ah-empty">Noch niemand hat mitgemacht.</div></div>';
@@ -8230,9 +8626,9 @@ JS;
 		$joined = count( self::joined_users_sorted() );
 		$matches = count( (array) get_option( self::OPT_MATCHES, array() ) );
 		$results = count( (array) get_option( self::OPT_RESULTS, array() ) );
-		$teams   = count( (array) get_option( self::OPT_TEAMS, array() ) );
+		$teams   = count( self::suggested_teams() );
 		$stock   = get_option( self::OPT_STOCK, array() );
-		$jersey  = (int) ( $stock['jersey_left'] ?? 0 );
+		$jersey  = self::stock_article_left( is_array( $stock ) ? $stock : array(), 'jersey' );
 
 		echo '<div class="ah-admin-panel" style="border-color:#d63638">';
 		echo '<h2 style="color:#b32d2e">Tippspiel komplett zurücksetzen</h2>';

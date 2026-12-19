@@ -20,6 +20,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.752',
+			'items'   => array(
+				__( 'Kasse: Der amtliche Gewährleistungshinweis steht vor dem Bestellbutton.', 'fairflock' ),
+			),
+		),
+		array(
+			'version' => '0.9.751',
+			'items'   => array(
+				__( 'Footer: Der Gewährleistungshinweis erscheint als Link und öffnet das amtliche Dokument.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.750',
 			'items'   => array(
 				__( 'Widerrufsformular: Eingabetext bleibt auf hellen und dunklen Shops lesbar.', 'fairflock' ),

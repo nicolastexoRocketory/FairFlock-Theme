@@ -134,16 +134,36 @@
 	}
 
 	function ensureGuarantee(root) {
-		if (!guaranteeHtml || document.querySelector(".ff-legal-guarantee")) {
+		var slot = root.querySelector(".ff-checkout-buy__actions");
+		var button = slot ? slot.querySelector(".wc-block-components-checkout-place-order-button") : null;
+		if (!slot || !button) {
 			return;
 		}
-		var button = root.querySelector(".wc-block-components-checkout-place-order-button");
-		if (!button || !button.parentNode) {
+
+		var official = document.querySelector(".wc-gzd-legal-guarantee-checkout");
+		var themeNotice = document.querySelector(".ff-legal-guarantee:not(.ff-legal-guarantee--fallback)");
+		var fallback = document.querySelector(".ff-legal-guarantee--fallback");
+		var notice = official || themeNotice;
+
+		if (!notice && guaranteeHtml) {
+			var wrap = document.createElement("div");
+			wrap.innerHTML = guaranteeHtml;
+			notice = wrap.firstElementChild;
+		}
+		if (!notice) {
 			return;
 		}
-		var wrap = document.createElement("div");
-		wrap.innerHTML = guaranteeHtml;
-		button.parentNode.insertBefore(wrap.firstElementChild || wrap, button);
+
+		var anchor = slot.querySelector(".wc-gzd-checkboxes, .wc-block-checkout__terms, .wc-block-checkout__actions") || button;
+		if (notice.parentNode !== slot || notice.nextElementSibling !== anchor) {
+			slot.insertBefore(notice, anchor);
+		}
+		if (fallback && fallback !== notice) {
+			fallback.hidden = true;
+		}
+		if (themeNotice && themeNotice !== notice) {
+			themeNotice.hidden = true;
+		}
 	}
 
 	function fixStaleLegalLinks(root) {

@@ -26,3 +26,11 @@
 .ff-checkout .ff-legal-guarantee {
 	margin: 0 0 0.75rem;
 }
+
+.ff-legal-guarantee img,
+.ff-product-legal .wc-gzd-legal-guarantee-label-image {
+	display: block;
+	width: 100%;
+	max-width: 28rem;
+	height: auto;
+}

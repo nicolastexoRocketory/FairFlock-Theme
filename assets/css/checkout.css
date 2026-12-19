@@ -301,6 +301,30 @@ body.ff-checkout-dark .ff-checkout {
 	display: none;
 }
 
+/* Germanized uses the checkout-step class without the usual step body. */
+.ff-checkout .wc-block-components-checkout-step.wc-gzd-legal-guarantee-checkout {
+	display: block;
+	margin: 0;
+}
+
+.ff-checkout .wc-gzd-legal-guarantee-label-image,
+.ff-checkout .ff-legal-guarantee img {
+	display: block;
+	width: 100%;
+	max-width: 100%;
+	height: auto;
+}
+
+.ff-checkout-buy .wc-gzd-legal-guarantee-checkout,
+.ff-checkout-buy .ff-legal-guarantee {
+	margin: 0;
+}
+
+.ff-checkout .ff-legal-guarantee[hidden],
+.ff-checkout .wc-gzd-legal-guarantee-checkout[hidden] {
+	display: none;
+}
+
 /* —— Express payment —— */
 .ff-checkout .wc-block-components-express-payment {
 	margin: 0 0 var(--co-s3);

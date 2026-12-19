@@ -11739,6 +11739,19 @@ body.is-ff-ptable-open {
 	opacity: 0.92;
 }
 
+.ff-footer .wc-gzd-legal-guarantee,
+.ff-footer .wc-gzd-legal-guarantee-label-link {
+	margin: 0;
+}
+
+.ff-footer .wc-gzd-legal-guarantee-label-link a {
+	color: inherit;
+	font-size: 0.875rem;
+	line-height: 1.4;
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+}
+
 .ff-footer__unsplash {
 	flex: 1 0 100%;
 	order: 5;

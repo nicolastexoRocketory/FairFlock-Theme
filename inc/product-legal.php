@@ -13,20 +13,43 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Render a shortcode only when it produces visible text.
+ * Whether rendered legal HTML contains text or a notice image.
+ *
+ * The harmonized guarantee notice is an image. Stripping tags would otherwise
+ * treat that notice as empty.
+ *
+ * @since 0.9.752
+ *
+ * @param string $html Rendered HTML.
+ * @return bool
+ */
+function fairflock_legal_html_has_content( $html ) {
+	if ( ! is_string( $html ) || '' === trim( $html ) ) {
+		return false;
+	}
+	if ( '' !== trim( wp_strip_all_tags( $html ) ) ) {
+		return true;
+	}
+	return (bool) preg_match( '/<(img|svg|picture)\b/i', $html );
+}
+
+/**
+ * Render a shortcode only when it produces visible text or a notice image.
  *
  * @since 0.9.749
  *
  * @param string $shortcode Shortcode name.
+ * @param string $atts      Optional shortcode attributes, already sanitized by the caller.
  * @return string
  */
-function fairflock_legal_shortcode_html( $shortcode ) {
+function fairflock_legal_shortcode_html( $shortcode, $atts = '' ) {
 	$shortcode = sanitize_key( $shortcode );
 	if ( '' === $shortcode || ! shortcode_exists( $shortcode ) ) {
 		return '';
 	}
-	$html = do_shortcode( '[' . $shortcode . ']' );
-	if ( ! is_string( $html ) || '' === trim( wp_strip_all_tags( $html ) ) ) {
+	$atts = trim( (string) $atts );
+	$html = do_shortcode( '[' . $shortcode . ( '' !== $atts ? ' ' . $atts : '' ) . ']' );
+	if ( ! fairflock_legal_html_has_content( $html ) ) {
 		return '';
 	}
 	return $html;
@@ -43,7 +66,7 @@ function fairflock_legal_shortcode_html( $shortcode ) {
  * @return string
  */
 function fairflock_legal_guarantee_markup() {
-	$plugin = fairflock_legal_shortcode_html( 'gzd_legal_guarantee' );
+	$plugin = fairflock_legal_shortcode_html( 'gzd_legal_guarantee', 'variant="full"' );
 	if ( '' !== $plugin ) {
 		return '<div class="ff-legal-guarantee">' . $plugin . '</div>';
 	}
@@ -112,7 +135,7 @@ function fairflock_product_legal_markup( $product ) {
 	$html .= fairflock_legal_manufacturer_markup();
 	$html .= fairflock_legal_personalized_notice( $product );
 
-	if ( '' === trim( wp_strip_all_tags( $html ) ) ) {
+	if ( ! fairflock_legal_html_has_content( $html ) ) {
 		return '';
 	}
 

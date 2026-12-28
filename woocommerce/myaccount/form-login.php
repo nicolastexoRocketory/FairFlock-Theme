@@ -44,7 +44,7 @@ do_action( 'woocommerce_before_customer_login_form' );
 			<?php
 			echo $ff_is_tippspiel
 				? esc_html__( 'Melde dich an oder lege kostenlos ein Konto an – danach geht es direkt zum Tippspiel.', 'fairflock' )
-				: esc_html__( 'Melde dich an oder lege kostenlos ein Konto an.', 'fairflock' );
+				: esc_html__( 'Melde dich an oder lege kostenlos ein Konto an. Auch für das Tippspiel notwendig.', 'fairflock' );
 			?>
 		</p>
 	</div>
@@ -55,7 +55,7 @@ do_action( 'woocommerce_before_customer_login_form' );
 			<button type="button" class="ff-auth__trigger" id="ff-auth-login-trigger" data-ff-auth-choice="login" aria-controls="ff-auth-login" aria-expanded="<?php echo 'login' === $ff_open ? 'true' : 'false'; ?>">
 				<span class="ff-auth__trigger-text">
 					<span class="ff-auth__trigger-title"><?php esc_html_e( 'Einloggen', 'fairflock' ); ?></span>
-					<span class="ff-auth__trigger-sub"><?php esc_html_e( 'Für wiederkehrende Nutzer', 'fairflock' ); ?></span>
+					<span class="ff-auth__trigger-sub"><?php esc_html_e( 'Du hast schon ein Konto', 'fairflock' ); ?></span>
 				</span>
 				<span class="ff-auth__chevron" aria-hidden="true"></span>
 			</button>

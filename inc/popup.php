@@ -61,6 +61,13 @@ function fairflock_popup_tippspiel_content() {
  * @return string
  */
 function fairflock_popup_tippspiel_url() {
+	if ( class_exists( 'AH_Hwm27_Tippspiel_App', false ) ) {
+		$url = AH_Hwm27_Tippspiel_App::public_page_url();
+		if ( is_string( $url ) && '' !== $url ) {
+			return $url;
+		}
+	}
+
 	if ( function_exists( 'wc_get_account_endpoint_url' ) ) {
 		$url = wc_get_account_endpoint_url( 'tippspiel' );
 		if ( is_string( $url ) && '' !== $url ) {

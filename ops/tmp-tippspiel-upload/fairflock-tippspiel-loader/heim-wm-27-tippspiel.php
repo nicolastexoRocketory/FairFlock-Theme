@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( 'AH_Hwm27_Tippspiel_App', false ) ) {
 
 final class AH_Hwm27_Tippspiel_App {
-	const VERSION         = '0.15.70';
+	const VERSION         = '0.15.78';
 	const ENDPOINT        = 'tippspiel';
 	const OPT_MATCHES     = 'ah_hwm27_matches';
 	const OPT_RESULTS     = 'ah_hwm27_results';
@@ -51,8 +51,8 @@ final class AH_Hwm27_Tippspiel_App {
 	const CONFIRM_TTL     = 172800; // 48h
 	const CONFIRM_RESEND  = 60; // Sekunden zwischen Mails
 	const TIP_LOCK_BEFORE = 300; // 5 Min. vor Anpfiff Tipps zu
-	const BONUS_WINNER_PTS = 5;
-	const BONUS_SEMI_PTS   = 2; // pro richtigem Halbfinalisten
+	const BONUS_WINNER_PTS = 15;
+	const BONUS_SEMI_PTS   = 5; // pro richtigem Halbfinalisten
 	const SHORTCODE        = 'tippspiel';
 
 	/** @var bool */
@@ -137,7 +137,7 @@ final class AH_Hwm27_Tippspiel_App {
 			self::ensure_defaults();
 			self::register_tippspiel_rewrite();
 			self::add_endpoint();
-			self::maybe_flush_rewrites( true );
+			self::maybe_flush_rewrites();
 			self::maybe_flush_tippspiel_rewrite();
 		} else {
 			add_action( 'init', array( __CLASS__, 'ensure_defaults' ), 5 );
@@ -156,10 +156,16 @@ final class AH_Hwm27_Tippspiel_App {
 
 	public static function maybe_flush_rewrites( $force = false ) {
 		$flag = get_option( 'ah_hwm27_flush' );
-		if ( $force || self::VERSION !== $flag ) {
-			flush_rewrite_rules( false );
-			update_option( 'ah_hwm27_flush', self::VERSION, false );
+		if ( ! $force && self::VERSION === $flag ) {
+			return;
 		}
+		if ( get_transient( 'ah_hwm27_flushing' ) ) {
+			return;
+		}
+		set_transient( 'ah_hwm27_flushing', 1, 120 );
+		flush_rewrite_rules( false );
+		update_option( 'ah_hwm27_flush', self::VERSION, false );
+		delete_transient( 'ah_hwm27_flushing' );
 	}
 
 	public static function ensure_defaults() {
@@ -3222,75 +3228,124 @@ body.ah-hwm27-embed-page .ah-embed-shop .ah-icon{
 	line-height:1.2;
 	color:var(--ah-ink, #fff);
 }
+.ah-hwm27.ah-app:has(.ah-start-hero){
+	--ah-r-out:24px;
+	--ah-r-in:8px;
+	--ah-pad:16px;
+	--ah-gap:32px;
+}
 .ah-hwm27.ah-app .ah-start-hero{
 	position:relative;
 	isolation:isolate;
 	display:flex;
-	align-items:flex-end;
+	flex-direction:column;
+	align-items:stretch;
+	justify-content:flex-end;
 	box-sizing:border-box;
-	width:100vw;
-	max-width:100vw;
-	min-height:50svh;
-	margin:0 0 32px calc(50% - 50vw);
-	padding:32px 16px 36px;
+	width:100%;
+	max-width:100%;
+	min-height:280px;
+	margin:0 0 var(--ah-gap, 32px);
+	padding:16px;
+	overflow:hidden;
+	border-radius:var(--ah-r-out, 24px);
 	background-color:#141414;
 	background-position:center;
 	background-size:cover;
 	background-repeat:no-repeat;
+	background-clip:padding-box;
 	color:#fff;
+	transform:translateZ(0);
 }
 .ah-hwm27.ah-app .ah-start-hero::after{
 	content:"";
 	position:absolute;
 	inset:0;
 	z-index:0;
+	border-radius:inherit;
 	background:rgba(8,8,8,.62);
 	pointer-events:none;
 }
 .ah-hwm27.ah-app .ah-start-hero-copy{
 	position:relative;
 	z-index:1;
-	width:min(100%, 900px);
-	margin:0 auto;
+	display:flex;
+	flex-direction:column;
+	justify-content:flex-end;
+	gap:16px;
+	flex:1;
+	width:100%;
+	margin:0;
+	padding-top:36px;
+}
+.ah-hwm27.ah-app .ah-start-hero-brand{
+	position:absolute;
+	top:0;
+	left:0;
+	z-index:2;
+	display:block;
+	width:fit-content;
+	line-height:0;
 }
 .ah-hwm27.ah-app .ah-start-hero-logo{
 	display:block;
 	width:auto;
-	height:56px;
-	max-width:180px;
-	margin:0 0 20px;
+	height:20px;
+	max-width:72px;
+	margin:0;
 	object-fit:contain;
 }
 .ah-hwm27.ah-app .ah-start-hero h1{
 	margin:0;
 	max-width:none;
-	font-size:40px;
-	font-weight:500;
-	line-height:1.08;
-	letter-spacing:normal;
+	font-family:var(--wp--preset--font-family--heading, "Jockey One", sans-serif);
+	font-size:42px;
+	font-weight:400;
+	line-height:.94;
+	letter-spacing:-.04em;
+	text-wrap:balance;
 	color:#fff;
 }
 .ah-hwm27.ah-app .ah-start-hero p{
-	margin:16px 0 0;
-	max-width:28rem;
-	font-size:18px;
-	line-height:1.45;
-	color:rgba(255,255,255,.9);
+	margin:0;
+	max-width:none;
+	font-family:var(--wp--preset--font-family--body, inherit);
+	font-size:15px;
+	font-weight:400;
+	line-height:1.4;
+	letter-spacing:normal;
+	color:rgba(255,255,255,.8);
 }
 .ah-hwm27.ah-app .ah-start-hero-actions{
-	display:flex;
-	flex-wrap:wrap;
-	gap:12px;
-	margin-top:24px;
+	display:grid;
+	grid-template-columns:1fr 1fr;
+	gap:16px;
+	margin-top:0;
+	width:100%;
 }
 .ah-hwm27.ah-app .ah-start-hero-actions .ah-btn{
-	flex:1 1 140px;
+	display:inline-flex !important;
+	align-items:center;
+	justify-content:center;
+	box-sizing:border-box;
+	width:100%;
 	min-width:0;
+	height:48px;
+	min-height:48px;
+	padding:0 16px !important;
+	border-radius:var(--ah-r-in, 8px) !important;
+	font-size:16px !important;
+	font-weight:700 !important;
+	line-height:1;
 }
-.ah-hwm27.ah-app .ah-start-hero .ah-btn.secondary{
-	border-color:rgba(255,255,255,.48) !important;
-	background:rgba(8,8,8,.4) !important;
+.ah-hwm27.ah-app .ah-start-hero .ah-btn.secondary,
+.ah-hwm27.ah-app .ah-start-hero .ah-btn.secondary:hover,
+.ah-hwm27.ah-app .ah-start-hero .ah-btn.secondary:focus-visible{
+	background:transparent !important;
+	border:1px solid rgba(255,255,255,.72) !important;
 	color:#fff !important;
+	filter:none;
+	box-shadow:none !important;
 }
 body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27.ah-app .ah-start-hero a.ah-btn.ah-start-tip,
 .ff-account-page .woocommerce-MyAccount-content .ah-hwm27.ah-app .ah-start-hero a.ah-btn.ah-start-tip,
@@ -3301,12 +3356,18 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27.ah-app .ah-sta
 body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27.ah-app .ah-start-hero a.ah-btn.ah-start-tip:focus-visible,
 .ff-account-page .woocommerce-MyAccount-content .ah-hwm27.ah-app .ah-start-hero a.ah-btn.ah-start-tip:focus-visible,
 .ah-hwm27.ah-app .ah-start-hero a.ah-btn.ah-start-tip:focus-visible{
-	background:linear-gradient(135deg, #000 0%, var(--wp--preset--color--brand, #d62a24) 100%) !important;
-	border-color:transparent !important;
+	background:var(--wp--preset--color--brand, #d62a24) !important;
+	border:1px solid var(--wp--preset--color--brand, #d62a24) !important;
 	color:#fff !important;
+	filter:none;
+	box-shadow:none !important;
+}
+.ah-hwm27.ah-app .ah-start-hero a.ah-btn.ah-start-tip:hover,
+.ah-hwm27.ah-app .ah-start-hero a.ah-btn.ah-start-tip:focus-visible{
+	filter:brightness(1.08);
 }
 .ah-hwm27.ah-app #ah-start-preise{scroll-margin-top:80px}
-.ah-hwm27.ah-app .ah-app-cta{margin:28px 0 0}
+.ah-hwm27.ah-app .ah-app-cta{margin:var(--ah-gap, 28px) 0 0}
 .ah-hwm27.ah-app .ah-app-cta .ah-btn{width:100%}
 .ah-hwm27.ah-app .ah-team-actions{display:flex;flex-direction:column;gap:12px;margin:16px 0 8px}
 .ah-hwm27.ah-app .ah-team-actions .ah-btn{
@@ -3325,8 +3386,12 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27.ah-app .ah-sta
 	font-weight:600 !important;
 }
 .ah-hwm27.ah-app #ah-team-form{scroll-margin-top:96px}
-.ah-hwm27.ah-app .ah-jersey-card .ah-team-actions{margin:16px 0 0}
-.ah-hwm27.ah-app .ah-jersey-card .ah-team-actions .ah-btn{margin-top:0}
+.ah-hwm27.ah-app .ah-jersey-card .ah-team-actions{margin:16px 0 0;gap:16px}
+.ah-hwm27.ah-app .ah-jersey-card .ah-team-actions .ah-btn{
+	margin-top:0;
+	min-height:48px;
+	border-radius:var(--ah-r-in, 8px) !important;
+}
 .ah-hwm27.ah-app .ah-team-manage{margin:16px 0 0;border-bottom:1px solid var(--ah-line)}
 .ah-hwm27.ah-app .ah-team-manage details{margin:0;border:0;border-top:1px solid var(--ah-line);background:transparent}
 .ah-hwm27.ah-app .ah-team-manage summary{
@@ -3389,21 +3454,45 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27.ah-app .ah-sta
 }
 .ah-hwm27.ah-app .ah-app-stand{
 	display:flex;
-	gap:40px;
-	margin:20px 0 0;
-	padding:16px 20px;
-	border-radius:var(--ah-radius);
+	flex-direction:row;
+	align-items:baseline;
+	justify-content:center;
+	gap:0;
+	margin:0;
+	padding:16px;
+	border-radius:var(--ah-r-out, 24px);
 	background:#24211c;
 }
-.ah-hwm27.ah-app .ah-start-split{margin-top:8px}
-.ah-hwm27.ah-app .ah-start-split .ah-app-stand{margin-top:12px}
-.ah-hwm27.ah-app .ah-start-split .ah-prizes{margin-top:28px}
-.ah-hwm27.ah-app .ah-shell.is-bare{padding-top:0}
+.ah-hwm27.ah-app .ah-start-split{margin-top:0}
+.ah-hwm27.ah-app .ah-start-split .ah-app-stand{margin-top:0}
+.ah-hwm27.ah-app .ah-start-split > #ah-start-preise{margin-top:var(--ah-gap, 32px)}
+.ah-hwm27.ah-app .ah-start-split .ah-prizes{margin-top:var(--ah-gap, 32px)}
+.ah-hwm27.ah-app .ah-shell.is-bare{padding-top:16px}
+.ah-hwm27.ah-app .ah-app-stand > div{
+	flex:1;
+	display:flex;
+	flex-direction:row;
+	align-items:baseline;
+	gap:8px;
+	min-width:0;
+	white-space:nowrap;
+}
+.ah-hwm27.ah-app .ah-app-stand > div:first-child{
+	justify-content:flex-start;
+	padding-right:16px;
+}
+.ah-hwm27.ah-app .ah-app-stand > div:last-child{
+	justify-content:flex-end;
+	padding-left:16px;
+	border-left:1px solid var(--ah-line);
+}
 .ah-hwm27.ah-app .ah-app-stand span{
-	display:block;
+	display:inline;
+	margin:0;
 	color:var(--ah-muted);
 	font-size:13px;
-	margin-bottom:4px;
+	font-weight:500;
+	line-height:1;
 }
 .ah-hwm27.ah-app .ah-app-stand strong{
 	color:#e2b15a;
@@ -3412,17 +3501,21 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27.ah-app .ah-sta
 	font-variant-numeric:tabular-nums;
 	line-height:1;
 }
-.ah-hwm27.ah-app .ah-prizes{margin-top:32px}
-.ah-hwm27.ah-app #ah-start-preise .ah-prizes{margin-top:40px;padding-top:28px;border-top:1px solid var(--ah-line)}
+.ah-hwm27.ah-app .ah-prizes{margin-top:var(--ah-gap, 32px)}
+.ah-hwm27.ah-app #ah-start-preise .ah-prizes{
+	margin-top:var(--ah-gap, 32px);
+	padding-top:0;
+	border-top:0;
+}
 .ah-hwm27.ah-app .ah-jersey-card{
-	margin:8px 0 0;
-	padding:20px 16px 16px;
+	margin:0;
+	padding:16px;
 	border:1px solid rgba(214,42,36,.55);
-	border-radius:16px;
+	border-radius:var(--ah-r-out, 24px);
 	background:#1a1212;
 }
 .ah-hwm27.ah-app .ah-jersey-card h2{
-	margin:0 0 8px;
+	margin:0 0 16px;
 	color:#fff;
 	font-size:28px;
 	font-weight:500;
@@ -3436,8 +3529,9 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27.ah-app .ah-sta
 }
 .ah-hwm27.ah-app .ah-jersey-card figure{
 	margin:16px 0 0;
-	padding:12px;
-	border-radius:12px;
+	padding:0;
+	border-radius:var(--ah-r-in, 8px);
+	overflow:hidden;
 	background:#0e0e0e;
 }
 .ah-hwm27.ah-app .ah-jersey-card img{
@@ -3447,6 +3541,7 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27.ah-app .ah-sta
 	max-height:none;
 	object-fit:contain;
 	object-position:center;
+	border-radius:var(--ah-r-in, 8px);
 }
 .ah-hwm27.ah-app .ah-jersey-progress{margin:16px 0 0}
 .ah-hwm27.ah-app .ah-jersey-progress p{
@@ -3457,15 +3552,15 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27.ah-app .ah-sta
 	line-height:1.3;
 }
 .ah-hwm27.ah-app .ah-jersey-bar{
-	height:10px;
-	border-radius:999px;
+	height:8px;
+	border-radius:var(--ah-r-in, 8px);
 	background:rgba(255,255,255,.12);
 	overflow:hidden;
 }
 .ah-hwm27.ah-app .ah-jersey-bar i{
 	display:block;
 	height:100%;
-	border-radius:999px;
+	border-radius:var(--ah-r-in, 8px);
 	background:var(--wp--preset--color--brand, #d62a24);
 }
 .ah-hwm27.ah-app .ah-jersey-card .ah-jersey-ok{
@@ -3477,7 +3572,9 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27.ah-app .ah-sta
 }
 .ah-hwm27.ah-app .ah-jersey-card .ah-btn{
 	width:100%;
+	min-height:48px;
 	margin-top:16px;
+	border-radius:var(--ah-r-in, 8px) !important;
 	background:var(--wp--preset--color--brand, #d62a24) !important;
 	border-color:transparent !important;
 	color:#fff !important;
@@ -3532,7 +3629,7 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27.ah-app a.ah-bt
 }
 .ah-hwm27.ah-app #ah-bonusfragen{scroll-margin-top:96px}
 .ah-hwm27.ah-app .ah-prizes h2{
-	margin:0 0 12px;
+	margin:0 0 16px;
 	font-size:18px;
 	font-weight:500;
 }
@@ -3541,6 +3638,8 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27.ah-app a.ah-bt
 	width:100%;
 	padding:0;
 	border:0;
+	border-radius:var(--ah-r-out, 24px);
+	overflow:hidden;
 	background:transparent;
 	cursor:pointer;
 	text-decoration:none;
@@ -3554,10 +3653,11 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27.ah-app a.ah-bt
 	max-width:100% !important;
 	max-height:none !important;
 	object-fit:contain !important;
+	border-radius:var(--ah-r-out, 24px);
 }
 .ah-hwm27.ah-app .ah-lead + .ah-prizes{margin-top:0}
 .ah-hwm27.ah-app .ah-lead + .ah-prizes ul{margin-top:0}
-.ah-hwm27.ah-app .ah-prizes .ah-win-note{margin:12px 0 0}
+.ah-hwm27.ah-app .ah-prizes .ah-win-note{margin:16px 0 0}
 .ah-hwm27.ah-app .ah-team-block{margin-top:32px}
 .ah-hwm27.ah-app .ah-team-block h2{
 	margin:0 0 12px;
@@ -3577,16 +3677,17 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27.ah-app a.ah-bt
 	list-style:none;
 }
 .ah-hwm27.ah-app .ah-prizes li{
-	padding:12px 0;
+	padding:16px 0;
 	border-top:1px solid var(--ah-line);
 	line-height:1.45;
 }
 .ah-hwm27.ah-app .ah-app-howto{
-	margin-top:24px;
-	border-top:1px solid var(--ah-line);
+	margin-top:var(--ah-gap, 32px);
+	padding-top:0;
+	border-top:0;
 }
 .ah-hwm27.ah-app .ah-app-howto h2{
-	margin:20px 0 8px;
+	margin:0 0 16px;
 	font-size:18px;
 	font-weight:500;
 }
@@ -3611,7 +3712,37 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27.ah-app a.ah-bt
 	text-decoration:none;
 }
 .ah-hwm27.ah-app .ah-app-list span{min-width:0;color:var(--ah-muted);font-size:14px;text-align:right;overflow-wrap:anywhere}
-.ah-hwm27.ah-app .ah-app-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.ah-hwm27.ah-app .ah-rank-title{
+	margin-bottom:calc(16px - var(--ff-menu-top, calc(var(--ff-header-top, 16px) + var(--ff-header-height, 56px))));
+}
+.ah-hwm27.ah-app .ah-rank-stick{
+	position:sticky;
+	top:0;
+	z-index:30;
+	isolation:isolate;
+	transform:translateZ(0);
+	margin:0 -16px 16px;
+	padding-top:var(--ff-menu-top, calc(var(--ff-header-top, 16px) + var(--ff-header-height, 56px)));
+	background:transparent;
+}
+.ah-hwm27.ah-app .ah-rank-stick.is-stuck{
+	background:var(--ah-bg, #141414);
+}
+.ah-hwm27.ah-app .ah-rank-stick ~ *{
+	position:relative;
+	z-index:0;
+}
+.ah-hwm27.ah-app .ah-app-tabs{
+	display:flex;
+	flex-wrap:wrap;
+	gap:8px;
+	box-sizing:border-box;
+	width:100%;
+	margin:0;
+	padding:8px 16px 16px;
+	background:var(--ah-bg, #141414);
+	border-bottom:1px solid var(--ah-line);
+}
 .ah-hwm27.ah-app .ah-win{margin:0 0 32px}
 .ah-hwm27.ah-app .ah-win h2{
 	margin:0 0 8px;
@@ -3844,9 +3975,9 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27.ah-app a.ah-bt
 	font-variant-numeric:tabular-nums;
 }
 .ah-hwm27.ah-app .ah-more-matches{
-	margin:16px 0 0;
-	padding:16px 0 0;
-	border-top:1px solid var(--ah-line);
+	margin:0 0 8px;
+	padding:0 0 8px;
+	border:0;
 	color:var(--ah-muted);
 	font-size:14px;
 	line-height:1.45;
@@ -3865,7 +3996,7 @@ body.woocommerce-account .woocommerce-MyAccount-content .ah-hwm27.ah-app a.ah-bt
 	position:fixed !important;
 	left:50% !important;
 	right:auto !important;
-	bottom:0 !important;
+	bottom:var(--ah-nav-lift, 0px) !important;
 	z-index:30;
 	display:grid;
 	grid-template-columns:repeat(4,1fr);
@@ -4057,7 +4188,7 @@ dialog.ah-prize-dialog img,
 	object-fit:contain;
 }
 @media (min-width:800px){
-	.ah-hwm27.ah-app{padding-bottom:32px}
+	.ah-hwm27.ah-app{padding-bottom:calc(96px + env(safe-area-inset-bottom, 0px))}
 	.ah-hwm27.ah-app #ah-hwm27-panel,
 	.ah-hwm27.ah-app #ah-team-form,
 	.ah-hwm27.ah-app #ah-bonusfragen,
@@ -4095,16 +4226,26 @@ dialog.ah-prize-dialog img,
 		background:var(--ah-field, #30353b);
 		color:var(--ah-ink, #fff);
 	}
+	.ah-hwm27.ah-app .ah-rank-stick{
+		margin-left:0;
+		margin-right:0;
+	}
+	.ah-hwm27.ah-app .ah-app-tabs{
+		padding-left:0;
+		padding-right:0;
+	}
 	.ah-hwm27.ah-app .ah-app-title{font-size:32px}
 	.ah-hwm27.ah-app .ah-start-hero{
-		min-height:50svh;
-		margin:0 0 40px calc(50% - 50vw);
-		padding:88px 32px 40px;
+		min-height:300px;
+		margin:0 0 var(--ah-gap, 32px);
+		padding:16px;
+		width:100%;
+		max-width:100%;
 	}
 	.ah-hwm27.ah-app #ah-start-preise{scroll-margin-top:96px}
-	.ah-hwm27.ah-app .ah-start-hero-logo{height:64px;max-width:220px}
-	.ah-hwm27.ah-app .ah-start-hero h1{font-size:56px;max-width:none}
-	.ah-hwm27.ah-app .ah-start-hero-actions .ah-btn{flex:0 0 auto;min-width:160px}
+	.ah-hwm27.ah-app .ah-start-hero-logo{height:22px;max-width:80px}
+	.ah-hwm27.ah-app .ah-start-hero h1{font-size:48px;max-width:none}
+	.ah-hwm27.ah-app .ah-start-hero-actions .ah-btn{flex:none;width:100%;min-width:0}
 	.ah-hwm27.ah-app .ah-shell{
 		width:min(100% - 32px, 900px);
 		max-width:900px;
@@ -4112,25 +4253,26 @@ dialog.ah-prize-dialog img,
 		margin-right:auto;
 		padding:70px 0 24px;
 	}
-	.ah-hwm27.ah-app .ah-shell.is-bare{padding-top:0}
+	.ah-hwm27.ah-app .ah-shell.is-bare{padding-top:16px}
 	.ah-hwm27.ah-app:not(:has(.ah-shell.is-bare)) > .ah-banner{margin-top:70px}
 	.ah-hwm27.ah-app .ah-start-split{
 		display:grid;
 		grid-template-columns:minmax(180px,.8fr) minmax(0,1.2fr);
 		gap:32px;
 		align-items:start;
-		margin-top:8px;
+		margin-top:0;
 	}
 	.ah-hwm27.ah-app .ah-start-split .ah-app-stand{
-		flex-direction:column;
-		gap:28px;
-		margin-top:4px;
+		flex-direction:row;
+		gap:0;
+		margin-top:0;
 	}
+	.ah-hwm27.ah-app .ah-start-split > #ah-start-preise{margin-top:0}
 	.ah-hwm27.ah-app .ah-start-split .ah-prizes{margin-top:0}
-	.ah-hwm27.ah-app .ah-start-split #ah-start-preise .ah-prizes{margin-top:40px}
-	.ah-hwm27.ah-app .ah-jersey-card{padding:28px 28px 24px}
+	.ah-hwm27.ah-app .ah-start-split #ah-start-preise .ah-prizes{margin-top:var(--ah-gap, 32px)}
+	.ah-hwm27.ah-app .ah-jersey-card{padding:16px}
 	.ah-hwm27.ah-app .ah-jersey-card h2{font-size:36px}
-	.ah-hwm27.ah-app .ah-jersey-card .ah-btn{width:auto;min-width:260px}
+	.ah-hwm27.ah-app .ah-jersey-card .ah-btn{width:100%;min-width:0}
 	.ah-hwm27.ah-app > .ah-banner{
 		box-sizing:border-box;
 		width:min(100% - 32px, 900px);
@@ -4177,9 +4319,7 @@ dialog.ah-prize-dialog img,
 	scroll-margin-top:calc(var(--ff-header-top, 8px) + var(--ff-header-height, 52px) + 16px);
 	scroll-margin-bottom:calc(168px + env(safe-area-inset-bottom, 0px));
 }
-/* Platz für die feste Leiste am Seitenende, damit auch der Footer frei bleibt. */
-html body.ah-hwm27-embed-page{padding-bottom:calc(72px + env(safe-area-inset-bottom, 0px)) !important}
-.ah-hwm27.ah-app{padding-bottom:40px}
+.ah-hwm27.ah-app{padding-bottom:calc(96px + env(safe-area-inset-bottom, 0px))}
 .ah-hwm27.ah-app .ah-ms{margin-bottom:0}
 .ah-hwm27.ah-app .ah-shell,
 .ah-hwm27.ah-app .ah-shell.is-bare{margin-bottom:0;padding-bottom:0}
@@ -4245,7 +4385,11 @@ html body.ah-hwm27-embed-page{padding-bottom:calc(72px + env(safe-area-inset-bot
 	font-weight:700;
 	font-variant-numeric:tabular-nums;
 }
-.ah-hwm27.ah-app .ah-eval-rank tr.is-me{scroll-margin-top:120px;scroll-margin-bottom:120px}
+.ah-hwm27.ah-app .ah-eval-rank tr.is-me,
+.ah-hwm27.ah-app .ah-rank-focus{
+	scroll-margin-top:calc(var(--ff-header-top, 16px) + var(--ff-header-height, 56px) + 72px);
+	scroll-margin-bottom:120px;
+}
 .ah-hwm27.ah-app .ah-eval-rank tr.is-me td.ah-eval-pos{color:inherit}
 .ah-hwm27.ah-app .ah-eval-rank tr.is-me td.ah-eval-g{color:#e2b15a;font-weight:700}
 @media (max-width:389px){
@@ -4346,13 +4490,17 @@ html body.ah-hwm27-embed-page{padding-bottom:calc(72px + env(safe-area-inset-bot
 	.ah-hwm27.ah-app .ah-start-hero{
 		width:100%;
 		max-width:100%;
+		min-height:300px;
 		margin-left:0;
 		margin-right:0;
-		padding:72px 20px 28px;
+		padding:16px;
 	}
-	.ah-hwm27.ah-app .ah-start-hero h1{font-size:40px}
+	.ah-hwm27.ah-app .ah-start-hero h1{font-size:48px}
 	.ah-hwm27.ah-app .ah-app-title{font-size:28px}
 	.ah-hwm27.ah-app .ah-start-split{display:block}
+	.ah-hwm27.ah-app .ah-start-split > #ah-start-preise{margin-top:var(--ah-gap, 32px)}
+	.ah-hwm27.ah-app .ah-start-split .ah-prizes{margin-top:var(--ah-gap, 32px)}
+	.ah-hwm27.ah-app .ah-start-hero-logo{height:22px;max-width:80px}
 	.ah-hwm27.ah-app .ah-jersey-card h2{font-size:28px}
 	.ah-hwm27.ah-app .ah-app-pills{display:none !important}
 	.ah-hwm27.ah-app .ah-app-bottom{display:grid !important}
@@ -5266,17 +5414,61 @@ html body.ah-hwm27-embed-page{padding-bottom:calc(72px + env(safe-area-inset-bot
       if(window.visualViewport) window.visualViewport.addEventListener('resize', placeToasts);
     }
   }
+  function syncRankTabsStuck(){
+    var stick=qs('.ah-rank-stick');
+    if(!stick) return;
+    stick.classList.toggle('is-stuck', stick.getBoundingClientRect().top<=1);
+  }
+  function bindRankTabsSticky(){
+    syncRankTabsStuck();
+    if(window.ahRankStickBound) return;
+    window.ahRankStickBound=true;
+    window.addEventListener('scroll', syncRankTabsStuck, {passive:true});
+    window.addEventListener('resize', syncRankTabsStuck);
+  }
+  function pinAppBottom(){
+    var nav=qs('.ah-app-bottom');
+    if(!nav) return;
+    if(window.getComputedStyle(nav).display==='none'){
+      nav.style.setProperty('--ah-nav-lift','0px');
+      return;
+    }
+    var footer=document.querySelector('.ff-footer');
+    if(!footer){
+      nav.style.setProperty('--ah-nav-lift','0px');
+      return;
+    }
+    var lift=Math.max(0, Math.ceil(window.innerHeight-footer.getBoundingClientRect().top));
+    nav.style.setProperty('--ah-nav-lift', lift+'px');
+  }
+  function bindAppBottomPin(){
+    pinAppBottom();
+    if(window.ahAppBottomPinBound) return;
+    window.ahAppBottomPinBound=true;
+    window.addEventListener('scroll', pinAppBottom, {passive:true});
+    window.addEventListener('resize', pinAppBottom);
+    if(window.visualViewport){
+      window.visualViewport.addEventListener('resize', pinAppBottom);
+      window.visualViewport.addEventListener('scroll', pinAppBottom, {passive:true});
+    }
+  }
   function bindRankFocus(){
     var row=qs('table.ah-eval-rank tr.is-me');
     if(!row) return;
     window.requestAnimationFrame(function(){
       var rect=row.getBoundingClientRect();
-      var top=120, bottom=window.innerHeight-96;
+      var tabs=qs('.ah-app-tabs');
+      var top=120;
+      if(tabs){
+        var tb=tabs.getBoundingClientRect();
+        if(tb.height) top=Math.ceil(tb.bottom)+8;
+      }
+      var bottom=window.innerHeight-96;
       if(rect.top>=top && rect.bottom<=bottom) return;
       try{ row.scrollIntoView({block:'nearest', inline:'nearest'}); }catch(e){}
     });
   }
-  function rebind(){ adoptAppDialogs(); bindLeadEdit(); bindSuggest(); bindBonusSemis(); bindSemiSelects(); bindStepToggle(); bindCopy(); bindShare(); bindTeamForm(); bindTerms(); bindScoreLimit(); bindTipsMultistep(); bindTipReminder(); bindDayAccordion(); bindEvalUi(); bindEvalTips(); bindJoinForm(); bindFlowPopup(); bindLuckPopup(); bindPrizeZoom(); bindAccountTipPopup(); bindToasts(); bindRankFocus(); }
+  function rebind(){ adoptAppDialogs(); bindLeadEdit(); bindSuggest(); bindBonusSemis(); bindSemiSelects(); bindStepToggle(); bindCopy(); bindShare(); bindTeamForm(); bindTerms(); bindScoreLimit(); bindTipsMultistep(); bindTipReminder(); bindDayAccordion(); bindEvalUi(); bindEvalTips(); bindJoinForm(); bindFlowPopup(); bindLuckPopup(); bindPrizeZoom(); bindAccountTipPopup(); bindToasts(); bindRankFocus(); bindRankTabsSticky(); bindAppBottomPin(); }
   function appRoot(){ return qs('.ah-hwm27[data-ah-ajax]'); }
   function appBase(){
     var root=appRoot();
@@ -6272,8 +6464,12 @@ JS;
 				break;
 			}
 		}
-		$size = $p['size'] ?? '';
+		$size    = (string) ( $p['size'] ?? '' );
+		$article = (string) ( $p['article'] ?? '' );
 		if ( $idx < 0 ) {
+			return '';
+		}
+		if ( '' === $article && '' === $size ) {
 			return '';
 		}
 		if ( $idx < 300 ) {
@@ -6562,18 +6758,32 @@ JS;
 	}
 
 	/**
-	 * Spieltag ist im Backend angelegt und zum Tippen vorgesehen.
+	 * Paarung ist zum Tippen freigegeben: beide Teams stehen fest, keine Platzhalter.
+	 *
+	 * @param array<string,mixed> $match Spiel.
+	 */
+	private static function match_is_released( $match ) {
+		$home = (string) ( $match['home'] ?? '' );
+		$away = (string) ( $match['away'] ?? '' );
+		return ! self::is_placeholder_team( $home ) && ! self::is_placeholder_team( $away );
+	}
+
+	/**
+	 * Spieltag hat mindestens eine freigegebene Paarung.
 	 *
 	 * @param array<string,mixed> $day Spieltag aus matchdays().
 	 */
 	private static function matchday_is_released( $day ) {
-		$matches = isset( $day['matches'] ) && is_array( $day['matches'] ) ? $day['matches'] : array();
-		return count( $matches ) > 0;
+		foreach ( (array) ( $day['matches'] ?? array() ) as $match ) {
+			if ( self::match_is_released( $match ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
-	 * Es gibt noch nicht freigegebene Runden nach den bereits tippbaren Spieltagen.
-	 * Alle im Backend gespeicherten Spieltage gelten als freigegeben.
+	 * Noch nicht freigegebene Runden folgen (Platzhalter-Paarungen, die noch nicht tippbar sind).
 	 */
 	private static function has_later_tip_matchdays() {
 		foreach ( self::matchdays() as $day ) {
@@ -6582,6 +6792,11 @@ JS;
 			}
 			if ( ! self::matchday_is_released( $day ) ) {
 				return true;
+			}
+			foreach ( (array) ( $day['matches'] ?? array() ) as $match ) {
+				if ( ! self::match_is_released( $match ) ) {
+					return true;
+				}
 			}
 		}
 		return false;
@@ -6594,7 +6809,7 @@ JS;
 	 */
 	private static function match_in_current_tip_round( $match ) {
 		$id = (string) ( $match['id'] ?? '' );
-		if ( '' === $id ) {
+		if ( '' === $id || ! self::match_is_released( $match ) ) {
 			return false;
 		}
 		foreach ( self::matchdays() as $day ) {
@@ -8177,10 +8392,14 @@ JS;
 			array(
 				'title' => 'Tippspiel-Anmeldung',
 				'desc'  => $is_in
-					? 'Du bist dabei. Trikotgröße und Teilnahme sind bestätigt.'
+					? ( '' !== trim( (string) ( self::get_profile( $uid )['size'] ?? '' ) )
+						? 'Du bist dabei. Trikotgröße und Teilnahme sind bestätigt.'
+						: 'Du bist dabei. Deine Teilnahme ist bestätigt.' )
 					: ( self::is_pending( $uid )
 						? 'Anmeldung gespeichert. Bitte den Link in der Bestätigungsmail anklicken.'
-						: 'Größe wählen, Geburtsdatum angeben und per E-Mail bestätigen.' ),
+						: ( self::merch_sold_out()
+							? 'Teilnahmebedingungen annehmen und per E-Mail bestätigen.'
+							: 'Größe wählen, Geburtsdatum angeben und per E-Mail bestätigen.' ) ),
 				'done'  => $is_in,
 				'links' => $is_in ? array() : array(
 					array(
@@ -8387,7 +8606,7 @@ JS;
 			if ( '' === $logo_alt ) {
 				$logo_alt = 'Logo';
 			}
-			echo '<a href="' . esc_url( add_query_arg( 'view', 'start', $base ) ) . '">';
+			echo '<a class="ah-start-hero-brand" href="' . esc_url( add_query_arg( 'view', 'start', $base ) ) . '">';
 			echo wp_get_attachment_image(
 				$logo_id,
 				'medium',
@@ -8569,11 +8788,17 @@ JS;
 		$count = '' !== $team ? self::team_count( $team ) : 0;
 		$full  = $count >= self::SHIP_MIN;
 		$share = (int) min( 100, round( ( $count / self::SHIP_MIN ) * 100 ) );
-		$image = self::jersey_image_id();
+		$image    = self::jersey_image_id();
+		$sold_out = self::merch_sold_out();
 
 		echo '<section class="ah-jersey-card">';
-		echo '<h2>Kostenlose Trikots für deine ganze Mannschaft</h2>';
-		echo '<p>Ab ' . esc_html( (string) self::SHIP_MIN ) . ' bestätigten Teammitgliedern bekommt jedes Mitglied ein kostenloses Trikot, solange der Vorrat reicht.</p>';
+		if ( $sold_out ) {
+			echo '<h2>Trikots und T-Shirts sind vergriffen</h2>';
+			echo '<p>Du kannst trotzdem am Tippspiel teilnehmen.</p>';
+		} else {
+			echo '<h2>Kostenlose Trikots für dich und deine ganze Mannschaft</h2>';
+			echo '<p>Ab ' . esc_html( (string) self::SHIP_MIN ) . ' bestätigten Teammitgliedern bekommt jedes Mitglied ein kostenloses Trikot, solange der Vorrat reicht.</p>';
+		}
 		if ( $image ) {
 			$alt = trim( (string) get_post_meta( $image, '_wp_attachment_image_alt', true ) );
 			if ( '' === $alt ) {
@@ -8595,7 +8820,7 @@ JS;
 			);
 			echo '</figure>';
 		}
-		if ( $uid > 0 ) {
+		if ( $uid > 0 && ! $sold_out ) {
 			echo '<div class="ah-jersey-progress">';
 			echo '<p>' . esc_html( '' !== $team ? self::team_status_label( $team ) : '0 von ' . self::SHIP_MIN . ' bestätigten Mitgliedern' ) . '</p>';
 			echo '<div class="ah-jersey-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' . esc_attr( (string) self::SHIP_MIN ) . '" aria-valuenow="' . esc_attr( (string) min( $count, self::SHIP_MIN ) ) . '"><i style="width:' . esc_attr( (string) $share ) . '%"></i></div>';
@@ -8688,12 +8913,18 @@ JS;
 	 */
 	private static function render_jersey_box( $uid, $reward = false ) {
 		$team = self::account_team( $uid );
-		echo '<section class="ah-jersey"><h2>Dein kostenloses Trikot</h2>';
-		echo '<p>Ab ' . esc_html( (string) self::SHIP_MIN ) . ' bestätigten Mitgliedern gibt es kostenlose Trikots für die ganze Mannschaft.</p>';
-		if ( '' !== $team ) {
-			echo '<p class="ah-jersey-count">' . esc_html( self::team_status_label( $team ) ) . '</p>';
+		echo '<section class="ah-jersey">';
+		if ( self::merch_sold_out() ) {
+			echo '<h2>Trikots und T-Shirts sind vergriffen</h2>';
+			echo '<p>Du kannst trotzdem am Tippspiel teilnehmen.</p>';
+		} else {
+			echo '<h2>Dein kostenloses Trikot</h2>';
+			echo '<p>Ab ' . esc_html( (string) self::SHIP_MIN ) . ' bestätigten Mitgliedern gibt es kostenlose Trikots für die ganze Mannschaft.</p>';
+			if ( '' !== $team ) {
+				echo '<p class="ah-jersey-count">' . esc_html( self::team_status_label( $team ) ) . '</p>';
+			}
+			echo '<p class="ah-muted">Schnell sein, nur solange der Vorrat reicht.</p>';
 		}
-		echo '<p class="ah-muted">Schnell sein, nur solange der Vorrat reicht.</p>';
 		$label = $reward ? self::reward_label( $uid ) : '';
 		if ( '' !== $label ) {
 			self::echo_banner( 'ok', 'Deine Belohnung: ' . esc_html( $label ) );
@@ -8705,6 +8936,10 @@ JS;
 	 * Trikot-Regel direkt an der Mannschaftsauswahl.
 	 */
 	private static function render_jersey_rule() {
+		if ( self::merch_sold_out() ) {
+			echo '<p class="ah-jersey-rule">Trikots und T-Shirts sind vergriffen. Am Tippspiel kannst du auch ohne Team teilnehmen und gewinnen.</p>';
+			return;
+		}
 		echo '<p class="ah-jersey-rule">Ab ' . esc_html( (string) self::SHIP_MIN ) . ' bestätigten Mitgliedern bekommt jedes Teammitglied ein kostenloses Trikot, solange der Vorrat reicht. Ohne Mannschaft gibt es kein Trikot. Am Tippspiel kannst du auch ohne Team teilnehmen und gewinnen.</p>';
 	}
 
@@ -8828,7 +9063,9 @@ JS;
 			array(
 				array(
 					'title'  => 'Anmelden und bestätigen',
-					'text'   => 'Trikotgröße wählen, Teilnahmebedingungen annehmen und den Link in der Bestätigungsmail anklicken.',
+					'text'   => self::merch_sold_out()
+						? 'Teilnahmebedingungen annehmen und den Link in der Bestätigungsmail anklicken.'
+						: 'Trikotgröße wählen, Teilnahmebedingungen annehmen und den Link in der Bestätigungsmail anklicken.',
 					'done'   => $joined,
 					'action' => ( 'join' === $focus )
 						? static function () use ( $base, $pending ) {
@@ -9378,7 +9615,7 @@ JS;
 			echo '<li><span class="ah-fact-label">Name</span><span class="ah-fact-value">' . esc_html( $p['name'] ?? '' ) . '</span></li>';
 			echo '<li><span class="ah-fact-label">E-Mail</span><span class="ah-fact-value">' . esc_html( $p['email'] ?? '' ) . '</span></li>';
 			echo '<li><span class="ah-fact-label">Mannschaft</span><span class="ah-fact-value">' . esc_html( '' !== $team ? $team : 'keine' ) . '</span></li>';
-			echo '<li><span class="ah-fact-label">Trikotgröße</span><span class="ah-fact-value">' . esc_html( $p['size'] ?? '' ) . '</span></li>';
+			self::echo_size_fact( $p );
 			echo '</ul>';
 			echo '<p><a href="' . esc_url( $account_url ) . '">In den Kontodetails ändern</a></p><p><a href="' . esc_url( self::privacy_url() ) . '">Datenschutz</a></p></div>';
 			if ( '' !== $team && self::team_lead_id( $team ) < 1 ) {
@@ -9405,7 +9642,7 @@ JS;
 				self::echo_banner( 'info', $msg );
 			}
 			echo '<div class="ah-meta-box"><ul class="ah-facts">';
-			echo '<li><span class="ah-fact-label">Trikotgröße</span><span class="ah-fact-value">' . esc_html( (string) ( $p['size'] ?? '' ) ) . '</span></li>';
+			self::echo_size_fact( $p );
 			echo '<li><span class="ah-fact-label">Mannschaft</span><span class="ah-fact-value">' . esc_html( (string) ( $p['team'] ?? '' ) ) . '</span></li>';
 			echo '</ul></div>';
 			echo '<form method="post" action="' . esc_url( self::action_url() ) . '">';
@@ -9467,10 +9704,14 @@ JS;
 		echo '<p class="description" data-ah-dob-hint>Teilnahme ab 18 Jahren.</p>';
 		self::echo_field_error( $errors, 'dob' );
 		echo '</div>';
-		echo '<p class="ah-jersey-rule">Die Größe brauchen wir für dein kostenloses Trikot. Du bekommst es, sobald deine Mannschaft ' . esc_html( (string) self::SHIP_MIN ) . ' bestätigte Mitglieder hat.</p>';
+		if ( ! self::merch_sold_out( $stock ) ) {
+			echo '<p class="ah-jersey-rule">Die Größe brauchen wir für dein kostenloses Trikot. Du bekommst es, sobald deine Mannschaft ' . esc_html( (string) self::SHIP_MIN ) . ' bestätigte Mitglieder hat.</p>';
+		}
 		self::render_size_field( $stock, $size_v, isset( $errors['size'] ) );
 		self::echo_field_error( $errors, 'size' );
-		echo '<p class="ah-howto-note">Wir versuchen, die Größen zu berücksichtigen, können aber keine Garantie geben. Nur solange der Vorrat reicht.</p>';
+		if ( ! self::merch_sold_out( $stock ) ) {
+			echo '<p class="ah-howto-note">Wir versuchen, die Größen zu berücksichtigen, können aber keine Garantie geben. Nur solange der Vorrat reicht.</p>';
+		}
 		echo '</section>';
 		echo '<section class="ah-form-part"><h3>Mannschaft</h3>';
 		self::render_jersey_rule();
@@ -9512,6 +9753,19 @@ JS;
 			return;
 		}
 		echo '<p class="ah-field-error">' . esc_html( (string) $errors[ $key ] ) . '</p>';
+	}
+
+	/**
+	 * Größe im Konto / in der Bestätigung. Leer, wenn nichts reserviert ist.
+	 *
+	 * @param array<string,mixed> $profile Profile meta.
+	 */
+	private static function echo_size_fact( $profile ) {
+		$size = trim( (string) ( $profile['size'] ?? '' ) );
+		if ( '' === $size ) {
+			return;
+		}
+		echo '<li><span class="ah-fact-label">Trikotgröße</span><span class="ah-fact-value">' . esc_html( $size ) . '</span></li>';
 	}
 
 	/**
@@ -9585,6 +9839,10 @@ JS;
 	 * @param bool                $invalid  Mark field as invalid.
 	 */
 	private static function render_size_field( $stock, $selected = '', $invalid = false ) {
+		if ( self::merch_sold_out( $stock ) ) {
+			self::echo_banner( 'info', 'Trikots und T-Shirts sind vergriffen. Du kannst trotzdem am Tippspiel teilnehmen.' );
+			return;
+		}
 		$by_size = self::tracks_jersey_by_size( $stock );
 		$shirts  = self::stock_article_left( $stock, 'jersey' ) <= 0;
 		$label   = $shirts ? 'Heim-WM-T-Shirt' : 'Trikotgröße';
@@ -9935,7 +10193,7 @@ JS;
 				continue;
 			}
 			foreach ( (array) ( $day['matches'] ?? array() ) as $match ) {
-				if ( ! self::match_has_result( $match ) ) {
+				if ( self::match_is_released( $match ) && ! self::match_has_result( $match ) ) {
 					$rows[] = $match;
 				}
 			}
@@ -10043,9 +10301,9 @@ JS;
 			echo '</article>';
 		}
 			echo '</div></div></details>';
-		}
-		if ( $later_days ) {
-			echo '<p class="ah-more-matches">Weitere Spiele tippbar, sobald die vorherige Runde abgeschlossen ist</p>';
+			if ( $later_days ) {
+				echo '<p class="ah-more-matches">Weitere Spiele tippbar, sobald die vorherige Runde abgeschlossen ist</p>';
+			}
 		}
 		if ( $b_lock ) {
 			echo '<div class="ah-ms-nav">';
@@ -10340,12 +10598,13 @@ JS;
 		$win  = ( 'gewinner' === $tab );
 		$eval = ( ! $win && ( 'ergebnisse' === $view || 'auswertung' === $tab ) );
 
-		echo '<h1 class="ah-app-title">Rangliste</h1>';
+		echo '<h1 class="ah-app-title ah-rank-title">Rangliste</h1>';
+		echo '<div class="ah-rank-stick">';
 		echo '<div class="ah-app-tabs" role="tablist" aria-label="Rangliste">';
 		echo '<a class="ah-app-tab' . ( ( ! $eval && ! $win ) ? ' is-active' : '' ) . '" role="tab" aria-selected="' . ( ( ! $eval && ! $win ) ? 'true' : 'false' ) . '" href="' . esc_url( add_query_arg( 'view', 'rangliste', $base ) ) . '">Gesamt</a>';
 		echo '<a class="ah-app-tab' . ( $eval ? ' is-active' : '' ) . '" role="tab" aria-selected="' . ( $eval ? 'true' : 'false' ) . '" href="' . esc_url( add_query_arg( array( 'view' => 'rangliste', 'tab' => 'auswertung' ), $base ) ) . '">Spieltage</a>';
 		echo '<a class="ah-app-tab' . ( $win ? ' is-active' : '' ) . '" role="tab" aria-selected="' . ( $win ? 'true' : 'false' ) . '" href="' . esc_url( add_query_arg( array( 'view' => 'rangliste', 'tab' => 'gewinner' ), $base ) ) . '">Gewinner</a>';
-		echo '</div>';
+		echo '</div></div>';
 		if ( $win ) {
 			self::render_winners();
 			return;
@@ -11119,7 +11378,10 @@ JS;
 		if ( ! $terms ) {
 			$errors['terms'] = __( 'Bitte die Teilnahmebedingungen akzeptieren.', 'ah-hwm27' );
 		}
-		if ( ! in_array( $size, self::SIZES, true ) ) {
+		if ( self::merch_sold_out() ) {
+			$size            = '';
+			$values['size']  = '';
+		} elseif ( ! in_array( $size, self::SIZES, true ) ) {
 			$errors['size'] = __( 'Bitte eine verfügbare Größe wählen.', 'ah-hwm27' );
 		} else {
 			$size_err = self::size_availability_error( $size );
@@ -11296,14 +11558,17 @@ JS;
 			return new WP_Error( 'invalid', __( 'Ungültiger Bestätigungslink.', 'ah-hwm27' ) );
 		}
 
-		$size = isset( $profile['size'] ) ? (string) $profile['size'] : '';
-		if ( ! in_array( $size, self::SIZES, true ) ) {
-			return new WP_Error( 'size', __( 'Trikotgröße fehlt. Bitte erneut teilnehmen.', 'ah-hwm27' ) );
-		}
-
-		$article = self::reserve_stock_for_size( $size );
-		if ( is_wp_error( $article ) ) {
-			return $article;
+		$size    = isset( $profile['size'] ) ? (string) $profile['size'] : '';
+		$article = '';
+		if ( in_array( $size, self::SIZES, true ) ) {
+			$reserved = self::reserve_stock_for_size( $size );
+			if ( is_wp_error( $reserved ) ) {
+				if ( ! self::merch_sold_out() ) {
+					return $reserved;
+				}
+			} else {
+				$article = $reserved;
+			}
 		}
 
 		$profile['article']         = $article;
@@ -12023,6 +12288,38 @@ JS;
 			return max( 0, (int) ( $stock['shirt_left'] ?? $stock['shirt_total'] ?? 0 ) );
 		}
 		return max( 0, (int) ( $stock['jersey_left'] ?? 0 ) );
+	}
+
+	/**
+	 * Weder Trikots noch T-Shirts verfügbar.
+	 *
+	 * @param array<string,mixed>|null $stock Stock option.
+	 */
+	public static function merch_sold_out( $stock = null ) {
+		if ( null === $stock ) {
+			$stock = get_option( self::OPT_STOCK, array() );
+		}
+		if ( ! is_array( $stock ) ) {
+			$stock = array();
+		}
+		return self::stock_article_left( $stock, 'jersey' ) <= 0
+			&& self::stock_article_left( $stock, 'shirt' ) <= 0;
+	}
+
+	/**
+	 * Artikel in der Teilnehmerliste. Leer, wenn nichts reserviert wurde.
+	 *
+	 * @param array<string,mixed> $profile Profile meta.
+	 */
+	private static function article_admin_label( $profile ) {
+		$article = (string) ( $profile['article'] ?? '' );
+		if ( 'shirt' === $article ) {
+			return 'T-Shirt';
+		}
+		if ( 'jersey' === $article ) {
+			return 'Trikot';
+		}
+		return '—';
 	}
 
 	/**
@@ -12889,41 +13186,43 @@ JS;
 		$profile = get_user_meta( $user_id, self::META_PROFILE, true );
 		$profile = is_array( $profile ) ? $profile : array();
 		$size    = isset( $profile['size'] ) ? (string) $profile['size'] : '';
-		$article = isset( $profile['article'] ) ? (string) $profile['article'] : 'jersey';
+		$article = isset( $profile['article'] ) ? (string) $profile['article'] : '';
 
-		$restored = self::with_stock_lock(
-			static function () use ( $size, $article ) {
-				$stock = get_option( self::OPT_STOCK, array() );
-				if ( ! is_array( $stock ) ) {
-					$stock = array();
-				}
-				$by_size = self::tracks_jersey_by_size( $stock );
+		if ( in_array( $article, array( 'jersey', 'shirt' ), true ) ) {
+			$restored = self::with_stock_lock(
+				static function () use ( $size, $article ) {
+					$stock = get_option( self::OPT_STOCK, array() );
+					if ( ! is_array( $stock ) ) {
+						$stock = array();
+					}
+					$by_size = self::tracks_jersey_by_size( $stock );
 
-				if ( 'shirt' === $article ) {
-					if ( $by_size && '' !== $size && isset( $stock['shirt'][ $size ] ) ) {
-						$stock['shirt'][ $size ] = (int) $stock['shirt'][ $size ] + 1;
+					if ( 'shirt' === $article ) {
+						if ( $by_size && '' !== $size && isset( $stock['shirt'][ $size ] ) ) {
+							$stock['shirt'][ $size ] = (int) $stock['shirt'][ $size ] + 1;
+						}
+						if ( ! $by_size ) {
+							$stock['shirt_left'] = (int) ( $stock['shirt_left'] ?? 0 ) + 1;
+						}
+					} else {
+						if ( $by_size && '' !== $size && isset( $stock['jersey'][ $size ] ) ) {
+							$stock['jersey'][ $size ] = (int) $stock['jersey'][ $size ] + 1;
+						}
+						if ( ! $by_size ) {
+							$stock['jersey_left'] = (int) ( $stock['jersey_left'] ?? 0 ) + 1;
+						}
 					}
-					if ( ! $by_size ) {
-						$stock['shirt_left'] = (int) ( $stock['shirt_left'] ?? 0 ) + 1;
+					if ( $by_size ) {
+						$stock = self::sync_stock_totals_from_sizes( $stock );
 					}
-				} else {
-					if ( $by_size && '' !== $size && isset( $stock['jersey'][ $size ] ) ) {
-						$stock['jersey'][ $size ] = (int) $stock['jersey'][ $size ] + 1;
-					}
-					if ( ! $by_size ) {
-						$stock['jersey_left'] = (int) ( $stock['jersey_left'] ?? 0 ) + 1;
-					}
+					update_option( self::OPT_STOCK, $stock, false );
+					return true;
 				}
-				if ( $by_size ) {
-					$stock = self::sync_stock_totals_from_sizes( $stock );
-				}
-				update_option( self::OPT_STOCK, $stock, false );
-				return true;
+			);
+
+			if ( is_wp_error( $restored ) ) {
+				return false;
 			}
-		);
-
-		if ( is_wp_error( $restored ) ) {
-			return false;
 		}
 
 		$team = self::normalize_team( $profile['team'] ?? get_user_meta( $user_id, self::META_TEAM, true ) );
@@ -14186,7 +14485,7 @@ JS;
 				echo '<table class="widefat striped"><thead><tr><th>Name</th><th>Größe</th><th>Belohnung</th><th>E-Mail</th></tr></thead><tbody>';
 				foreach ( $rows as $row ) {
 					$p       = $row['p'];
-					$article = ( $p['article'] ?? '' ) === 'shirt' ? 'T-Shirt' : 'Trikot';
+					$article = self::article_admin_label( $p );
 					echo '<tr><td>' . esc_html( $p['name'] ?? '' ) . '</td>';
 					echo '<td>' . esc_html( $p['size'] ?? '' ) . '</td>';
 					echo '<td>' . esc_html( $article ) . '</td>';
@@ -14203,7 +14502,7 @@ JS;
 		foreach ( $joined as $uid ) {
 			++$n;
 			$p       = self::get_profile( $uid );
-			$article = ( $p['article'] ?? '' ) === 'shirt' ? 'T-Shirt' : 'Trikot';
+			$article = self::article_admin_label( $p );
 			$name    = (string) ( $p['name'] ?? '' );
 			echo '<tr>';
 			$is_lead = self::team_lead_id( (string) ( $p['team'] ?? '' ) ) === (int) $uid;

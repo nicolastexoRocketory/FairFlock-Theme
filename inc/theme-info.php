@@ -20,10 +20,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.757',
+			'items'   => array(
+				__( 'Pop-up: Button „Pop-up zurücksetzen“ zeigt es allen Besuchern wieder.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.756',
 			'items'   => array(
 				__( 'Top-Bar: Einstellungen unter FairFlock → Top-Bar (an/aus, Farben, Text, Link).', 'fairflock' ),
 				__( 'Pop-up: Hintergrundfarbe ohne Verlauf/Ball, zwei Buttons mit eigenen Farben.', 'fairflock' ),
+				__( 'Design → Editor: Custom-Code und Tippspiel starten nicht mehr mit den parallelen REST-Aufrufen (503).', 'fairflock' ),
 			),
 		),
 		array(

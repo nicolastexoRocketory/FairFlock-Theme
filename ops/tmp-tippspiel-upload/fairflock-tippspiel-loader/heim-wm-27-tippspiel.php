@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( 'AH_Hwm27_Tippspiel_App', false ) ) {
 
 final class AH_Hwm27_Tippspiel_App {
-	const VERSION         = '0.15.79';
+	const VERSION         = '0.15.82';
 	const ENDPOINT        = 'tippspiel';
 	const OPT_MATCHES     = 'ah_hwm27_matches';
 	const OPT_RESULTS     = 'ah_hwm27_results';
@@ -86,6 +86,9 @@ final class AH_Hwm27_Tippspiel_App {
 		if ( ! class_exists( 'WooCommerce' ) ) {
 			return;
 		}
+		if ( self::is_site_editor_request() ) {
+			return;
+		}
 		self::$booted = true;
 
 		add_filter( 'woocommerce_account_menu_items', array( __CLASS__, 'menu_item' ), 20 );
@@ -140,6 +143,37 @@ final class AH_Hwm27_Tippspiel_App {
 			add_action( 'init', array( __CLASS__, 'ensure_defaults' ), 5 );
 			add_action( 'init', array( __CLASS__, 'add_endpoint' ), 10 );
 		}
+	}
+
+	/**
+	 * Site Editor (Design → Editor) plus its REST calls. Never boot there.
+	 */
+	private static function is_site_editor_request() {
+		if ( function_exists( 'fairflock_is_site_editor_request' ) ) {
+			return fairflock_is_site_editor_request();
+		}
+		$pagenow = isset( $GLOBALS['pagenow'] ) ? (string) $GLOBALS['pagenow'] : '';
+		if ( 'site-editor.php' === $pagenow ) {
+			return true;
+		}
+		$uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
+		$ref = isset( $_SERVER['HTTP_REFERER'] ) ? (string) wp_unslash( $_SERVER['HTTP_REFERER'] ) : '';
+		foreach ( array( $uri, $ref ) as $hay ) {
+			if ( '' !== $hay && false !== strpos( $hay, 'site-editor.php' ) ) {
+				return true;
+			}
+		}
+		if ( '' === $uri ) {
+			return false;
+		}
+		$is_rest = false !== strpos( $uri, '/wp-json/' ) || false !== strpos( $uri, 'rest_route=' );
+		if ( ! $is_rest ) {
+			return false;
+		}
+		if ( false !== strpos( $uri, '/wc/' ) || false !== strpos( $uri, '/wc-admin/' ) ) {
+			return false;
+		}
+		return true;
 	}
 
 	public static function query_vars( $vars ) {
@@ -12897,17 +12931,6 @@ JS;
 					(int) ( $stats['teams'] ?? 0 )
 				);
 				break;
-			case 'save_page':
-				$page_id = isset( $_POST['ah_page'] ) ? absint( $_POST['ah_page'] ) : 0;
-				$page    = $page_id ? get_post( $page_id ) : null;
-				if ( $page instanceof WP_Post && 'page' === $page->post_type && 'publish' === $page->post_status ) {
-					update_option( self::OPT_PAGE, $page_id, false );
-					$msg = 'Die Tippspiel-Seite wurde gespeichert.';
-				} else {
-					$msg = 'Seite nicht gespeichert. Bitte eine veröffentlichte Seite wählen.';
-				}
-				$tab = 'uebersicht';
-				break;
 			default:
 				return;
 		}
@@ -13713,38 +13736,6 @@ JS;
 				}
 			}
 		}
-
-		$page_id = (int) get_option( self::OPT_PAGE, 0 );
-		if ( $page_id < 1 ) {
-			foreach ( array( 'tippspiel', 'gewinnspiel-2027', 'gewinnspiel' ) as $slug ) {
-				$fallback = get_page_by_path( $slug );
-				if ( $fallback instanceof WP_Post ) {
-					$page_id = (int) $fallback->ID;
-					break;
-				}
-			}
-		}
-		echo '<div class="ah-admin-panel"><h2>Eigene Tippspiel-Seite</h2>';
-		echo '<p class="description">Den ganzen Gewinnspiel-Bereich auf einer Seite einbinden: Shortcode-Block oder Shortcode-Widget mit <code>[tippspiel]</code>. Gleichbedeutend: <code>[gewinnspiel]</code>. Eine Ansicht allein, zum Beispiel <code>[tippspiel ansicht="rangliste"]</code>.</p>';
-		echo '<form method="post" action="' . esc_url( self::admin_page_url( 'uebersicht' ) ) . '">';
-		wp_nonce_field( self::NONCE, 'ah_nonce' );
-		echo '<input type="hidden" name="ah_hwm27_admin" value="save_page" />';
-		echo '<p><label for="ah_page">Seite, auf die „Tippspiel“ im Konto verlinkt</label><br />';
-		wp_dropdown_pages(
-			array(
-				'name'              => 'ah_page',
-				'id'                => 'ah_page',
-				'selected'          => $page_id,
-				'show_option_none'  => 'Seite wählen',
-				'option_none_value' => '0',
-				'post_status'       => 'publish',
-			)
-		);
-		echo '</p>';
-		echo '<p class="description">Aktuelles Ziel: <a href="' . esc_url( self::public_page_url() ) . '" target="_blank" rel="noopener">' . esc_html( self::public_page_url() ) . '</a>. Wer am Tippspiel teilnimmt, bleibt auf dieser Seite.</p>';
-		echo '<p><button type="submit" class="button button-primary">Seite speichern</button></p>';
-		echo '</form>';
-		echo '</div>';
 
 		echo '<div class="ah-admin-cards">';
 		echo '<div class="ah-admin-card"><strong>' . esc_html( (string) count( $joined ) ) . '</strong><span>Angemeldete Mitspieler</span></div>';

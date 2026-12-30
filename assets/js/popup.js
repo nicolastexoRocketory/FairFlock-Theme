@@ -34,12 +34,21 @@
     }
   }
 
-  function alreadySeen() {
+  function storageKey(gen) {
+    var g = gen == null ? cfg.gen : gen;
+    return (cfg.key || "") + "_g" + String(g || 0);
+  }
+
+  function alreadySeen(gen) {
     var f = cfg.frequency;
     if (f === "always") return false;
     var s = store(f);
     if (!s) return false;
-    var at = parseInt(s.getItem(cfg.key) || "0", 10);
+    var g = gen == null ? cfg.gen : gen;
+    var at = parseInt(s.getItem(storageKey(g)) || "0", 10);
+    if (!at && Number(g) === 0) {
+      at = parseInt(s.getItem(cfg.key) || "0", 10);
+    }
     if (!at) return false;
     if (f === "session") return true;
     return Date.now() - at < (FREQ_MS[f] || FREQ_MS.day);
@@ -50,7 +59,7 @@
     var s = store(cfg.frequency);
     if (s) {
       try {
-        s.setItem(cfg.key, String(Date.now()));
+        s.setItem(storageKey(cfg.gen), String(Date.now()));
       } catch (e) {}
     }
   }
@@ -195,8 +204,32 @@
     close();
   });
 
-  if (tick() <= 0 && cfg.afterEnd === "hide") return;
-  if (alreadySeen()) return;
+  function begin() {
+    if (tick() <= 0 && cfg.afterEnd === "hide") return;
+    if (!alreadySeen(cfg.gen)) {
+      window.setTimeout(open, cfg.delay || 0);
+      return;
+    }
+    if (!cfg.genUrl) return;
+    fetch(cfg.genUrl, {
+      method: "POST",
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
+      body: "action=fairflock_popup_generation"
+    })
+      .then(function (r) {
+        return r.json();
+      })
+      .then(function (d) {
+        var g = d && d.success && d.data ? d.data.g : null;
+        if (g == null) return;
+        cfg.gen = g;
+        if (alreadySeen(g)) return;
+        window.setTimeout(open, cfg.delay || 0);
+      })
+      .catch(function () {});
+  }
 
-  window.setTimeout(open, cfg.delay || 0);
+  begin();
 })();

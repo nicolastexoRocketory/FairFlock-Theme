@@ -40,6 +40,7 @@ function fairflock_popup_defaults() {
 		'cta2_url'   => '',
 		'cta2_bg'    => '',
 		'cta2_ink'   => '',
+		'generation' => '0',
 	);
 }
 
@@ -142,6 +143,19 @@ function fairflock_popup_settings() {
 	$saved = get_option( 'fairflock_popup', array() );
 	$saved = is_array( $saved ) ? $saved : array();
 	return array_merge( fairflock_popup_defaults(), array_map( 'strval', $saved ) );
+}
+
+/**
+ * Seen-token generation. Incremented when an admin resets the pop-up for all visitors.
+ *
+ * @since 0.9.757
+ *
+ * @param array<string,string>|null $s Settings.
+ * @return int
+ */
+function fairflock_popup_generation( $s = null ) {
+	$s = is_array( $s ) ? $s : fairflock_popup_settings();
+	return max( 0, (int) ( $s['generation'] ?? 0 ) );
 }
 
 /**
@@ -357,10 +371,25 @@ function fairflock_popup_enqueue() {
 		'frequency' => fairflock_popup_is_preview() ? 'always' : $s['frequency'],
 		'afterEnd'  => $s['after_end'],
 		'key'       => 'ffPopup_' . substr( md5( $s['title'] . '|' . $s['text'] . '|' . $s['end'] ), 0, 10 ),
+		'gen'       => fairflock_popup_generation( $s ),
+		'genUrl'    => admin_url( 'admin-ajax.php' ),
 	);
 	wp_add_inline_script( 'fairflock-popup', 'window.fairflockPopup = ' . wp_json_encode( $config ) . ';', 'before' );
 }
 add_action( 'wp_enqueue_scripts', 'fairflock_popup_enqueue', 30 );
+
+/**
+ * Live generation for cached HTML (Cloudflare): dismissed visitors still see a reset.
+ *
+ * @since 0.9.757
+ *
+ * @return void
+ */
+function fairflock_popup_ajax_generation() {
+	wp_send_json_success( array( 'g' => fairflock_popup_generation() ) );
+}
+add_action( 'wp_ajax_fairflock_popup_generation', 'fairflock_popup_ajax_generation' );
+add_action( 'wp_ajax_nopriv_fairflock_popup_generation', 'fairflock_popup_ajax_generation' );
 
 /**
  * Rotating handball for the pop-up background.
@@ -625,8 +654,9 @@ function fairflock_popup_handle_admin_save() {
 	}
 	check_admin_referer( 'fairflock_popup_settings' );
 
-	$in  = isset( $_POST['fairflock_popup'] ) && is_array( $_POST['fairflock_popup'] ) ? wp_unslash( $_POST['fairflock_popup'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized per field below.
-	$def = fairflock_popup_defaults();
+	$in       = isset( $_POST['fairflock_popup'] ) && is_array( $_POST['fairflock_popup'] ) ? wp_unslash( $_POST['fairflock_popup'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized per field below.
+	$def      = fairflock_popup_defaults();
+	$previous = fairflock_popup_settings();
 
 	$end_raw   = isset( $in['end'] ) ? sanitize_text_field( (string) $in['end'] ) : '';
 	$end       = fairflock_popup_normalize_end( $end_raw );
@@ -701,6 +731,7 @@ function fairflock_popup_handle_admin_save() {
 		'cta2_url'   => isset( $in['cta2_url'] ) ? esc_url_raw( (string) $in['cta2_url'] ) : '',
 		'cta2_bg'    => fairflock_popup_color( isset( $in['cta2_bg'] ) ? (string) $in['cta2_bg'] : '', '' ),
 		'cta2_ink'   => fairflock_popup_color( isset( $in['cta2_ink'] ) ? (string) $in['cta2_ink'] : '', '' ),
+		'generation' => (string) fairflock_popup_generation( $previous ),
 	);
 	update_option( 'fairflock_popup', $settings, false );
 
@@ -716,6 +747,36 @@ function fairflock_popup_handle_admin_save() {
 	exit;
 }
 add_action( 'admin_init', 'fairflock_popup_handle_admin_save' );
+
+/**
+ * Resets the pop-up so every visitor sees it again (new seen-token generation).
+ *
+ * @since 0.9.757
+ *
+ * @return void
+ */
+function fairflock_popup_handle_admin_reset() {
+	if ( ! isset( $_POST['fairflock_popup_reset'] ) || ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	check_admin_referer( 'fairflock_popup_reset' );
+
+	$s                 = fairflock_popup_settings();
+	$s['generation']   = (string) ( fairflock_popup_generation( $s ) + 1 );
+	update_option( 'fairflock_popup', $s, false );
+
+	wp_safe_redirect(
+		add_query_arg(
+			array(
+				'page'    => 'fairflock-popup',
+				'updated' => 'reset',
+			),
+			admin_url( 'admin.php' )
+		)
+	);
+	exit;
+}
+add_action( 'admin_init', 'fairflock_popup_handle_admin_reset' );
 
 /**
  * Renders the admin page.
@@ -756,6 +817,8 @@ function fairflock_popup_render_admin_page() {
 		<h1><?php esc_html_e( 'Pop-up mit Countdown', 'fairflock' ); ?></h1>
 		<?php if ( '1' === $updated ) : ?>
 			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Einstellungen gespeichert.', 'fairflock' ); ?></p></div>
+		<?php elseif ( 'reset' === $updated ) : ?>
+			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Pop-up zurückgesetzt. Alle Besucher sehen es beim nächsten Seitenaufruf wieder, auch wer es schon geschlossen hat.', 'fairflock' ); ?></p></div>
 		<?php elseif ( 'no_end' === $updated ) : ?>
 			<div class="notice notice-warning is-dismissible"><p><?php esc_html_e( 'Gespeichert, aber ohne gültiges Enddatum. Das Pop-up bleibt deshalb unsichtbar, bis Datum und Uhrzeit gesetzt sind.', 'fairflock' ); ?></p></div>
 		<?php endif; ?>
@@ -781,6 +844,21 @@ function fairflock_popup_render_admin_page() {
 			<a class="button" href="<?php echo esc_url( $preview ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Vorschau öffnen', 'fairflock' ); ?></a>
 			<span class="description"><?php esc_html_e( 'Nur für Admins sichtbar — zeigt das Pop-up sofort, auch wenn es deaktiviert ist.', 'fairflock' ); ?></span>
 		</p>
+		<form method="post" action="" style="margin:0 0 1.5em;">
+			<?php wp_nonce_field( 'fairflock_popup_reset' ); ?>
+			<?php
+			submit_button(
+				__( 'Pop-up zurücksetzen', 'fairflock' ),
+				'secondary',
+				'fairflock_popup_reset',
+				false,
+				array(
+					'onclick' => 'return confirm(' . wp_json_encode( __( 'Pop-up für alle Besucher zurücksetzen? Wer es schon geschlossen hat, sieht es beim nächsten Besuch wieder.', 'fairflock' ) ) . ');',
+				)
+			);
+			?>
+			<p class="description" style="display:inline;margin-left:8px;"><?php esc_html_e( 'Setzt die „schon gesehen“-Marke zurück. Inhalt und Einstellungen bleiben unverändert.', 'fairflock' ); ?></p>
+		</form>
 
 		<form method="post" action="">
 			<?php wp_nonce_field( 'fairflock_popup_settings' ); ?>
@@ -945,7 +1023,7 @@ function fairflock_popup_render_admin_page() {
 								<?php echo esc_html( $label ); ?>
 							</label>
 						<?php endforeach; ?>
-						<p class="description"><?php esc_html_e( 'Ändern sich Titel, Text oder Datum, sehen alle Besucher das Pop-up erneut.', 'fairflock' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Ändern sich Titel, Text oder Datum, sehen alle Besucher das Pop-up erneut. Mit „Pop-up zurücksetzen“ geht das, ohne den Inhalt zu ändern.', 'fairflock' ); ?></p>
 					</td>
 				</tr>
 			</table>

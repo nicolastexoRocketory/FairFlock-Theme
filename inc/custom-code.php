@@ -164,28 +164,28 @@ function fairflock_is_site_editor_request() {
 	}
 
 	$uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
-	if ( '' === $uri ) {
-		return false;
-	}
-	if ( false !== strpos( $uri, 'site-editor.php' ) ) {
-		return true;
-	}
-
-	$needles = array(
-		'/wp/v2/templates',
-		'/wp/v2/template-parts',
-		'/wp/v2/global-styles',
-		'/wp/v2/navigation',
-		'/wp/v2/font-families',
-		'/wp/v2/font-collections',
-	);
-	foreach ( $needles as $needle ) {
-		if ( false !== strpos( $uri, $needle ) ) {
+	$ref = isset( $_SERVER['HTTP_REFERER'] ) ? (string) wp_unslash( $_SERVER['HTTP_REFERER'] ) : '';
+	foreach ( array( $uri, $ref ) as $hay ) {
+		if ( '' !== $hay && false !== strpos( $hay, 'site-editor.php' ) ) {
 			return true;
 		}
 	}
 
-	return false;
+	if ( '' === $uri ) {
+		return false;
+	}
+
+	$is_rest = false !== strpos( $uri, '/wp-json/' ) || false !== strpos( $uri, 'rest_route=' );
+	if ( ! $is_rest ) {
+		return false;
+	}
+
+	// Cart/Kasse/Konto müssen Custom-Module weiter laden.
+	if ( false !== strpos( $uri, '/wc/' ) || false !== strpos( $uri, '/wc-admin/' ) ) {
+		return false;
+	}
+
+	return true;
 }
 
 /**

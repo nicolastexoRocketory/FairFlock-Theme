@@ -1,13 +1,8 @@
-/* —— Countdown pop-up (FairFlock → Pop-up) —— */
+/* —— Pop-up card (FairFlock → Pop-up) —— */
 .ff-popup {
-	/* Defaults; FairFlock → Pop-up → Design overrides via inline CSS. */
 	--pp-ink: #fff;
-	--pp-ink-2: rgba(255, 255, 255, 0.72);
+	--pp-ink-2: rgba(255, 255, 255, 0.82);
 	--pp-surface: #111418;
-	--pp-tile: rgba(255, 255, 255, 0.08);
-	--pp-tile-solid: color-mix(in srgb, #fff 9%, var(--pp-surface));
-	--pp-line: rgba(255, 255, 255, 0.14);
-	--pp-accent: #c8102e;
 	--pp-radius: var(--ff-r-md, 16px);
 	position: fixed;
 	inset: 0;
@@ -31,16 +26,17 @@
 }
 
 .ff-popup__dialog {
-	--ff-r: var(--pp-radius);
-	--ff-pad: 40px;
 	position: relative;
-	width: min(520px, 100%);
+	width: min(480px, 100%);
 	max-height: calc(100dvh - 48px);
 	overflow: hidden auto;
-	padding: 48px 40px 40px;
+	padding: 48px 32px 32px;
 	box-sizing: border-box;
 	border-radius: var(--pp-radius);
-	background: var(--pp-surface);
+	background-color: var(--pp-surface);
+	background-image: var(--pp-image, none);
+	background-position: center;
+	background-size: cover;
 	color: var(--pp-ink);
 	box-shadow: 0 32px 80px rgba(0, 0, 0, 0.4);
 	text-align: center;
@@ -50,6 +46,14 @@
 	transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
+.ff-popup.has-image .ff-popup__dialog::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(180deg, rgba(10, 12, 14, 0.42) 0%, rgba(10, 12, 14, 0.78) 100%);
+	pointer-events: none;
+}
+
 .ff-popup.is-open .ff-popup__backdrop {
 	opacity: 1;
 }
@@ -57,83 +61,6 @@
 .ff-popup.is-open .ff-popup__dialog {
 	opacity: 1;
 	transform: none;
-}
-
-/* Background layer (reserved for the rotating handball). */
-.ff-popup__bg {
-	position: absolute;
-	inset: 0;
-	z-index: 0;
-	pointer-events: none;
-	background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--pp-accent) 28%, transparent), transparent 70%);
-}
-
-.ff-ball {
-	--ff-ball-turn: 9s;
-	position: absolute;
-	right: -120px;
-	bottom: -150px;
-	width: 400px;
-	height: 400px;
-	overflow: visible;
-	opacity: 0.38;
-}
-
-.ff-ball__body {
-	fill: color-mix(in srgb, var(--pp-accent) 55%, var(--pp-surface));
-}
-
-.ff-ball__seams {
-	fill: none;
-	stroke: rgba(255, 255, 255, 0.6);
-	stroke-width: 1.4;
-}
-
-.ff-ball__seams ellipse {
-	vector-effect: non-scaling-stroke;
-}
-
-.ff-ball__rim {
-	fill: none;
-	stroke: rgba(255, 255, 255, 0.18);
-	stroke-width: 1;
-}
-
-/* Width of a great circle ≈ |cos(angle)|: sine-in to the edge-on line, sine-out back. */
-.ff-ball__meridian {
-	transform-box: fill-box;
-	transform-origin: center;
-	animation: ff-ball-meridian var(--ff-ball-turn) linear infinite;
-	animation-delay: calc(var(--ff-ball-i, 0) * var(--ff-ball-turn) / -3);
-}
-
-.ff-ball__float {
-	transform-box: fill-box;
-	transform-origin: center;
-	animation: ff-ball-float 6s ease-in-out infinite alternate;
-}
-
-@keyframes ff-ball-meridian {
-	0% {
-		transform: scaleX(1);
-		animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0);
-	}
-	50% {
-		transform: scaleX(0.02);
-		animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1);
-	}
-	100% {
-		transform: scaleX(1);
-	}
-}
-
-@keyframes ff-ball-float {
-	from {
-		transform: translateY(0) rotate(0deg);
-	}
-	to {
-		transform: translateY(-6px) rotate(6deg);
-	}
 }
 
 .ff-popup__body {
@@ -160,25 +87,13 @@
 	background: transparent;
 	color: var(--pp-ink-2);
 	cursor: pointer;
-	transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+	transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .ff-popup__close:hover,
 .ff-popup__close:focus-visible {
-	background: var(--pp-tile);
+	background: rgba(255, 255, 255, 0.12);
 	color: var(--pp-ink);
-}
-
-/* Erste 3s nach Öffnen: Schließen gesperrt (✕ / Backdrop / Escape) */
-.ff-popup.is-open.is-ff-close-locked .ff-popup__close,
-.ff-popup__close.is-ff-close-locked {
-	opacity: 0.35;
-	pointer-events: none;
-	cursor: default;
-}
-
-.ff-popup.is-open.is-ff-close-locked .ff-popup__backdrop {
-	pointer-events: none;
 }
 
 .ff-popup__close:focus-visible,
@@ -206,51 +121,6 @@
 	text-wrap: pretty;
 }
 
-.ff-popup__countdown {
-	display: grid;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
-	gap: 8px;
-	width: 100%;
-	margin-top: 8px;
-}
-
-.ff-popup__countdown[hidden],
-.ff-popup__done[hidden] {
-	display: none;
-}
-
-.ff-popup__unit {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 4px;
-	padding: 16px 8px 12px;
-	border: 1px solid var(--pp-line);
-	border-radius: var(--ff-r-sm);
-	background: color-mix(in srgb, var(--pp-tile-solid) 88%, transparent);
-}
-
-.ff-popup__num {
-	font-size: clamp(1.75rem, 1.3rem + 2vw, 2.5rem);
-	font-weight: 800;
-	line-height: 1;
-	font-variant-numeric: tabular-nums;
-}
-
-.ff-popup__label {
-	color: var(--pp-ink-2);
-	font-size: 0.75rem;
-	font-weight: 600;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
-}
-
-.ff-popup__done {
-	margin: 8px 0 0;
-	font-size: 1.25rem;
-	font-weight: 800;
-}
-
 .ff-popup__actions {
 	display: flex;
 	flex-wrap: wrap;
@@ -268,23 +138,23 @@
 	min-height: 48px;
 	padding: 8px 24px;
 	box-sizing: border-box;
-	border-radius: var(--ff-r-sm);
-	background: var(--pp-cta-bg, var(--pp-ink));
-	color: var(--pp-cta-ink, var(--pp-surface));
+	border-radius: 999px;
+	background: #fff;
+	color: #111418;
 	font-weight: 700;
 	text-decoration: none;
-	transition: opacity 0.2s ease;
 }
 
 .ff-popup__cta:hover {
-	color: var(--pp-cta-ink, var(--pp-surface));
+	color: #111418;
+	opacity: 0.92;
 }
 
 .ff-popup__cta--2,
 .ff-popup__cta--2:hover {
-	background: var(--pp-cta2-bg, transparent);
-	color: var(--pp-cta2-ink, var(--pp-ink));
-	box-shadow: inset 0 0 0 1px var(--pp-cta2-line, var(--pp-line));
+	background: transparent;
+	color: #fff;
+	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
 }
 
 html.is-ff-popup-open {
@@ -303,39 +173,11 @@ body.ff-shape-sharp .ff-popup {
 	.ff-popup__dialog {
 		padding: 48px 20px 24px;
 	}
-
-	.ff-popup__countdown {
-		gap: 6px;
-	}
-
-	.ff-popup__unit {
-		padding: 12px 4px 10px;
-	}
-
-	.ff-ball {
-		right: -96px;
-		bottom: -120px;
-		width: 300px;
-		height: 300px;
-	}
 }
 
 @media (prefers-reduced-motion: reduce) {
 	.ff-popup__backdrop,
 	.ff-popup__dialog {
 		transition: none;
-	}
-
-	.ff-ball__meridian,
-	.ff-ball__float {
-		animation: none;
-	}
-
-	.ff-ball__meridian:nth-of-type(3) {
-		transform: scaleX(0.5);
-	}
-
-	.ff-ball__meridian:nth-of-type(4) {
-		transform: scaleX(0.5);
 	}
 }

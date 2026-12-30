@@ -1,9 +1,9 @@
-/* —— Top-Bar über der Navbar (Customizer → Top-Bar) —— */
+/* —— Top-Bar über der Navbar (FairFlock → Top-Bar) —— */
 :root {
 	/* Real height comes from the inline script; this is only the first-paint value. */
 	--ff-topbar-height: 40px;
 	--ff-topbar-offset: calc(var(--ff-topbar-height) + var(--wp-admin--admin-bar--height, 0px));
-	--ff-header-top: calc(var(--ff-topbar-offset) + 16px);
+	--ff-header-top: var(--ff-topbar-offset);
 }
 
 .ff-topbar {
@@ -13,7 +13,7 @@
 	right: 0;
 	/* Below navbar + cart drawer (100) and mobile search (90), above page content */
 	z-index: 80;
-	background: var(--tb-bg, #111418);
+	background: var(--tb-bg, var(--wp--preset--color--brand, #377530));
 	color: var(--tb-ink, #fff);
 }
 
@@ -22,29 +22,26 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 0 24px;
-	width: var(--ff-shell);
+	width: 100%;
 	margin-inline: auto;
-	padding: 4px 0;
+	padding: var(--tb-pad-y, 8px) var(--tb-pad-x, 24px);
 	box-sizing: border-box;
 }
 
 .ff-topbar__text,
 .ff-topbar__link {
-	/* Not on the bar itself: --ff-shell is em-based and must match the navbar */
 	font-size: 0.875rem;
 	line-height: 1.4;
 }
 
 .ff-topbar__text {
 	min-width: 0;
-	padding: 6px 0;
 	overflow-wrap: anywhere;
 }
 
 .ff-topbar__link {
 	flex: 0 0 auto;
 	max-width: 100%;
-	padding: 6px 0;
 	color: inherit;
 	font-weight: 700;
 	text-decoration: underline;
@@ -67,11 +64,10 @@
 }
 
 /*
- * Navbar moves down by the bar height. Not via --ff-header-top:
- * header-scroll.js writes the measured value back into that variable.
+ * Navbar sits flush under the top bar — no air gap where the page would show through.
  */
 body.ff-has-topbar:not(.block-editor-iframe__body) .ff-header {
-	top: calc(var(--ff-topbar-offset) + 16px);
+	top: var(--ff-topbar-offset);
 }
 
 /*
@@ -98,21 +94,20 @@ body.ff-has-topbar:not(.block-editor-iframe__body) .ff-header.ff-header--edge {
 
 @media (max-width: 960px) {
 	:root {
-		--ff-header-top: calc(var(--ff-topbar-offset) + 8px);
+		--ff-header-top: var(--ff-topbar-offset);
 	}
 
 	.ff-topbar {
 		padding-top: env(safe-area-inset-top, 0px);
 	}
 
-	/* Zu lang für eine Zeile: Link rutscht unter den Text */
 	.ff-topbar__inner {
 		flex-wrap: wrap;
 		column-gap: 16px;
 	}
 
 	body.ff-has-topbar:not(.block-editor-iframe__body) .ff-header {
-		top: calc(var(--ff-topbar-offset) + 8px);
+		top: var(--ff-topbar-offset);
 	}
 
 	body.ff-has-topbar.ff-header-style-edge:not(.block-editor-iframe__body) .ff-header,

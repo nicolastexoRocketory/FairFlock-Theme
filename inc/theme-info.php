@@ -20,6 +20,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.758',
+			'items'   => array(
+				__( 'Pop-up: einfache Karte mit Hintergrundbild, Titel, Text und Buttons (ohne Countdown).', 'fairflock' ),
+				__( 'Top-Bar: sitzt ohne Lücke an der Navigation, Theme-Akzent als Standard-Hintergrund, Innenabstand und Seiten-Ausschluss.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.757',
 			'items'   => array(
 				__( 'Pop-up: Button „Pop-up zurücksetzen“ zeigt es allen Besuchern wieder.', 'fairflock' ),

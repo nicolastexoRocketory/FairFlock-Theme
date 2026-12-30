@@ -33,6 +33,13 @@ function fairflock_popup_defaults() {
 		'surface'   => '#111418',
 		'accent'    => '#c8102e',
 		'ink'       => '#ffffff',
+		'plain'      => '',
+		'cta_bg'     => '',
+		'cta_ink'    => '',
+		'cta2_label' => '',
+		'cta2_url'   => '',
+		'cta2_bg'    => '',
+		'cta2_ink'   => '',
 	);
 }
 
@@ -183,12 +190,40 @@ function fairflock_popup_design_colors() {
  */
 function fairflock_popup_design_css() {
 	$c = fairflock_popup_design_colors();
-	return sprintf(
+	return fairflock_popup_button_css() . sprintf(
 		'.ff-popup{--pp-surface:%1$s;--pp-accent:%2$s;--pp-ink:%3$s;--pp-ink-2:color-mix(in srgb,%3$s 72%%, transparent);--pp-tile:color-mix(in srgb,%3$s 10%%, transparent);--pp-tile-solid:color-mix(in srgb,%3$s 9%%, %1$s);--pp-line:color-mix(in srgb,%3$s 16%%, transparent);}',
 		esc_attr( $c['surface'] ),
 		esc_attr( $c['accent'] ),
 		esc_attr( $c['ink'] )
 	);
+}
+
+/**
+ * Inline CSS variables for the button colors. Empty colors keep the popup.css defaults.
+ *
+ * @since 0.9.755
+ *
+ * @return string
+ */
+function fairflock_popup_button_css() {
+	$s    = fairflock_popup_settings();
+	$vars = '';
+	foreach ( array(
+		'cta_bg'   => '--pp-cta-bg',
+		'cta_ink'  => '--pp-cta-ink',
+		'cta2_bg'  => '--pp-cta2-bg',
+		'cta2_ink' => '--pp-cta2-ink',
+	) as $key => $var ) {
+		$color = fairflock_popup_color( $s[ $key ], '' );
+		if ( '' === $color ) {
+			continue;
+		}
+		$vars .= $var . ':' . $color . ';';
+		if ( 'cta2_bg' === $key ) {
+			$vars .= '--pp-cta2-line:transparent;';
+		}
+	}
+	return '' !== $vars ? '.ff-popup{' . $vars . '}' : '';
 }
 
 /**
@@ -393,11 +428,17 @@ function fairflock_popup_render() {
 			$cta_label = $tip['cta_label'];
 		}
 	}
+	$cta2_label = trim( (string) $s['cta2_label'] );
+	$cta2_url   = trim( (string) $s['cta2_url'] );
+	$has_cta    = '' !== $cta_label && '' !== $cta_url;
+	$has_cta2   = '' !== $cta2_label && '' !== $cta2_url;
 	?>
 	<div class="ff-popup" id="ffPopup" hidden>
 		<div class="ff-popup__backdrop" data-ff-popup-close></div>
 		<div class="ff-popup__dialog" role="dialog" aria-modal="true" aria-labelledby="ffPopupTitle" aria-describedby="ffPopupText" tabindex="-1">
+			<?php if ( '1' !== $s['plain'] ) : ?>
 			<div class="ff-popup__bg" aria-hidden="true"><?php echo fairflock_popup_ball_svg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static markup. ?></div>
+			<?php endif; ?>
 			<button type="button" class="ff-popup__close" data-ff-popup-close aria-label="<?php esc_attr_e( 'Schließen', 'fairflock' ); ?>">
 				<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
 			</button>
@@ -413,8 +454,15 @@ function fairflock_popup_render() {
 					<?php endforeach; ?>
 				</div>
 				<p class="ff-popup__done" hidden><?php echo esc_html( $s['done_text'] ); ?></p>
-				<?php if ( '' !== $cta_label && '' !== $cta_url ) : ?>
-					<a class="ff-popup__cta" href="<?php echo esc_url( $cta_url ); ?>"><?php echo esc_html( $cta_label ); ?></a>
+				<?php if ( $has_cta || $has_cta2 ) : ?>
+					<div class="ff-popup__actions">
+						<?php if ( $has_cta ) : ?>
+							<a class="ff-popup__cta" href="<?php echo esc_url( $cta_url ); ?>"><?php echo esc_html( $cta_label ); ?></a>
+						<?php endif; ?>
+						<?php if ( $has_cta2 ) : ?>
+							<a class="ff-popup__cta ff-popup__cta--2" href="<?php echo esc_url( $cta2_url ); ?>"><?php echo esc_html( $cta2_label ); ?></a>
+						<?php endif; ?>
+					</div>
 				<?php endif; ?>
 			</div>
 		</div>
@@ -506,9 +554,29 @@ function fairflock_popup_admin_assets( $hook ) {
 		var box = document.getElementById("ffPopupDesignPreview");
 		if (!box) return;
 		box.style.color = ink;
-		box.style.background = "radial-gradient(120% 80% at 50% 0%," + accent + ", transparent 70%), " + surface;
+		var plain = $("#ffPopupPlain").is(":checked");
+		box.style.background = plain ? surface : "radial-gradient(120% 80% at 50% 0%," + accent + ", transparent 70%), " + surface;
 		var ball = box.querySelector(".ff-popup-admin-preview__ball");
-		if (ball) ball.style.background = accent;
+		if (ball) {
+			ball.style.background = accent;
+			ball.style.display = plain ? "none" : "";
+		}
+		var b1 = document.getElementById("ffPopupPreviewCta");
+		var b2 = document.getElementById("ffPopupPreviewCta2");
+		if (b1) {
+			b1.textContent = $("#ffPopupCtaLabel").val();
+			b1.style.display = b1.textContent ? "" : "none";
+			b1.style.background = $("#ffPopupCtaBg").val() || ink;
+			b1.style.color = $("#ffPopupCtaInk").val() || surface;
+		}
+		if (b2) {
+			var bg2 = $("#ffPopupCta2Bg").val();
+			b2.textContent = $("#ffPopupCta2Label").val();
+			b2.style.display = b2.textContent ? "" : "none";
+			b2.style.background = bg2 || "transparent";
+			b2.style.color = $("#ffPopupCta2Ink").val() || ink;
+			b2.style.boxShadow = bg2 ? "none" : "inset 0 0 0 1px currentColor";
+		}
 	}
 	function applyTippspiel() {
 		var tip = window.fairflockPopupTippspiel || {};
@@ -533,6 +601,8 @@ function fairflock_popup_admin_assets( $hook ) {
 			if (this.checked) applyTippspiel();
 			syncTippspielUi();
 		});
+		$("#ffPopupPlain").on("change", paint);
+		$("#ffPopupCtaLabel, #ffPopupCta2Label").on("input", paint);
 		syncTippspielUi();
 		paint();
 	});
@@ -624,6 +694,13 @@ function fairflock_popup_handle_admin_save() {
 		'surface'   => fairflock_popup_color( isset( $in['surface'] ) ? (string) $in['surface'] : '', $def['surface'] ),
 		'accent'    => fairflock_popup_color( isset( $in['accent'] ) ? (string) $in['accent'] : '', $def['accent'] ),
 		'ink'       => fairflock_popup_color( isset( $in['ink'] ) ? (string) $in['ink'] : '', $def['ink'] ),
+		'plain'      => ! empty( $in['plain'] ) ? '1' : '',
+		'cta_bg'     => fairflock_popup_color( isset( $in['cta_bg'] ) ? (string) $in['cta_bg'] : '', '' ),
+		'cta_ink'    => fairflock_popup_color( isset( $in['cta_ink'] ) ? (string) $in['cta_ink'] : '', '' ),
+		'cta2_label' => isset( $in['cta2_label'] ) ? sanitize_text_field( (string) $in['cta2_label'] ) : '',
+		'cta2_url'   => isset( $in['cta2_url'] ) ? esc_url_raw( (string) $in['cta2_url'] ) : '',
+		'cta2_bg'    => fairflock_popup_color( isset( $in['cta2_bg'] ) ? (string) $in['cta2_bg'] : '', '' ),
+		'cta2_ink'   => fairflock_popup_color( isset( $in['cta2_ink'] ) ? (string) $in['cta2_ink'] : '', '' ),
 	);
 	update_option( 'fairflock_popup', $settings, false );
 
@@ -777,11 +854,39 @@ function fairflock_popup_render_admin_page() {
 					</td>
 				</tr>
 				<tr>
-					<th scope="row"><?php esc_html_e( 'Button (optional)', 'fairflock' ); ?></th>
+					<th scope="row"><?php esc_html_e( 'Button 1 (optional)', 'fairflock' ); ?></th>
 					<td>
-						<input type="text" class="regular-text" name="<?php echo esc_attr( $name( 'cta_label' ) ); ?>" value="<?php echo esc_attr( $s['cta_label'] ); ?>" placeholder="<?php esc_attr_e( 'Beschriftung', 'fairflock' ); ?>" />
-						<input type="url" class="regular-text" name="<?php echo esc_attr( $name( 'cta_url' ) ); ?>" value="<?php echo esc_attr( $s['cta_url'] ); ?>" placeholder="https://" />
-						<p class="description"><?php esc_html_e( 'Nur sichtbar, wenn Beschriftung und Link gesetzt sind.', 'fairflock' ); ?></p>
+						<input type="text" class="regular-text" id="ffPopupCtaLabel" name="<?php echo esc_attr( $name( 'cta_label' ) ); ?>" value="<?php echo esc_attr( $s['cta_label'] ); ?>" placeholder="<?php esc_attr_e( 'Beschriftung', 'fairflock' ); ?>" aria-label="<?php esc_attr_e( 'Button 1: Beschriftung', 'fairflock' ); ?>" />
+						<input type="url" class="regular-text" name="<?php echo esc_attr( $name( 'cta_url' ) ); ?>" value="<?php echo esc_attr( $s['cta_url'] ); ?>" placeholder="https://" aria-label="<?php esc_attr_e( 'Button 1: Link', 'fairflock' ); ?>" />
+						<div style="display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-start;margin:12px 0 0;">
+							<div>
+								<label for="ffPopupCtaBg" style="display:block;margin-bottom:6px;"><?php esc_html_e( 'Buttonfarbe', 'fairflock' ); ?></label>
+								<input type="text" class="ff-popup-color" id="ffPopupCtaBg" name="<?php echo esc_attr( $name( 'cta_bg' ) ); ?>" value="<?php echo esc_attr( $s['cta_bg'] ); ?>" />
+							</div>
+							<div>
+								<label for="ffPopupCtaInk" style="display:block;margin-bottom:6px;"><?php esc_html_e( 'Textfarbe', 'fairflock' ); ?></label>
+								<input type="text" class="ff-popup-color" id="ffPopupCtaInk" name="<?php echo esc_attr( $name( 'cta_ink' ) ); ?>" value="<?php echo esc_attr( $s['cta_ink'] ); ?>" />
+							</div>
+						</div>
+						<p class="description"><?php esc_html_e( 'Nur sichtbar, wenn Beschriftung und Link gesetzt sind. Leere Farben richten sich nach dem Design unten.', 'fairflock' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Button 2 (optional)', 'fairflock' ); ?></th>
+					<td>
+						<input type="text" class="regular-text" id="ffPopupCta2Label" name="<?php echo esc_attr( $name( 'cta2_label' ) ); ?>" value="<?php echo esc_attr( $s['cta2_label'] ); ?>" placeholder="<?php esc_attr_e( 'Beschriftung', 'fairflock' ); ?>" aria-label="<?php esc_attr_e( 'Button 2: Beschriftung', 'fairflock' ); ?>" />
+						<input type="url" class="regular-text" name="<?php echo esc_attr( $name( 'cta2_url' ) ); ?>" value="<?php echo esc_attr( $s['cta2_url'] ); ?>" placeholder="https://" aria-label="<?php esc_attr_e( 'Button 2: Link', 'fairflock' ); ?>" />
+						<div style="display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-start;margin:12px 0 0;">
+							<div>
+								<label for="ffPopupCta2Bg" style="display:block;margin-bottom:6px;"><?php esc_html_e( 'Buttonfarbe', 'fairflock' ); ?></label>
+								<input type="text" class="ff-popup-color" id="ffPopupCta2Bg" name="<?php echo esc_attr( $name( 'cta2_bg' ) ); ?>" value="<?php echo esc_attr( $s['cta2_bg'] ); ?>" />
+							</div>
+							<div>
+								<label for="ffPopupCta2Ink" style="display:block;margin-bottom:6px;"><?php esc_html_e( 'Textfarbe', 'fairflock' ); ?></label>
+								<input type="text" class="ff-popup-color" id="ffPopupCta2Ink" name="<?php echo esc_attr( $name( 'cta2_ink' ) ); ?>" value="<?php echo esc_attr( $s['cta2_ink'] ); ?>" />
+							</div>
+						</div>
+						<p class="description"><?php esc_html_e( 'Nur sichtbar, wenn Beschriftung und Link gesetzt sind. Leere Farben richten sich nach dem Design unten.', 'fairflock' ); ?></p>
 					</td>
 				</tr>
 				<tr>
@@ -796,19 +901,29 @@ function fairflock_popup_render_admin_page() {
 									<span style="padding:10px 4px;border:1px solid rgba(255,255,255,.16);border-radius:10px;text-align:center;font-weight:800;font-size:1.1rem;background:rgba(255,255,255,.08);"><?php echo esc_html( $n ); ?></span>
 								<?php endforeach; ?>
 							</div>
+							<div style="position:relative;display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;">
+								<span id="ffPopupPreviewCta" style="padding:8px 14px;border-radius:8px;font-weight:700;"></span>
+								<span id="ffPopupPreviewCta2" style="padding:8px 14px;border-radius:8px;font-weight:700;"></span>
+							</div>
 						</div>
-						<p style="display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-start;margin:0;">
-							<label>
-								<span style="display:block;margin-bottom:6px;"><?php esc_html_e( 'Hintergrund', 'fairflock' ); ?></span>
+						<div style="display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-start;margin:0;">
+							<div>
+								<label for="ffPopupSurface" style="display:block;margin-bottom:6px;"><?php esc_html_e( 'Hintergrund', 'fairflock' ); ?></label>
 								<input type="text" class="ff-popup-color" id="ffPopupSurface" name="<?php echo esc_attr( $name( 'surface' ) ); ?>" value="<?php echo esc_attr( $s['surface'] ); ?>" data-default-color="#111418" />
-							</label>
-							<label>
-								<span style="display:block;margin-bottom:6px;"><?php esc_html_e( 'Akzent (Ball / Glow)', 'fairflock' ); ?></span>
+							</div>
+							<div>
+								<label for="ffPopupAccent" style="display:block;margin-bottom:6px;"><?php esc_html_e( 'Akzent (Ball / Glow)', 'fairflock' ); ?></label>
 								<input type="text" class="ff-popup-color" id="ffPopupAccent" name="<?php echo esc_attr( $name( 'accent' ) ); ?>" value="<?php echo esc_attr( $s['accent'] ); ?>" data-default-color="#c8102e" />
-							</label>
-							<label>
-								<span style="display:block;margin-bottom:6px;"><?php esc_html_e( 'Textfarbe', 'fairflock' ); ?></span>
+							</div>
+							<div>
+								<label for="ffPopupInk" style="display:block;margin-bottom:6px;"><?php esc_html_e( 'Textfarbe', 'fairflock' ); ?></label>
 								<input type="text" class="ff-popup-color" id="ffPopupInk" name="<?php echo esc_attr( $name( 'ink' ) ); ?>" value="<?php echo esc_attr( $s['ink'] ); ?>" data-default-color="#ffffff" />
+							</div>
+						</div>
+						<p>
+							<label>
+								<input type="checkbox" id="ffPopupPlain" name="<?php echo esc_attr( $name( 'plain' ) ); ?>" value="1" <?php checked( '1', $s['plain'] ); ?> />
+								<?php esc_html_e( 'Nur die Hintergrundfarbe zeigen (ohne Farbverlauf und Ball)', 'fairflock' ); ?>
 							</label>
 						</p>
 						<p class="description"><?php esc_html_e( 'Unabhängig von den Markenfarben. Standard: dunkler Hintergrund mit heller Schrift.', 'fairflock' ); ?></p>

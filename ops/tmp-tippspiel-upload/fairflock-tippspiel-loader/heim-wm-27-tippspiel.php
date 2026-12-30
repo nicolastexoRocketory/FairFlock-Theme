@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( 'AH_Hwm27_Tippspiel_App', false ) ) {
 
 final class AH_Hwm27_Tippspiel_App {
-	const VERSION         = '0.15.78';
+	const VERSION         = '0.15.79';
 	const ENDPOINT        = 'tippspiel';
 	const OPT_MATCHES     = 'ah_hwm27_matches';
 	const OPT_RESULTS     = 'ah_hwm27_results';
@@ -135,17 +135,10 @@ final class AH_Hwm27_Tippspiel_App {
 
 		if ( did_action( 'init' ) ) {
 			self::ensure_defaults();
-			self::register_tippspiel_rewrite();
 			self::add_endpoint();
-			self::maybe_flush_rewrites();
-			self::maybe_flush_tippspiel_rewrite();
 		} else {
 			add_action( 'init', array( __CLASS__, 'ensure_defaults' ), 5 );
-			add_action( 'init', array( __CLASS__, 'register_tippspiel_rewrite' ), 6 );
-			// Endpoint zuerst registrieren, danach flushen — sonst fehlt /mein-konto/tippspiel/.
 			add_action( 'init', array( __CLASS__, 'add_endpoint' ), 10 );
-			add_action( 'init', array( __CLASS__, 'maybe_flush_rewrites' ), 11 );
-			add_action( 'init', array( __CLASS__, 'maybe_flush_tippspiel_rewrite' ), 12 );
 		}
 	}
 
@@ -155,17 +148,8 @@ final class AH_Hwm27_Tippspiel_App {
 	}
 
 	public static function maybe_flush_rewrites( $force = false ) {
-		$flag = get_option( 'ah_hwm27_flush' );
-		if ( ! $force && self::VERSION === $flag ) {
-			return;
-		}
-		if ( get_transient( 'ah_hwm27_flushing' ) ) {
-			return;
-		}
-		set_transient( 'ah_hwm27_flushing', 1, 120 );
-		flush_rewrite_rules( false );
-		update_option( 'ah_hwm27_flush', self::VERSION, false );
-		delete_transient( 'ah_hwm27_flushing' );
+		unset( $force );
+		// Nie im Request flushen: auf Woo-Shops läuft das in einen nginx-503.
 	}
 
 	public static function ensure_defaults() {
@@ -350,7 +334,8 @@ final class AH_Hwm27_Tippspiel_App {
 	}
 
 	public static function add_endpoint() {
-		add_rewrite_endpoint( self::ENDPOINT, EP_ROOT | EP_PAGES );
+		// Nur /mein-konto/tippspiel/ — nicht /tippspiel/ (das ist die echte WP-Seite).
+		add_rewrite_endpoint( self::ENDPOINT, EP_PAGES );
 	}
 
 	public static function menu_item( $items ) {
@@ -545,29 +530,15 @@ final class AH_Hwm27_Tippspiel_App {
 	}
 
 	/**
-	 * /tippspiel/ auf die vorhandene Seite legen. Der Slug „tippspiel“ ist der Konto-Endpunkt.
+	 * Früher: eigene Rewrite-Regel für /tippspiel/. Die öffentliche Seite legt der Shop selbst an.
 	 */
 	public static function register_tippspiel_rewrite() {
-		$id = self::tippspiel_page_id();
-		if ( $id < 1 ) {
-			return;
-		}
-		add_rewrite_rule( '^tippspiel/?$', 'index.php?page_id=' . (int) $id, 'top' );
 	}
 
 	/**
-	 * Rewrite einmal schreiben, wenn die Zielseite neu ist.
+	 * Früher: flush_rewrite_rules für /tippspiel/. Absichtlich leer — das hat den 503 ausgelöst.
 	 */
 	public static function maybe_flush_tippspiel_rewrite() {
-		$id   = self::tippspiel_page_id();
-		$flag = (string) get_option( 'ah_hwm27_tippspiel_rw', '' );
-		$want = (string) $id . '|1';
-		if ( $flag === $want || $id < 1 ) {
-			return;
-		}
-		self::register_tippspiel_rewrite();
-		flush_rewrite_rules( false );
-		update_option( 'ah_hwm27_tippspiel_rw', $want, false );
 	}
 
 	/**
@@ -619,29 +590,12 @@ final class AH_Hwm27_Tippspiel_App {
 	}
 
 	/**
-	 * Öffentliche Shortcode-Seite finden oder anlegen. Slug bleibt gewinnspiel-2027,
-	 * damit er nicht mit dem Konto-Endpunkt „tippspiel“ kollidiert.
+	 * Vorhandene Shortcode-Seite merken. Keine eigene /tippspiel/-Seite anlegen.
 	 */
 	public static function ensure_tippspiel_page() {
 		$id = self::tippspiel_page_id();
-		if ( $id > 0 ) {
-			if ( (int) get_option( self::OPT_PAGE, 0 ) < 1 ) {
-				update_option( self::OPT_PAGE, $id, false );
-			}
-			return;
-		}
-		$created = wp_insert_post(
-			array(
-				'post_title'   => 'Tippspiel',
-				'post_name'    => 'gewinnspiel-2027',
-				'post_status'  => 'publish',
-				'post_type'    => 'page',
-				'post_content' => '[' . self::SHORTCODE . ']',
-			),
-			true
-		);
-		if ( ! is_wp_error( $created ) && (int) $created > 0 ) {
-			update_option( self::OPT_PAGE, (int) $created, false );
+		if ( $id > 0 && (int) get_option( self::OPT_PAGE, 0 ) < 1 ) {
+			update_option( self::OPT_PAGE, $id, false );
 		}
 	}
 

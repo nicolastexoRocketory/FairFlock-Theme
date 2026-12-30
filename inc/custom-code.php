@@ -150,6 +150,45 @@ function fairflock_custom_code_list_modules() {
 }
 
 /**
+ * Site Editor and its REST calls. Heavy custom modules must not boot there:
+ * they exhaust PHP-FPM and nginx answers 503 for the whole shop.
+ *
+ * @since 0.9.754
+ *
+ * @return bool
+ */
+function fairflock_is_site_editor_request() {
+	$pagenow = isset( $GLOBALS['pagenow'] ) ? (string) $GLOBALS['pagenow'] : '';
+	if ( 'site-editor.php' === $pagenow ) {
+		return true;
+	}
+
+	$uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
+	if ( '' === $uri ) {
+		return false;
+	}
+	if ( false !== strpos( $uri, 'site-editor.php' ) ) {
+		return true;
+	}
+
+	$needles = array(
+		'/wp/v2/templates',
+		'/wp/v2/template-parts',
+		'/wp/v2/global-styles',
+		'/wp/v2/navigation',
+		'/wp/v2/font-families',
+		'/wp/v2/font-collections',
+	);
+	foreach ( $needles as $needle ) {
+		if ( false !== strpos( $uri, $needle ) ) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
+/**
  * Loads enabled custom PHP modules once per request.
  *
  * @since 0.9.730
@@ -162,6 +201,10 @@ function fairflock_custom_code_load_modules() {
 		return;
 	}
 	$loaded = true;
+
+	if ( fairflock_is_site_editor_request() ) {
+		return;
+	}
 
 	$dir = fairflock_custom_code_dir();
 	if ( ! is_dir( $dir ) ) {

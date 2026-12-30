@@ -210,6 +210,10 @@ function fairflock_product_cat_maybe_flush_rewrites() {
 		return;
 	}
 
+	if ( function_exists( 'fairflock_is_site_editor_request' ) && fairflock_is_site_editor_request() ) {
+		return;
+	}
+
 	flush_rewrite_rules( false );
 	update_option( 'fairflock_product_cat_short_urls_flushed', '0.9.729', false );
 }

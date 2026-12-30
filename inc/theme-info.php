@@ -20,6 +20,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.759',
+			'items'   => array(
+				__( 'Design → Editor: Custom-Code/Tippspiel starten nicht mehr mit Gutenberg, Heartbeat und REST (503 nach dem Editor).', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.758',
 			'items'   => array(
 				__( 'Pop-up: einfache Karte mit Hintergrundbild, Titel, Text und Buttons (ohne Countdown).', 'fairflock' ),

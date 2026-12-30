@@ -15,10 +15,65 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Do not parse this file on Site Editor / Gutenberg / REST / Heartbeat.
+ * Parsing it on every editor request exhausts PHP-FPM (nginx 503, also after leaving the editor).
+ */
+if ( ! function_exists( 'ah_hwm27_skip_heavy_file' ) ) {
+	/**
+	 * @return bool
+	 */
+	function ah_hwm27_skip_heavy_file() {
+		if ( function_exists( 'fairflock_is_site_editor_request' ) ) {
+			return fairflock_is_site_editor_request();
+		}
+
+		$page = isset( $_GET['page'] ) && is_scalar( $_GET['page'] ) ? (string) $_GET['page'] : '';
+		if ( '' !== $page && str_starts_with( $page, 'ah-hwm27' ) ) {
+			return false;
+		}
+		$action = isset( $_REQUEST['action'] ) && is_scalar( $_REQUEST['action'] ) ? (string) $_REQUEST['action'] : '';
+		if ( '' !== $action && str_starts_with( $action, 'ah_hwm27' ) ) {
+			return false;
+		}
+
+		$pagenow = isset( $GLOBALS['pagenow'] ) ? (string) $GLOBALS['pagenow'] : '';
+		$script  = isset( $_SERVER['SCRIPT_FILENAME'] ) ? basename( (string) $_SERVER['SCRIPT_FILENAME'] ) : '';
+		$heavy   = array( 'site-editor.php', 'post.php', 'post-new.php', 'widgets.php', 'nav-menus.php', 'customize.php', 'admin-ajax.php', 'admin-post.php' );
+		if ( in_array( $pagenow, $heavy, true ) || in_array( $script, $heavy, true ) ) {
+			return true;
+		}
+		if ( function_exists( 'is_admin' ) && is_admin() ) {
+			return true;
+		}
+
+		$uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '';
+		$ref = isset( $_SERVER['HTTP_REFERER'] ) ? (string) $_SERVER['HTTP_REFERER'] : '';
+		foreach ( array( $uri, $ref ) as $hay ) {
+			if ( '' !== $hay && ( false !== strpos( $hay, 'site-editor.php' ) || false !== strpos( $hay, '/wp-admin/post.php' ) || false !== strpos( $hay, '/wp-admin/post-new.php' ) ) ) {
+				return true;
+			}
+		}
+		if ( isset( $_GET['wp_theme_preview'] ) || ( isset( $_GET['canvas'] ) && 'edit' === $_GET['canvas'] ) ) {
+			return true;
+		}
+		if ( '' !== $uri && ( false !== strpos( $uri, '/wp-json/' ) || false !== strpos( $uri, 'rest_route=' ) ) ) {
+			if ( false !== strpos( $uri, '/wc/' ) || false !== strpos( $uri, '/wc-admin/' ) ) {
+				return false;
+			}
+			return true;
+		}
+		return false;
+	}
+}
+if ( ah_hwm27_skip_heavy_file() ) {
+	return;
+}
+
 if ( ! class_exists( 'AH_Hwm27_Tippspiel_App', false ) ) {
 
 final class AH_Hwm27_Tippspiel_App {
-	const VERSION         = '0.15.82';
+	const VERSION         = '0.15.83';
 	const ENDPOINT        = 'tippspiel';
 	const OPT_MATCHES     = 'ah_hwm27_matches';
 	const OPT_RESULTS     = 'ah_hwm27_results';

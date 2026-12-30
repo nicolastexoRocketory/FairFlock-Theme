@@ -150,42 +150,75 @@ function fairflock_custom_code_list_modules() {
 }
 
 /**
- * Site Editor and its REST calls. Heavy custom modules must not boot there:
- * they exhaust PHP-FPM and nginx answers 503 for the whole shop.
+ * Heavy editor / admin / REST request. Custom modules (Tippspiel) must not
+ * boot there: they exhaust PHP-FPM and nginx answers 503 for the whole shop,
+ * often still after leaving Design → Editor.
+ *
+ * Own FairFlock / Tippspiel screens and their ajax stay allowed.
  *
  * @since 0.9.754
  *
  * @return bool
  */
 function fairflock_is_site_editor_request() {
+	$page = isset( $_GET['page'] ) && is_scalar( $_GET['page'] ) ? (string) $_GET['page'] : '';
+	if ( '' !== $page && ( str_starts_with( $page, 'fairflock-' ) || str_starts_with( $page, 'ah-hwm27' ) ) ) {
+		return false;
+	}
+
+	$action = isset( $_REQUEST['action'] ) && is_scalar( $_REQUEST['action'] ) ? (string) $_REQUEST['action'] : '';
+	if ( '' !== $action && ( str_starts_with( $action, 'fairflock_' ) || str_starts_with( $action, 'ah_hwm27' ) ) ) {
+		return false;
+	}
+
 	$pagenow = isset( $GLOBALS['pagenow'] ) ? (string) $GLOBALS['pagenow'] : '';
-	if ( 'site-editor.php' === $pagenow ) {
+	$script  = isset( $_SERVER['SCRIPT_FILENAME'] ) ? basename( (string) $_SERVER['SCRIPT_FILENAME'] ) : '';
+
+	$editor_scripts = array(
+		'site-editor.php',
+		'post.php',
+		'post-new.php',
+		'widgets.php',
+		'nav-menus.php',
+		'customize.php',
+		'revision.php',
+		'admin-ajax.php',
+		'admin-post.php',
+	);
+	if ( in_array( $pagenow, $editor_scripts, true ) || in_array( $script, $editor_scripts, true ) ) {
+		return true;
+	}
+
+	if ( function_exists( 'is_admin' ) && is_admin() ) {
 		return true;
 	}
 
 	$uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
 	$ref = isset( $_SERVER['HTTP_REFERER'] ) ? (string) wp_unslash( $_SERVER['HTTP_REFERER'] ) : '';
+	$needles = array( 'site-editor.php', '/wp-admin/post.php', '/wp-admin/post-new.php', '/wp-admin/site-editor' );
 	foreach ( array( $uri, $ref ) as $hay ) {
-		if ( '' !== $hay && false !== strpos( $hay, 'site-editor.php' ) ) {
-			return true;
+		if ( '' === $hay ) {
+			continue;
+		}
+		foreach ( $needles as $needle ) {
+			if ( false !== strpos( $hay, $needle ) ) {
+				return true;
+			}
 		}
 	}
 
-	if ( '' === $uri ) {
-		return false;
+	if ( isset( $_GET['wp_theme_preview'] ) || ( isset( $_GET['canvas'] ) && 'edit' === $_GET['canvas'] ) ) {
+		return true;
 	}
 
-	$is_rest = false !== strpos( $uri, '/wp-json/' ) || false !== strpos( $uri, 'rest_route=' );
-	if ( ! $is_rest ) {
-		return false;
+	if ( '' !== $uri && ( false !== strpos( $uri, '/wp-json/' ) || false !== strpos( $uri, 'rest_route=' ) ) ) {
+		if ( false !== strpos( $uri, '/wc/' ) || false !== strpos( $uri, '/wc-admin/' ) ) {
+			return false;
+		}
+		return true;
 	}
 
-	// Cart/Kasse/Konto müssen Custom-Module weiter laden.
-	if ( false !== strpos( $uri, '/wc/' ) || false !== strpos( $uri, '/wc-admin/' ) ) {
-		return false;
-	}
-
-	return true;
+	return false;
 }
 
 /**

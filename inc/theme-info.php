@@ -20,6 +20,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.756',
+			'items'   => array(
+				__( 'Top-Bar: Einstellungen unter FairFlock → Top-Bar (an/aus, Farben, Text, Link).', 'fairflock' ),
+				__( 'Pop-up: Hintergrundfarbe ohne Verlauf/Ball, zwei Buttons mit eigenen Farben.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.753',
 			'items'   => array(
 				__( 'Kasse: Der Gewährleistungshinweis ist ein Textlink in derselben Schrift wie der AGB-Hinweis.', 'fairflock' ),

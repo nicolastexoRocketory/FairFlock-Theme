@@ -1,6 +1,6 @@
 <?php
 /**
- * Top-Bar über der Navbar (Design → Customizer → Top-Bar).
+ * Top-Bar über der Navbar (FairFlock → Top-Bar).
  *
  * @package FairFlock
  * @since 0.9.755
@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Default top bar settings (theme mod name => value).
+ * Default top bar settings.
  *
  * @since 0.9.755
  *
@@ -19,12 +19,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 function fairflock_topbar_defaults() {
 	return array(
-		'fairflock_topbar_enabled'    => '',
-		'fairflock_topbar_bg'         => '#111418',
-		'fairflock_topbar_color'      => '#ffffff',
-		'fairflock_topbar_text'       => '',
-		'fairflock_topbar_link_label' => '',
-		'fairflock_topbar_link_url'   => '',
+		'enabled'    => '',
+		'bg'         => '#111418',
+		'color'      => '#ffffff',
+		'text'       => '',
+		'link_label' => '',
+		'link_url'   => '',
 	);
 }
 
@@ -36,21 +36,26 @@ function fairflock_topbar_defaults() {
  * @return array{enabled:bool,bg:string,color:string,text:string,link_label:string,link_url:string}
  */
 function fairflock_topbar_settings() {
-	$raw = array();
-	foreach ( fairflock_topbar_defaults() as $key => $default ) {
-		$raw[ $key ] = trim( (string) get_theme_mod( $key, $default ) );
-	}
 	$defaults = fairflock_topbar_defaults();
-	$bg       = sanitize_hex_color( $raw['fairflock_topbar_bg'] );
-	$color    = sanitize_hex_color( $raw['fairflock_topbar_color'] );
+	$saved    = get_option( 'fairflock_topbar', array() );
+	if ( ! is_array( $saved ) || array() === $saved ) {
+		$saved = array();
+		foreach ( $defaults as $key => $default ) {
+			$saved[ $key ] = (string) get_theme_mod( 'fairflock_topbar_' . $key, $default );
+		}
+	}
+	$raw = array_merge( $defaults, array_map( 'strval', $saved ) );
+
+	$bg    = sanitize_hex_color( $raw['bg'] );
+	$color = sanitize_hex_color( $raw['color'] );
 
 	return array(
-		'enabled'    => '1' === $raw['fairflock_topbar_enabled'],
-		'bg'         => $bg ? $bg : $defaults['fairflock_topbar_bg'],
-		'color'      => $color ? $color : $defaults['fairflock_topbar_color'],
-		'text'       => $raw['fairflock_topbar_text'],
-		'link_label' => $raw['fairflock_topbar_link_label'],
-		'link_url'   => $raw['fairflock_topbar_link_url'],
+		'enabled'    => '1' === $raw['enabled'],
+		'bg'         => $bg ? $bg : $defaults['bg'],
+		'color'      => $color ? $color : $defaults['color'],
+		'text'       => trim( $raw['text'] ),
+		'link_label' => trim( $raw['link_label'] ),
+		'link_url'   => trim( $raw['link_url'] ),
 	);
 }
 
@@ -67,94 +72,159 @@ function fairflock_topbar_is_active() {
 }
 
 /**
- * Sanitizes the on/off setting.
+ * Registers FairFlock → Top-Bar.
  *
- * @since 0.9.755
+ * @since 0.9.756
  *
- * @param mixed $value Raw.
- * @return string
- */
-function fairflock_topbar_sanitize_checkbox( $value ) {
-	return ! empty( $value ) && 'false' !== $value ? '1' : '';
-}
-
-/**
- * Registers the Customizer section.
- *
- * @since 0.9.755
- *
- * @param WP_Customize_Manager $wp_customize Manager.
  * @return void
  */
-function fairflock_topbar_customize_register( $wp_customize ) {
-	$defaults = fairflock_topbar_defaults();
+function fairflock_topbar_register_admin_page() {
+	add_submenu_page(
+		'fairflock-setup',
+		__( 'Top-Bar', 'fairflock' ),
+		__( 'Top-Bar', 'fairflock' ),
+		'manage_options',
+		'fairflock-topbar',
+		'fairflock_topbar_render_admin_page'
+	);
+}
+add_action( 'admin_menu', 'fairflock_topbar_register_admin_page', 28 );
 
-	$wp_customize->add_section(
+/**
+ * Color picker on the Top-Bar admin page.
+ *
+ * @since 0.9.756
+ *
+ * @param string $hook Admin hook.
+ * @return void
+ */
+function fairflock_topbar_admin_assets( $hook ) {
+	if ( false === strpos( (string) $hook, 'fairflock-topbar' ) ) {
+		return;
+	}
+	wp_enqueue_style( 'wp-color-picker' );
+	wp_enqueue_script( 'wp-color-picker' );
+	wp_add_inline_script(
+		'wp-color-picker',
+		'jQuery(function($){$(".ff-topbar-color").wpColorPicker();});'
+	);
+}
+add_action( 'admin_enqueue_scripts', 'fairflock_topbar_admin_assets' );
+
+/**
+ * Saves top bar settings.
+ *
+ * @since 0.9.756
+ *
+ * @return void
+ */
+function fairflock_topbar_handle_admin_save() {
+	if ( ! isset( $_POST['fairflock_topbar_save'] ) || ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	check_admin_referer( 'fairflock_topbar_settings' );
+
+	$in  = isset( $_POST['fairflock_topbar'] ) && is_array( $_POST['fairflock_topbar'] ) ? wp_unslash( $_POST['fairflock_topbar'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized per field below.
+	$def = fairflock_topbar_defaults();
+	$bg  = isset( $in['bg'] ) ? sanitize_hex_color( (string) $in['bg'] ) : '';
+	$ink = isset( $in['color'] ) ? sanitize_hex_color( (string) $in['color'] ) : '';
+
+	update_option(
 		'fairflock_topbar',
 		array(
-			'title'       => __( 'Top-Bar', 'fairflock' ),
-			'description' => __( 'Schmale Leiste über der Navigation: Text links, Link rechts.', 'fairflock' ),
-			'priority'    => 30,
+			'enabled'    => ! empty( $in['enabled'] ) ? '1' : '',
+			'bg'         => $bg ? $bg : $def['bg'],
+			'color'      => $ink ? $ink : $def['color'],
+			'text'       => isset( $in['text'] ) ? sanitize_text_field( (string) $in['text'] ) : '',
+			'link_label' => isset( $in['link_label'] ) ? sanitize_text_field( (string) $in['link_label'] ) : '',
+			'link_url'   => isset( $in['link_url'] ) ? esc_url_raw( (string) $in['link_url'] ) : '',
+		),
+		false
+	);
+
+	wp_safe_redirect(
+		add_query_arg(
+			array(
+				'page'    => 'fairflock-topbar',
+				'updated' => '1',
+			),
+			admin_url( 'admin.php' )
 		)
 	);
-
-	$fields = array(
-		'fairflock_topbar_enabled'    => array(
-			'label'    => __( 'Top-Bar anzeigen', 'fairflock' ),
-			'type'     => 'checkbox',
-			'sanitize' => 'fairflock_topbar_sanitize_checkbox',
-		),
-		'fairflock_topbar_bg'         => array(
-			'label'    => __( 'Hintergrundfarbe', 'fairflock' ),
-			'type'     => 'color',
-			'sanitize' => 'sanitize_hex_color',
-		),
-		'fairflock_topbar_color'      => array(
-			'label'    => __( 'Textfarbe', 'fairflock' ),
-			'type'     => 'color',
-			'sanitize' => 'sanitize_hex_color',
-		),
-		'fairflock_topbar_text'       => array(
-			'label'    => __( 'Text links', 'fairflock' ),
-			'type'     => 'text',
-			'sanitize' => 'sanitize_text_field',
-		),
-		'fairflock_topbar_link_label' => array(
-			'label'       => __( 'Linktext rechts', 'fairflock' ),
-			'description' => __( 'Der Link erscheint, wenn Linktext und URL gesetzt sind.', 'fairflock' ),
-			'type'        => 'text',
-			'sanitize'    => 'sanitize_text_field',
-		),
-		'fairflock_topbar_link_url'   => array(
-			'label'    => __( 'Link-URL', 'fairflock' ),
-			'type'     => 'url',
-			'sanitize' => 'esc_url_raw',
-		),
-	);
-
-	foreach ( $fields as $id => $field ) {
-		$wp_customize->add_setting(
-			$id,
-			array(
-				'default'           => $defaults[ $id ],
-				'sanitize_callback' => $field['sanitize'],
-			)
-		);
-
-		$control = array(
-			'label'       => $field['label'],
-			'description' => $field['description'] ?? '',
-			'section'     => 'fairflock_topbar',
-		);
-		if ( 'color' === $field['type'] ) {
-			$wp_customize->add_control( new WP_Customize_Color_Control( $wp_customize, $id, $control ) );
-			continue;
-		}
-		$control['type'] = $field['type'];
-		$wp_customize->add_control( $id, $control );
-	}
+	exit;
 }
-add_action( 'customize_register', 'fairflock_topbar_customize_register' );
+add_action( 'admin_init', 'fairflock_topbar_handle_admin_save' );
+
+/**
+ * Renders the Top-Bar admin page.
+ *
+ * @since 0.9.756
+ *
+ * @return void
+ */
+function fairflock_topbar_render_admin_page() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+
+	$s    = fairflock_topbar_settings();
+	$name = static function ( $key ) {
+		return 'fairflock_topbar[' . $key . ']';
+	};
+	?>
+	<div class="wrap">
+		<h1><?php esc_html_e( 'Top-Bar', 'fairflock' ); ?></h1>
+		<?php if ( ! empty( $_GET['updated'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
+			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Einstellungen gespeichert.', 'fairflock' ); ?></p></div>
+		<?php endif; ?>
+		<p><?php esc_html_e( 'Schmale Leiste über der Navigation: Text links, Link rechts. Ohne Text und ohne Link bleibt sie unsichtbar.', 'fairflock' ); ?></p>
+		<form method="post" action="">
+			<?php wp_nonce_field( 'fairflock_topbar_settings' ); ?>
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Aktiv', 'fairflock' ); ?></th>
+					<td>
+						<label>
+							<input type="checkbox" name="<?php echo esc_attr( $name( 'enabled' ) ); ?>" value="1" <?php checked( true, $s['enabled'] ); ?> />
+							<?php esc_html_e( 'Top-Bar auf der Website anzeigen', 'fairflock' ); ?>
+						</label>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Farben', 'fairflock' ); ?></th>
+					<td>
+						<p style="display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-start;margin:0;">
+							<label>
+								<span style="display:block;margin-bottom:6px;"><?php esc_html_e( 'Hintergrundfarbe', 'fairflock' ); ?></span>
+								<input type="text" class="ff-topbar-color" name="<?php echo esc_attr( $name( 'bg' ) ); ?>" value="<?php echo esc_attr( $s['bg'] ); ?>" data-default-color="#111418" />
+							</label>
+							<label>
+								<span style="display:block;margin-bottom:6px;"><?php esc_html_e( 'Textfarbe', 'fairflock' ); ?></span>
+								<input type="text" class="ff-topbar-color" name="<?php echo esc_attr( $name( 'color' ) ); ?>" value="<?php echo esc_attr( $s['color'] ); ?>" data-default-color="#ffffff" />
+							</label>
+						</p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="ffTopbarText"><?php esc_html_e( 'Text links', 'fairflock' ); ?></label></th>
+					<td>
+						<input type="text" class="large-text" id="ffTopbarText" name="<?php echo esc_attr( $name( 'text' ) ); ?>" value="<?php echo esc_attr( $s['text'] ); ?>" />
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Link rechts', 'fairflock' ); ?></th>
+					<td>
+						<input type="text" class="regular-text" name="<?php echo esc_attr( $name( 'link_label' ) ); ?>" value="<?php echo esc_attr( $s['link_label'] ); ?>" placeholder="<?php esc_attr_e( 'Linktext', 'fairflock' ); ?>" aria-label="<?php esc_attr_e( 'Linktext', 'fairflock' ); ?>" />
+						<input type="url" class="regular-text" name="<?php echo esc_attr( $name( 'link_url' ) ); ?>" value="<?php echo esc_attr( $s['link_url'] ); ?>" placeholder="https://" aria-label="<?php esc_attr_e( 'Link-URL', 'fairflock' ); ?>" />
+						<p class="description"><?php esc_html_e( 'Der Link erscheint, wenn Linktext und URL gesetzt sind.', 'fairflock' ); ?></p>
+					</td>
+				</tr>
+			</table>
+			<?php submit_button( __( 'Speichern', 'fairflock' ), 'primary', 'fairflock_topbar_save' ); ?>
+		</form>
+	</div>
+	<?php
+}
 
 /**
  * Enqueues the top bar CSS only while the bar is shown.

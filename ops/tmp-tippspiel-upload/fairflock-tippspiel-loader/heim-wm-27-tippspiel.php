@@ -43,9 +43,6 @@ if ( ! function_exists( 'ah_hwm27_skip_heavy_file' ) ) {
 		if ( in_array( $pagenow, $heavy, true ) || in_array( $script, $heavy, true ) ) {
 			return true;
 		}
-		if ( function_exists( 'is_admin' ) && is_admin() ) {
-			return true;
-		}
 
 		$uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '';
 		$ref = isset( $_SERVER['HTTP_REFERER'] ) ? (string) $_SERVER['HTTP_REFERER'] : '';
@@ -73,7 +70,7 @@ if ( ah_hwm27_skip_heavy_file() ) {
 if ( ! class_exists( 'AH_Hwm27_Tippspiel_App', false ) ) {
 
 final class AH_Hwm27_Tippspiel_App {
-	const VERSION         = '0.15.84';
+	const VERSION         = '0.15.86';
 	const ENDPOINT        = 'tippspiel';
 	const OPT_MATCHES     = 'ah_hwm27_matches';
 	const OPT_RESULTS     = 'ah_hwm27_results';
@@ -6337,27 +6334,64 @@ JS;
 	 * @param string $team     Team name.
 	 * @param int    $count    Bestätigte Mitglieder.
 	 * @param int    $deadline Unix-Zeit.
+	 * @param string $to       Optional anderer Empfänger (Test).
+	 * @param bool   $test     Testmail: Betreff-Präfix, keine Statusänderung.
 	 */
-	private static function mail_team_close_deadline( $team, $count, $deadline ) {
-		$email = self::admin_notify_email();
+	private static function mail_team_close_deadline( $team, $count, $deadline, $to = '', $test = false ) {
+		$email = sanitize_email( (string) $to );
+		if ( ! is_email( $email ) ) {
+			$email = self::admin_notify_email();
+		}
 		if ( '' === $email ) {
 			return false;
 		}
 		$when    = self::team_close_datetime_label( $deadline );
-		$subject = 'Tippspiel: Schließfrist für Mannschaft ' . $team;
-		$lines   = array(
-			'Mannschaft: ' . $team,
-			'Bestätigte Mitglieder: ' . (string) (int) $count,
-			'Schließfrist: ' . $when . ' (Europe/Berlin)',
-			'',
-			'Ab diesem Zeitpunkt kann niemand mehr beitreten.',
-		);
+		$subject = ( $test ? '[Test] ' : '' ) . 'Tippspiel: Schließfrist für Mannschaft ' . $team;
+		$lines   = array();
+		if ( $test ) {
+			$lines[] = 'Dies ist eine Testmail. Die Schließfrist der Mannschaft ändert sich nicht.';
+			$lines[] = '';
+		}
+		$lines[] = 'Mannschaft: ' . $team;
+		$lines[] = 'Bestätigte Mitglieder: ' . (string) (int) $count;
+		$lines[] = 'Schließfrist: ' . $when . ' (Europe/Berlin)';
+		$lines[] = '';
+		$lines[] = 'Ab diesem Zeitpunkt kann niemand mehr beitreten.';
 		list( $from_email, $from_name ) = self::confirm_mail_from();
 		$headers = array(
 			'Content-Type: text/plain; charset=UTF-8',
 			'From: ' . $from_name . ' <' . $from_email . '>',
 		);
 		return (bool) wp_mail( $email, $subject, implode( "\n", $lines ), $headers );
+	}
+
+	/**
+	 * @param string $to   Test-Empfänger.
+	 * @param string $team Mannschaft.
+	 * @return true|WP_Error
+	 */
+	private static function admin_send_team_close_test_mail( $to, $team ) {
+		$to = sanitize_email( (string) $to );
+		if ( ! is_email( $to ) ) {
+			return new WP_Error( 'email', 'Testmail nicht gesendet. Bitte eine gültige Adresse eintragen.' );
+		}
+		$team = self::normalize_team( $team );
+		if ( '' === $team ) {
+			$ready = self::teams_ready_for_shipping();
+			$team  = isset( $ready[0]['team'] ) ? self::normalize_team( $ready[0]['team'] ) : 'Testmannschaft';
+		}
+		$count    = (int) self::team_count( $team );
+		$deadline = self::team_close_deadline( $team );
+		if ( $count < 1 ) {
+			$count = self::SHIP_MIN;
+		}
+		if ( $deadline < 1 ) {
+			$deadline = time() + DAY_IN_SECONDS;
+		}
+		if ( ! self::mail_team_close_deadline( $team, $count, $deadline, $to, true ) ) {
+			return new WP_Error( 'mail', 'Testmail konnte nicht gesendet werden.' );
+		}
+		return true;
 	}
 
 	/**
@@ -13208,6 +13242,17 @@ JS;
 				}
 				$tab = 'teilnehmer';
 				break;
+			case 'test_team_close_mail':
+				$tab     = 'teilnehmer';
+				$to      = isset( $_POST['ah_test_email'] ) ? sanitize_email( wp_unslash( $_POST['ah_test_email'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+				$team    = isset( $_POST['ah_test_team'] ) ? self::normalize_team( wp_unslash( $_POST['ah_test_team'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+				$sent    = self::admin_send_team_close_test_mail( $to, $team );
+				if ( is_wp_error( $sent ) ) {
+					$msg = $sent->get_error_message();
+				} else {
+					$msg = 'Testmail an ' . $to . ' gesendet.';
+				}
+				break;
 			case 'reset_all':
 				$confirm = isset( $_POST['ah_reset_confirm'] ) ? trim( (string) wp_unslash( $_POST['ah_reset_confirm'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 				$tab     = 'zuruecksetzen';
@@ -13234,6 +13279,16 @@ JS;
 			$filter = isset( $_POST['ah_filter'] ) ? sanitize_key( wp_unslash( $_POST['ah_filter'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 			if ( in_array( $filter, array( 'faellig', 'offen', 'alle', 'fertig' ), true ) ) {
 				$redirect['filter'] = $filter;
+			}
+		}
+		if ( 'teilnehmer' === $tab ) {
+			$view = isset( $_POST['ah_view'] ) ? sanitize_key( wp_unslash( $_POST['ah_view'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			if ( in_array( $view, array( 'liste', 'packliste' ), true ) ) {
+				$redirect['view'] = $view;
+			}
+			$pack_filter = isset( $_POST['ah_filter'] ) ? sanitize_key( wp_unslash( $_POST['ah_filter'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			if ( 'geschlossen' === $pack_filter ) {
+				$redirect['filter'] = $pack_filter;
 			}
 		}
 		wp_safe_redirect( self::admin_page_url( $tab, $redirect ) );
@@ -14635,6 +14690,51 @@ JS;
 	}
 
 	/**
+	 * @param string $view liste|packliste.
+	 */
+	private static function admin_render_team_close_mail_test( $view ) {
+		$view = in_array( $view, array( 'liste', 'packliste' ), true ) ? $view : 'liste';
+		$pack_filter = isset( $_GET['filter'] ) ? sanitize_key( wp_unslash( $_GET['filter'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$teams = array();
+		foreach ( (array) get_option( self::OPT_TEAMS, array() ) as $team ) {
+			$team = self::normalize_team( $team );
+			if ( '' === $team ) {
+				continue;
+			}
+			if ( self::team_close_deadline( $team ) > 0 || self::team_count( $team ) >= self::SHIP_MIN ) {
+				$teams[ self::team_key( $team ) ] = $team;
+			}
+		}
+		natcasesort( $teams );
+
+		$action = self::admin_page_url( 'teilnehmer', array( 'view' => $view ) );
+		if ( 'geschlossen' === $pack_filter ) {
+			$action = self::admin_page_url( 'teilnehmer', array( 'view' => $view, 'filter' => 'geschlossen' ) );
+		}
+
+		echo '<div class="ah-admin-panel"><h3>Schließ-Mail testen</h3>';
+		echo '<p class="description">Die echte Schließ-Mail geht nur an die WordPress-Admin-Adresse, nicht an die Mannschaft. Hier dieselbe Mail an eine Testadresse. Deadline und Mitglieder bleiben unverändert.</p>';
+		echo '<form method="post" action="' . esc_url( $action ) . '">';
+		wp_nonce_field( self::NONCE, 'ah_nonce' );
+		echo '<input type="hidden" name="ah_hwm27_admin" value="test_team_close_mail" />';
+		echo '<input type="hidden" name="ah_view" value="' . esc_attr( $view ) . '" />';
+		if ( 'geschlossen' === $pack_filter ) {
+			echo '<input type="hidden" name="ah_filter" value="geschlossen" />';
+		}
+		echo '<p><label for="ah_test_email">Test-Adresse<br />';
+		echo '<input type="email" class="regular-text" id="ah_test_email" name="ah_test_email" required placeholder="name@example.com" /></label></p>';
+		echo '<p><label for="ah_test_team">Mannschaft<br />';
+		echo '<select id="ah_test_team" name="ah_test_team">';
+		echo '<option value="">Erste Mannschaft mit Frist / Testmannschaft</option>';
+		foreach ( $teams as $team ) {
+			echo '<option value="' . esc_attr( $team ) . '">' . esc_html( $team ) . '</option>';
+		}
+		echo '</select></label></p>';
+		echo '<p><button type="submit" class="button">Testmail senden</button></p>';
+		echo '</form></div>';
+	}
+
+	/**
 	 * Gespeicherte Mannschaften inkl. leerer Einträge, damit sie im Admin löschbar sind.
 	 */
 	private static function admin_render_team_cleanup() {
@@ -14645,7 +14745,7 @@ JS;
 			echo '<p><em>Keine Mannschaften gespeichert.</em></p></div>';
 			return;
 		}
-		echo '<table class="widefat striped"><thead><tr><th>Mannschaft</th><th>Mitspieler</th><th>Status</th><th>Schließfrist</th><th></th></tr></thead><tbody>';
+		echo '<table class="widefat striped"><thead><tr><th>Mannschaft</th><th>Mitspieler</th><th>Status</th><th>Schließfrist</th><th>Teamlead</th><th></th></tr></thead><tbody>';
 		foreach ( $teams as $team ) {
 			$team     = self::normalize_team( $team );
 			$count    = self::team_count( $team );
@@ -14653,6 +14753,8 @@ JS;
 			$empty    = ( $count < 1 && $pending < 1 );
 			$deadline = self::team_close_deadline( $team );
 			$closed   = self::team_is_closed( $team );
+			$lead     = $empty ? array( 'id' => 0 ) : self::admin_team_lead( $team );
+			$lead_url = self::admin_page_url( 'teilnehmer', array( 'view' => 'packliste' ) ) . '#' . self::admin_team_anchor( $team );
 			echo '<tr>';
 			echo '<td><strong>' . esc_html( $team ) . '</strong></td>';
 			echo '<td>' . esc_html( (string) $count ) . '</td>';
@@ -14666,6 +14768,20 @@ JS;
 				echo '<td><span class="ah-badge is-open">Offen</span></td>';
 			}
 			echo '<td>' . ( $deadline > 0 ? esc_html( self::team_close_datetime_label( $deadline ) ) : '–' ) . '</td>';
+			echo '<td>';
+			if ( (int) ( $lead['id'] ?? 0 ) > 0 ) {
+				$lead_name = '' !== (string) $lead['name'] ? (string) $lead['name'] : 'Teamlead';
+				echo '<a href="' . esc_url( $lead_url ) . '"><strong>' . esc_html( $lead_name ) . '</strong></a><br />';
+				echo self::admin_mail_link( $lead['email'] ) . '<br />'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in admin_mail_link()
+				if ( ! empty( $lead['complete'] ) ) {
+					echo esc_html( $lead['street'] ) . '<br />' . esc_html( $lead['place'] );
+				} else {
+					echo '<span class="description">Adresse fehlt</span>';
+				}
+			} else {
+				echo '<span class="description">–</span>';
+			}
+			echo '</td>';
 			echo '<td style="white-space:nowrap">';
 			if ( $empty ) {
 				echo '<form method="post" action="' . esc_url( self::admin_page_url( 'teilnehmer' ) ) . '" style="display:inline" onsubmit="return confirm(' . esc_attr( wp_json_encode( 'Mannschaft „' . $team . '“ wirklich aus der Liste löschen?' ) ) . ');">';
@@ -14715,6 +14831,7 @@ JS;
 		echo '</div>';
 		echo '<p><strong>' . esc_html( (string) count( $joined ) ) . '</strong> ' . esc_html( 1 === count( $joined ) ? 'angemeldeter Mitspieler' : 'angemeldete Mitspieler' ) . '</p>';
 
+		self::admin_render_team_close_mail_test( $view );
 		self::admin_render_team_cleanup();
 
 		if ( ! $joined ) {

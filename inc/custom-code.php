@@ -150,11 +150,11 @@ function fairflock_custom_code_list_modules() {
 }
 
 /**
- * Heavy editor / admin / REST request. Custom modules (Tippspiel) must not
- * boot there: they exhaust PHP-FPM and nginx answers 503 for the whole shop,
- * often still after leaving Design → Editor.
+ * Site Editor, Gutenberg, Heartbeat and REST. Custom modules (Tippspiel)
+ * must not parse there: they exhaust PHP-FPM (nginx 503).
  *
- * Own FairFlock / Tippspiel screens and their ajax stay allowed.
+ * Normal wp-admin (Plugins, WooCommerce, Dashboard) stays allowed so
+ * admin_menu can register. Own FairFlock / Tippspiel ajax stays allowed.
  *
  * @since 0.9.754
  *
@@ -186,10 +186,6 @@ function fairflock_is_site_editor_request() {
 		'admin-post.php',
 	);
 	if ( in_array( $pagenow, $editor_scripts, true ) || in_array( $script, $editor_scripts, true ) ) {
-		return true;
-	}
-
-	if ( function_exists( 'is_admin' ) && is_admin() ) {
 		return true;
 	}
 

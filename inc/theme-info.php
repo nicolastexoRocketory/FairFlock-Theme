@@ -20,6 +20,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 function fairflock_theme_changelog() {
 	return array(
 		array(
+			'version' => '0.9.760',
+			'items'   => array(
+				__( 'WooCommerce: Tippspiel-Menü wieder sichtbar. Custom-Code pausiert nur noch im Site Editor, Gutenberg, Heartbeat und REST.', 'fairflock' ),
+			),
+		),
+		array(
 			'version' => '0.9.759',
 			'items'   => array(
 				__( 'Design → Editor: Custom-Code/Tippspiel starten nicht mehr mit Gutenberg, Heartbeat und REST (503 nach dem Editor).', 'fairflock' ),

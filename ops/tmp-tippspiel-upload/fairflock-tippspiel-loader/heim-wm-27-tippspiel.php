@@ -73,12 +73,14 @@ if ( ah_hwm27_skip_heavy_file() ) {
 if ( ! class_exists( 'AH_Hwm27_Tippspiel_App', false ) ) {
 
 final class AH_Hwm27_Tippspiel_App {
-	const VERSION         = '0.15.83';
+	const VERSION         = '0.15.84';
 	const ENDPOINT        = 'tippspiel';
 	const OPT_MATCHES     = 'ah_hwm27_matches';
 	const OPT_RESULTS     = 'ah_hwm27_results';
 	const OPT_STOCK       = 'ah_hwm27_stock';
 	const OPT_TEAMS       = 'ah_hwm27_teams';
+	const OPT_TEAM_CLOSE  = 'ah_hwm27_team_close';
+	const OPT_TEAM_CLOSE_SEEDED = 'ah_hwm27_team_close_seeded';
 	const OPT_BONUS       = 'ah_hwm27_bonus_results';
 	const OPT_HEROES      = 'ah_hwm27_heroes';
 	const OPT_HERO_COPY   = 'ah_hwm27_hero_copy';
@@ -325,6 +327,7 @@ final class AH_Hwm27_Tippspiel_App {
 		}
 
 		self::maybe_migrate_live_data();
+		self::seed_existing_team_close_deadlines();
 		self::ensure_tippspiel_page();
 	}
 
@@ -5829,6 +5832,12 @@ JS;
 		$old  = self::account_team( $user_id );
 		$team = self::normalize_team( wp_unslash( $_POST['ah_hwm27_team'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		if ( '' !== $team ) {
+			if ( self::team_is_closed( $team ) && self::team_key( $old ) !== self::team_key( $team ) ) {
+				if ( function_exists( 'wc_add_notice' ) ) {
+					wc_add_notice( self::team_closed_join_error()->get_error_message(), 'error' );
+				}
+				return;
+			}
 			$team = self::upsert_team( $team );
 		}
 		self::set_member_team( $user_id, $team );
@@ -5845,6 +5854,9 @@ JS;
 		}
 		if ( '' !== $old && self::team_key( $old ) !== self::team_key( $team ) ) {
 			self::release_team( $user_id, $old );
+		}
+		if ( '' !== $team && self::is_joined( $user_id ) ) {
+			self::maybe_set_team_close_deadline( $team );
 		}
 	}
 
@@ -6006,6 +6018,9 @@ JS;
 		}
 		natcasesort( $teams );
 		update_option( self::OPT_TEAMS, array_values( $teams ), false );
+		if ( $old_key !== $new_key ) {
+			self::move_team_close_record( $old_key, $new_key );
+		}
 		$leads = get_option( self::OPT_LEADS, array() );
 		if ( is_array( $leads ) && $old_key !== $new_key ) {
 			$lead = (int) ( $leads[ $old_key ] ?? 0 );
@@ -6159,6 +6174,209 @@ JS;
 			return $count . ' bestätigte Mitglieder';
 		}
 		return $count . ' von ' . self::SHIP_MIN . ' bestätigten Mitgliedern';
+	}
+
+	/**
+	 * Zeitzone für Schließfristen in Anzeige und Admin-Mail.
+	 */
+	private static function team_close_tz() {
+		return new DateTimeZone( 'Europe/Berlin' );
+	}
+
+	/**
+	 * @return array<string,array{deadline:int,mailed?:int}>
+	 */
+	private static function team_close_store() {
+		$store = get_option( self::OPT_TEAM_CLOSE, array() );
+		return is_array( $store ) ? $store : array();
+	}
+
+	/**
+	 * @param string $team Team name.
+	 * @return int Unix-Zeit der Deadline, 0 wenn keine.
+	 */
+	private static function team_close_deadline( $team ) {
+		$key = self::team_key( $team );
+		if ( '' === $key ) {
+			return 0;
+		}
+		$store = self::team_close_store();
+		return (int) ( $store[ $key ]['deadline'] ?? 0 );
+	}
+
+	/**
+	 * @param string $team Team name.
+	 */
+	private static function team_is_closed( $team ) {
+		$deadline = self::team_close_deadline( $team );
+		return $deadline > 0 && time() >= $deadline;
+	}
+
+	/**
+	 * @param int $timestamp Unix-Zeit.
+	 */
+	private static function team_close_datetime_label( $timestamp ) {
+		$timestamp = (int) $timestamp;
+		if ( $timestamp < 1 ) {
+			return '';
+		}
+		try {
+			$dt = ( new DateTimeImmutable( '@' . $timestamp ) )->setTimezone( self::team_close_tz() );
+		} catch ( Exception $e ) {
+			return '';
+		}
+		return $dt->format( 'd.m.Y, H:i' ) . ' Uhr';
+	}
+
+	private static function team_closed_join_error() {
+		return new WP_Error( 'team_closed', __( 'Diese Mannschaft ist geschlossen. Es kann niemand mehr beitreten.', 'ah-hwm27' ) );
+	}
+
+	/**
+	 * Hinweis an der Teilnehmerzahl, sobald eine Schließfrist existiert.
+	 *
+	 * @param string $team Team name.
+	 */
+	private static function render_team_close_note( $team ) {
+		$deadline = self::team_close_deadline( $team );
+		if ( $deadline < 1 ) {
+			return;
+		}
+		$when = self::team_close_datetime_label( $deadline );
+		if ( '' === $when ) {
+			return;
+		}
+		echo '<p class="ah-jersey-close">Bitte alle Teilnehmer bis ' . esc_html( $when ) . ' zusammentrommeln. Danach wird eure Mannschaft geschlossen, damit wir eure Trikots/Shirts packen und versenden können.</p>';
+	}
+
+	/**
+	 * Einziger vorhandener Admin-Empfänger: WordPress-admin_email.
+	 */
+	private static function admin_notify_email() {
+		$email = sanitize_email( (string) get_option( 'admin_email' ) );
+		return is_email( $email ) ? $email : '';
+	}
+
+	/**
+	 * Deadline einmalig setzen, sobald 10 bestätigte Mitglieder erreicht sind.
+	 *
+	 * @param string $team Team name.
+	 */
+	private static function maybe_set_team_close_deadline( $team ) {
+		$team = self::normalize_team( $team );
+		$key  = self::team_key( $team );
+		if ( '' === $key || self::team_count( $team ) < self::SHIP_MIN ) {
+			return;
+		}
+		if ( self::team_close_deadline( $team ) > 0 ) {
+			return;
+		}
+		global $wpdb;
+		$lock    = 'ah_hwm27_team_close';
+		$suppressed = $wpdb->suppress_errors();
+		$got     = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $lock, 5 ) );
+		$wpdb->suppress_errors( $suppressed );
+		$locked  = ( 1 === (int) $got );
+		try {
+			$store = self::team_close_store();
+			if ( (int) ( $store[ $key ]['deadline'] ?? 0 ) > 0 ) {
+				return;
+			}
+			$deadline      = time() + DAY_IN_SECONDS;
+			$store[ $key ] = array(
+				'deadline' => $deadline,
+				'mailed'   => 0,
+			);
+			update_option( self::OPT_TEAM_CLOSE, $store, false );
+			if ( self::mail_team_close_deadline( $team, self::team_count( $team ), $deadline ) ) {
+				$store = self::team_close_store();
+				if ( isset( $store[ $key ] ) ) {
+					$store[ $key ]['mailed'] = 1;
+					update_option( self::OPT_TEAM_CLOSE, $store, false );
+				}
+			}
+		} finally {
+			if ( $locked ) {
+				$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+			}
+		}
+	}
+
+	/**
+	 * Teams, die beim Einbau schon 10+ Mitglieder haben: Deadline = jetzt + 24h.
+	 */
+	private static function seed_existing_team_close_deadlines() {
+		if ( get_option( self::OPT_TEAM_CLOSE_SEEDED ) ) {
+			return;
+		}
+		$counts = array();
+		foreach ( self::joined_users_sorted() as $id ) {
+			$key = self::team_key( self::account_team( $id ) );
+			if ( '' !== $key ) {
+				$counts[ $key ] = ( $counts[ $key ] ?? 0 ) + 1;
+			}
+		}
+		$names = array();
+		foreach ( (array) get_option( self::OPT_TEAMS, array() ) as $team ) {
+			$team = self::normalize_team( $team );
+			$key  = self::team_key( $team );
+			if ( '' !== $key ) {
+				$names[ $key ] = $team;
+			}
+		}
+		foreach ( $counts as $key => $n ) {
+			if ( $n < self::SHIP_MIN ) {
+				continue;
+			}
+			self::maybe_set_team_close_deadline( $names[ $key ] ?? $key );
+		}
+		update_option( self::OPT_TEAM_CLOSE_SEEDED, 1, false );
+	}
+
+	/**
+	 * @param string $team     Team name.
+	 * @param int    $count    Bestätigte Mitglieder.
+	 * @param int    $deadline Unix-Zeit.
+	 */
+	private static function mail_team_close_deadline( $team, $count, $deadline ) {
+		$email = self::admin_notify_email();
+		if ( '' === $email ) {
+			return false;
+		}
+		$when    = self::team_close_datetime_label( $deadline );
+		$subject = 'Tippspiel: Schließfrist für Mannschaft ' . $team;
+		$lines   = array(
+			'Mannschaft: ' . $team,
+			'Bestätigte Mitglieder: ' . (string) (int) $count,
+			'Schließfrist: ' . $when . ' (Europe/Berlin)',
+			'',
+			'Ab diesem Zeitpunkt kann niemand mehr beitreten.',
+		);
+		list( $from_email, $from_name ) = self::confirm_mail_from();
+		$headers = array(
+			'Content-Type: text/plain; charset=UTF-8',
+			'From: ' . $from_name . ' <' . $from_email . '>',
+		);
+		return (bool) wp_mail( $email, $subject, implode( "\n", $lines ), $headers );
+	}
+
+	/**
+	 * @param string $old_key Alter team_key.
+	 * @param string $new_key Neuer team_key.
+	 */
+	private static function move_team_close_record( $old_key, $new_key ) {
+		if ( $old_key === $new_key || '' === $old_key || '' === $new_key ) {
+			return;
+		}
+		$store = self::team_close_store();
+		if ( empty( $store[ $old_key ] ) ) {
+			return;
+		}
+		if ( empty( $store[ $new_key ] ) ) {
+			$store[ $new_key ] = $store[ $old_key ];
+		}
+		unset( $store[ $old_key ] );
+		update_option( self::OPT_TEAM_CLOSE, $store, false );
 	}
 
 	/**
@@ -8965,6 +9183,7 @@ JS;
 			echo '<p>Ab ' . esc_html( (string) self::SHIP_MIN ) . ' bestätigten Mitgliedern gibt es kostenlose Trikots für die ganze Mannschaft.</p>';
 			if ( '' !== $team ) {
 				echo '<p class="ah-jersey-count">' . esc_html( self::team_status_label( $team ) ) . '</p>';
+				self::render_team_close_note( $team );
 			}
 			echo '<p class="ah-muted">Schnell sein, nur solange der Vorrat reicht.</p>';
 		}
@@ -11047,6 +11266,9 @@ JS;
 				$profile['team'] = $team;
 				update_user_meta( $uid, self::META_PROFILE, $profile );
 			}
+			if ( '' !== $team && self::is_joined( $uid ) ) {
+				self::maybe_set_team_close_deadline( $team );
+			}
 			$team_args = array(
 				'view'   => 'mannschaften',
 				'ah_msg' => rawurlencode( '' !== $team ? 'Mannschaft gespeichert.' : 'Mannschaft entfernt.' ),
@@ -11151,6 +11373,9 @@ JS;
 			return '';
 		}
 		$creating = ! self::team_exists( $team );
+		if ( ! $creating && self::team_is_closed( $team ) ) {
+			return self::team_closed_join_error();
+		}
 		$add_lead = ! empty( $_POST['add_lead'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		if ( $add_lead ) {
 			$existing = self::team_lead_id( $team );
@@ -11435,6 +11660,8 @@ JS;
 		if ( $wants_team ) {
 			if ( '' === $posted_team ) {
 				$errors['team'] = __( 'Bitte den Namen der Mannschaft angeben.', 'ah-hwm27' );
+			} elseif ( self::team_is_closed( $posted_team ) ) {
+				$errors['team'] = self::team_closed_join_error()->get_error_message();
 			}
 		}
 
@@ -11601,6 +11828,11 @@ JS;
 			return new WP_Error( 'invalid', __( 'Ungültiger Bestätigungslink.', 'ah-hwm27' ) );
 		}
 
+		$team = self::account_team( $uid );
+		if ( '' !== $team && self::team_is_closed( $team ) ) {
+			self::set_member_team( $uid, '' );
+		}
+
 		$size    = isset( $profile['size'] ) ? (string) $profile['size'] : '';
 		$article = '';
 		if ( in_array( $size, self::SIZES, true ) ) {
@@ -11625,6 +11857,11 @@ JS;
 
 		if ( ! get_user_meta( $uid, self::META_TIPS, true ) ) {
 			update_user_meta( $uid, self::META_TIPS, array() );
+		}
+
+		$joined_team = self::account_team( $uid );
+		if ( '' !== $joined_team ) {
+			self::maybe_set_team_close_deadline( $joined_team );
 		}
 
 		return true;
@@ -13699,27 +13936,56 @@ JS;
 
 		echo '<div class="ah-admin-panel">';
 		echo '<h2>Mannschaften ab ' . esc_html( (string) self::SHIP_MIN ) . ' Mitspielern</h2>';
-		echo '<p class="description">Diese Teams haben die Hürde für den Trikot-Versand erreicht. Die Trikots gehen direkt an den Teamlead. Ein Klick auf die Mannschaft öffnet alle Mitglieder mit Größen.</p>';
-		if ( ! $ready ) {
-			echo '<p><em>Noch keine Mannschaft mit ' . esc_html( (string) self::SHIP_MIN ) . ' oder mehr bestätigten Mitspielern.</em></p>';
+		echo '<p class="description">Diese Teams haben die Hürde für den Trikot-Versand erreicht. Die Trikots gehen direkt an den Teamlead. Ein Klick auf die Mannschaft öffnet alle Mitglieder mit Größen. Geschlossene Teams stehen oben und lassen sich filtern.</p>';
+		$close_filter = isset( $_GET['filter'] ) ? sanitize_key( wp_unslash( $_GET['filter'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		echo '<p>';
+		printf( '<a class="button%1$s" href="%2$s">Alle</a> ', 'geschlossen' !== $close_filter ? ' button-primary' : '', esc_url( self::admin_page_url( 'gewinner' ) ) );
+		printf( '<a class="button%1$s" href="%2$s">Nur geschlossen</a>', 'geschlossen' === $close_filter ? ' button-primary' : '', esc_url( self::admin_page_url( 'gewinner', array( 'filter' => 'geschlossen' ) ) ) );
+		echo '</p>';
+		$ship_rows = array();
+		foreach ( $ready as $row ) {
+			$row['deadline'] = self::team_close_deadline( $row['team'] );
+			$row['closed']   = self::team_is_closed( $row['team'] );
+			if ( 'geschlossen' === $close_filter && ! $row['closed'] ) {
+				continue;
+			}
+			$ship_rows[] = $row;
+		}
+		usort(
+			$ship_rows,
+			static function ( $a, $b ) {
+				return ( (int) $b['closed'] <=> (int) $a['closed'] ) ?: ( $b['count'] <=> $a['count'] ) ?: strcasecmp( $a['team'], $b['team'] );
+			}
+		);
+		if ( ! $ship_rows ) {
+			echo '<p><em>Noch keine Mannschaft mit ' . esc_html( (string) self::SHIP_MIN ) . ' oder mehr bestätigten Mitspielern' . ( 'geschlossen' === $close_filter ? ', die geschlossen ist' : '' ) . '.</em></p>';
 		} else {
-			echo '<table class="widefat striped"><thead><tr><th>Mannschaft</th><th>Mitspieler</th><th>Teamlead</th><th>Kontakt</th><th>Versandadresse</th><th>Status</th></tr></thead><tbody>';
-			foreach ( $ready as $row ) {
+			echo '<table class="widefat striped"><thead><tr><th>Mannschaft</th><th>Mitspieler</th><th>Offen / Geschlossen</th><th>Schließfrist</th><th>Teamlead</th><th>Kontakt</th><th>Versandadresse</th><th>Status</th></tr></thead><tbody>';
+			foreach ( $ship_rows as $row ) {
 				$lead = self::admin_team_lead( $row['team'] );
-				$url  = self::admin_page_url( 'teilnehmer', array( 'view' => 'packliste' ) ) . '#' . self::admin_team_anchor( $row['team'] );
+				$url  = self::admin_page_url( 'teilnehmer', array( 'view' => 'packliste', 'filter' => $row['closed'] ? 'geschlossen' : '' ) ) . '#' . self::admin_team_anchor( $row['team'] );
+				if ( $row['closed'] ) {
+					$open_label = 'Geschlossen';
+					$open_class = 'is-done';
+				} else {
+					$open_label = 'Offen';
+					$open_class = 'is-open';
+				}
 				if ( $lead['id'] < 1 ) {
 					$status = 'Teamlead fehlt';
 				} elseif ( ! $lead['complete'] ) {
 					$status = 'Adresse fehlt';
 				} else {
-					$status = '';
+					$status = $row['closed'] ? 'Versand möglich' : 'Wartet auf Schließung';
 				}
 				echo '<tr><td><strong><a href="' . esc_url( $url ) . '">' . esc_html( $row['team'] ) . '</a></strong></td>';
 				echo '<td>' . esc_html( (string) $row['count'] ) . '</td>';
+				echo '<td><span class="ah-badge ' . esc_attr( $open_class ) . '">' . esc_html( $open_label ) . '</span></td>';
+				echo '<td>' . ( $row['deadline'] > 0 ? esc_html( self::team_close_datetime_label( $row['deadline'] ) ) : '–' ) . '</td>';
 				echo '<td>' . ( $lead['id'] > 0 ? '<a href="' . esc_url( $url ) . '">' . esc_html( $lead['name'] ) . '</a>' : '-' ) . '</td>';
 				echo '<td>' . self::admin_mail_link( $lead['email'] ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in admin_mail_link()
 				echo '<td>' . ( $lead['complete'] ? esc_html( $lead['street'] ) . '<br />' . esc_html( $lead['place'] ) : '-' ) . '</td>';
-				echo '<td><span class="ah-badge ' . ( '' === $status ? 'is-done' : 'is-open' ) . '">' . esc_html( '' === $status ? 'Versand möglich' : $status ) . '</span></td></tr>';
+				echo '<td><span class="ah-badge ' . ( 'Versand möglich' === $status ? 'is-done' : 'is-open' ) . '">' . esc_html( $status ) . '</span></td></tr>';
 			}
 			echo '</tbody></table>';
 		}
@@ -14379,22 +14645,27 @@ JS;
 			echo '<p><em>Keine Mannschaften gespeichert.</em></p></div>';
 			return;
 		}
-		echo '<table class="widefat striped"><thead><tr><th>Mannschaft</th><th>Mitspieler</th><th>Status</th><th></th></tr></thead><tbody>';
+		echo '<table class="widefat striped"><thead><tr><th>Mannschaft</th><th>Mitspieler</th><th>Status</th><th>Schließfrist</th><th></th></tr></thead><tbody>';
 		foreach ( $teams as $team ) {
-			$team    = self::normalize_team( $team );
-			$count   = self::team_count( $team );
-			$pending = self::team_pending_count( $team );
-			$empty   = ( $count < 1 && $pending < 1 );
+			$team     = self::normalize_team( $team );
+			$count    = self::team_count( $team );
+			$pending  = self::team_pending_count( $team );
+			$empty    = ( $count < 1 && $pending < 1 );
+			$deadline = self::team_close_deadline( $team );
+			$closed   = self::team_is_closed( $team );
 			echo '<tr>';
 			echo '<td><strong>' . esc_html( $team ) . '</strong></td>';
 			echo '<td>' . esc_html( (string) $count ) . '</td>';
 			if ( $empty ) {
 				echo '<td><span class="ah-badge is-open">Leer</span></td>';
+			} elseif ( $closed ) {
+				echo '<td><span class="ah-badge is-done">Geschlossen</span></td>';
 			} elseif ( $count < 1 ) {
 				echo '<td><span class="ah-badge is-open">Anmeldung offen</span></td>';
 			} else {
-				echo '<td><span class="ah-badge is-done">Aktiv</span></td>';
+				echo '<td><span class="ah-badge is-open">Offen</span></td>';
 			}
+			echo '<td>' . ( $deadline > 0 ? esc_html( self::team_close_datetime_label( $deadline ) ) : '–' ) . '</td>';
 			echo '<td style="white-space:nowrap">';
 			if ( $empty ) {
 				echo '<form method="post" action="' . esc_url( self::admin_page_url( 'teilnehmer' ) ) . '" style="display:inline" onsubmit="return confirm(' . esc_attr( wp_json_encode( 'Mannschaft „' . $team . '“ wirklich aus der Liste löschen?' ) ) . ');">';
@@ -14435,6 +14706,11 @@ JS;
 		echo '<div class="ah-filter-bar">';
 		printf( '<a class="button%1$s" href="%2$s">Alle Teilnehmer</a>', 'liste' === $view ? ' button-primary' : '', esc_url( self::admin_page_url( 'teilnehmer', array( 'view' => 'liste' ) ) ) );
 		printf( '<a class="button%1$s" href="%2$s">Versandliste nach Mannschaft</a>', 'packliste' === $view ? ' button-primary' : '', esc_url( self::admin_page_url( 'teilnehmer', array( 'view' => 'packliste' ) ) ) );
+		if ( 'packliste' === $view ) {
+			$pack_filter = isset( $_GET['filter'] ) ? sanitize_key( wp_unslash( $_GET['filter'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			printf( '<a class="button%1$s" href="%2$s">Alle Mannschaften</a>', 'geschlossen' !== $pack_filter ? ' button-primary' : '', esc_url( self::admin_page_url( 'teilnehmer', array( 'view' => 'packliste' ) ) ) );
+			printf( '<a class="button%1$s" href="%2$s">Nur geschlossen</a>', 'geschlossen' === $pack_filter ? ' button-primary' : '', esc_url( self::admin_page_url( 'teilnehmer', array( 'view' => 'packliste', 'filter' => 'geschlossen' ) ) ) );
+		}
 		echo '<a class="button" href="' . esc_url( $export_url ) . '">Liste herunterladen</a>';
 		echo '</div>';
 		echo '<p><strong>' . esc_html( (string) count( $joined ) ) . '</strong> ' . esc_html( 1 === count( $joined ) ? 'angemeldeter Mitspieler' : 'angemeldete Mitspieler' ) . '</p>';
@@ -14467,11 +14743,40 @@ JS;
 				);
 			}
 			uksort( $by_team, 'strnatcasecmp' );
-
+			$pack_filter = isset( $_GET['filter'] ) ? sanitize_key( wp_unslash( $_GET['filter'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$pack_order  = array();
 			foreach ( $by_team as $team => $rows ) {
+				$closed = 'Ohne Mannschaft' !== $team && self::team_is_closed( $team );
+				if ( 'geschlossen' === $pack_filter && ! $closed ) {
+					continue;
+				}
+				$pack_order[] = array(
+					'team'   => $team,
+					'rows'   => $rows,
+					'closed' => $closed,
+				);
+			}
+			usort(
+				$pack_order,
+				static function ( $a, $b ) {
+					return ( (int) $b['closed'] <=> (int) $a['closed'] ) ?: strnatcasecmp( $a['team'], $b['team'] );
+				}
+			);
+
+			foreach ( $pack_order as $block ) {
+				$team  = $block['team'];
+				$rows  = $block['rows'];
 				$count = count( $rows );
 				echo '<div class="ah-team-block" id="' . esc_attr( self::admin_team_anchor( $team ) ) . '" style="scroll-margin-top:48px">';
-				echo '<h3>' . esc_html( $team ) . ' · ' . esc_html( self::people_label( $count ) ) . '</h3>';
+				$close_bits = '';
+				if ( 'Ohne Mannschaft' !== $team ) {
+					$deadline   = self::team_close_deadline( $team );
+					$close_bits = ' · ' . ( $block['closed'] ? 'geschlossen' : 'offen' );
+					if ( $deadline > 0 ) {
+						$close_bits .= ' · Schließfrist ' . self::team_close_datetime_label( $deadline );
+					}
+				}
+				echo '<h3>' . esc_html( $team ) . ' · ' . esc_html( self::people_label( $count ) . $close_bits ) . '</h3>';
 				if ( 'Ohne Mannschaft' !== $team ) {
 					$lead = self::admin_team_lead( $team );
 					if ( $lead['id'] > 0 ) {
@@ -14641,6 +14946,8 @@ JS;
 			array( 'HC Bünde', 'TuS Spenge', 'HTC Handball OWL', 'TV Emsdetten' ),
 			false
 		);
+		delete_option( self::OPT_TEAM_CLOSE );
+		delete_option( self::OPT_TEAM_CLOSE_SEEDED );
 
 		return $stats;
 	}
